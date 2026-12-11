@@ -1144,6 +1144,7 @@ class Bot:
                         cur_d = pos.get("last_depth") or 0
                         pulled10 = (1 - cur_d / top10) * 100 if top10 and cur_d else 0
                         pulled90 = (1 - cur_d / top90) * 100 if top90 and cur_d else 0
+                        pos["lp_pulled10"] = pulled10  # fuer Stop-Loss-Bestaetigung (Pool noch voll da?)
                         # Viele Verkaeufe allein sind kein Rug (z. B. grosser Trader + Copytrader steigen aus).
                         # Nur zusammen mit abgezogener Liquiditaet ist es ein Rug.
                         if (rw.get("enabled") and s5 >= rw.get("min_sells_m5", 30) and s5 >= rw.get("sell_buy_ratio_m5", 5) * max(b5, 1)
@@ -1175,7 +1176,9 @@ class Bot:
                         crash = rw.get("crash_pct_2m")
                         if rw.get("enabled") and crash and h:
                             top = max((v for ts, v in h[-240:] if now() - ts <= 120), default=0)
-                            if top and pos["last_price"] <= top * (1 - crash / 100):
+                            # nur mit abgezogener Liquiditaet: ein grosser Verkaeufer allein ist kein Rug (Docht, Kurs erholt sich oft)
+                            if (top and pos["last_price"] <= top * (1 - crash / 100)
+                                    and pulled10 >= rw.get("panic_lp_pull_pct", 8)):
                                 self.rug_alarm.setdefault(token, f"Absturz {(pos['last_price'] / top - 1) * 100:.0f}% in 2 min (Rug-Kerze)")
                         h.append([now(), pos["last_price"]])
                         if len(h) > 3600:
@@ -1211,6 +1214,9 @@ class Bot:
                         trail_dist = run.get("trailing_pct", 30)  # Laeufer (z. B. $DUBBLE): mehr Luft lassen, laufen lassen
                         if pos.get("runner_trims", 0) >= run.get("max_trims", 2):
                             trail_dist = run.get("moonbag_trailing_pct", 50)  # letzter Rest (Moonbag) mit viel Luft
+                    stop_now = r.get("grace", {}).get("stop_loss_pct", r["stop_loss_pct"]) if held_min < r.get("grace", {}).get("minutes", 0) else r["stop_loss_pct"]
+                    if pnl > -stop_now:
+                        pos.pop("below_stop_since", None)  # wieder ueber dem Stop -> Bestaetigungs-Uhr zuruecksetzen
                     reason = None
                     dev = self.creators.get(token)
                     if dev and dev in self.blacklist:
@@ -1226,6 +1232,15 @@ class Bot:
                                   if held_min < r.get("grace", {}).get("minutes", 0) else r["stop_loss_pct"]):
                         # Schonfrist: frische Kaeufe schwanken in den ersten Minuten stark -> weiterer Stop
                         reason = f"Stop-Loss {pnl:+.1f}%" + (" (Schonfrist)" if held_min < r.get("grace", {}).get("minutes", 0) else "")
+                        # Pool noch voll da (keine Liquiditaet abgezogen) -> erst nach stop_confirm_s unter dem Stop verkaufen,
+                        # damit ein kurzer Docht (grosser Verkaeufer) nicht am Tiefpunkt verkauft wird
+                        confirm = r.get("stop_confirm_s", 0)
+                        if confirm and pos.get("lp_pulled10", 0) < r.get("rugwatch", {}).get("panic_lp_pull_pct", 8):
+                            since = pos.setdefault("below_stop_since", now())
+                            if now() - since < confirm:
+                                reason = None
+                            else:
+                                reason += f" (bestaetigt nach {confirm:.0f} s)"
                     elif r.get("take_profit_pct") and pnl >= r["take_profit_pct"]:
                         reason = f"Take-Profit {pnl:+.1f}%"
                     elif token in self.chart_exit:

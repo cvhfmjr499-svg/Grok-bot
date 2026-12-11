@@ -163,7 +163,8 @@
     "grace": {
       "minutes": 3,
       "stop_loss_pct": 40
-    }
+    },
+    "stop_confirm_s": 60
   },
   "fomo": {
     "enabled": true,
