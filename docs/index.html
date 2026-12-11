@@ -146,48 +146,16 @@
       <div class="pnlrow"><span id="goaltxt">Goal</span><span id="cash">Cash</span></div>
     </div>
 
-    <div class="card" id="manual-card" style="display:none">
-      <h2>Hand-Trades <small>Spielgeld · nicht Teil des Bots</small></h2>
-      <div id="manual"></div>
-    </div>
-
     <div class="card">
       <h2>Pipeline <small id="pipesub"></small></h2>
-      <div class="agent"><div class="ico" style="background:var(--blue)">⌕</div><div class="nm"><b>Scout</b><span>30 min–72 h · $300k–20M</span></div><div class="what" id="w-scout"></div><span class="chip c-blue" id="k-scout">0</span></div>
-      <div class="agent"><div class="ico" style="background:#e5484d">✂</div><div class="nm"><b>Filter</b><span>harte Regeln · fehlt = Kill</span></div><div class="what" id="w-filter"></div><span class="chip c-red" id="k-filter">0</span></div>
-      <div class="agent"><div class="ico" style="background:var(--purple)">⛨</div><div class="nm"><b>Judge</b><span>4 Fragen · ab 70</span></div><div class="what" id="w-analyst"></div><span class="chip c-purple" id="k-analyst">–</span></div>
-      <div class="agent"><div class="ico" style="background:var(--orange)">⚡</div><div class="nm"><b>Executor</b><span>6 % · max. 5 offen</span></div><div class="what" id="w-sniper"></div><span class="chip c-orange" id="k-sniper">0 fills</span></div>
-      <div class="agent"><div class="ico" style="background:var(--pink)">◔</div><div class="nm"><b>Risk</b><span>Stop −12 % · Trail ab +20 %</span></div><div class="what" id="w-risk"></div><span class="chip c-pink" id="k-risk">0 open</span></div>
-      <div class="agent"><div class="ico" style="background:var(--green)">✎</div><div class="nm"><b>Logger</b><span>jeder Kill</span></div><div class="what" id="w-banker"></div><span class="chip c-green" id="k-banker">0</span></div>
+      <div class="agent"><div class="ico" style="background:var(--blue)">⌕</div><div class="nm"><b>Scout</b><span>finds new pairs</span></div><div class="what" id="w-scout"></div><span class="chip c-blue" id="k-scout">0</span></div>
+      <div class="agent"><div class="ico" style="background:var(--purple)">⛨</div><div class="nm"><b>Analyst</b><span>rug & holder checks</span></div><div class="what" id="w-analyst"></div><span class="chip c-purple" id="k-analyst">–</span></div>
+      <div class="agent"><div class="ico" style="background:var(--orange)">⚡</div><div class="nm"><b>Sniper</b><span>executes entries</span></div><div class="what" id="w-sniper"></div><span class="chip c-orange" id="k-sniper">0 fills</span></div>
+      <div class="agent"><div class="ico" style="background:var(--pink)">◔</div><div class="nm"><b>Risk</b><span>trails positions</span></div><div class="what" id="w-risk"></div><span class="chip c-pink" id="k-risk">0 open</span></div>
+      <div class="agent"><div class="ico" style="background:var(--green)">↗</div><div class="nm"><b>Banker</b><span>exits & banks</span></div><div class="what" id="w-banker"></div><span class="chip c-green" id="k-banker">$0</span></div>
       <div class="agent" id="row-fomo"><div class="ico" style="background:#111;font-weight:800;font-size:13px">FO</div><div class="nm"><b>FOMO</b><span>was FOMO-Nutzer kaufen</span></div><div class="what" id="w-fomo"></div><span class="chip c-blue" id="k-fomo">aus</span></div>
     </div>
 
-
-    <div class="card" id="market-card">
-      <h2>Markt-Regler <small id="marketsub"></small></h2>
-      <div id="market"></div>
-    </div>
-
-    <div class="card" id="desk-scores-card">
-      <h2>Judge <small id="scoresub"></small></h2>
-      <div class="sub" style="margin:-6px 0 6px">a) Käufer wachsen? · b) Halter schneller als Preis? · c) mehr Kauf- als Verkaufsvolumen? · d) bewährte Wallet kauft und hält? Nur ab 70 wird gekauft.</div>
-      <div id="desk-scores"></div>
-    </div>
-
-    <div class="card" id="recap-card">
-      <h2>Morgen-Bericht <small>letzte 24 h</small></h2>
-      <div id="recap"></div>
-    </div>
-
-    <div class="card" id="honesty-card">
-      <h2>Ehrlichkeits-Check <small>7 Tage</small></h2>
-      <div id="honesty"></div>
-    </div>
-
-    <div class="card" id="kill-card">
-      <h2>Kill-Log <small id="killlogsub"></small></h2>
-      <div class="scroll" id="kill-log"></div>
-    </div>
 
     <div class="card">
       <h2>Activity <label class="toggle"><input type="checkbox" id="hideRej" checked> Ablehnungen ausblenden</label></h2>
@@ -483,65 +451,6 @@ function goal(mult, g) {
     steps.map(s => `<div class="mark ${mult >= s ? "done" : ""}" style="left:${pos(s)}%"><label>${s}×</label></div>`).join("");
 }
 
-function renderManual(s) {
-  const ms = s.manual || [];
-  $("manual-card").style.display = ms.length ? "" : "none";
-  const chainN = { solana: "Solana", bsc: "BNB Chain", base: "Base" };
-  $("manual").innerHTML = ms.map(m => {
-    const up = m.pnl_usd >= 0, cls = up ? "up" : "down";
-    return `<div style="margin-bottom:12px">
-      <div class="pnlrow"><span><a href="${esc(m.url || "")}" target="_blank" rel="noopener"><b>$${esc(m.symbol)}</b></a> <span style="color:var(--muted)">${esc(chainN[m.chain] || m.chain)} · ${m.closed_at ? "verkauft " + t(m.closed_at) : "offen seit " + t(m.opened_at)}</span></span>
-      <b class="${cls}">${sgn(m.pnl_usd)}${usd(m.pnl_usd)} (${pct(m.pnl_pct)})</b></div>
-      <div class="pnlrow" style="margin-top:4px"><span style="color:var(--muted)">Einsatz ${usd(m.cost_usd)} → ${m.closed_at ? "Erlös" : "Wert jetzt"}</span><b>${usd(m.value_usd)}</b></div>
-      <div class="pnlrow" style="margin-top:2px"><span style="color:var(--muted)">MCap ${mc(m.entry_mcap)} → ${mc(m.mcap)}</span><span style="color:var(--muted)">Hoch ${pct(m.peak_pct)}</span></div>
-      ${m.note ? `<div class="sub" style="margin-top:4px">${esc(m.note)}</div>` : ""}
-    </div>`;
-  }).join("") + (ms.length > 1 ? (() => {
-    const c = ms.reduce((a, m) => a + m.cost_usd, 0), v = ms.reduce((a, m) => a + m.value_usd, 0), d = v - c;
-    return `<div class="pnlrow" style="border-top:1px solid var(--line);padding-top:8px"><span><b>Gesamt</b> <span style="color:var(--muted)">offen + verkauft · Einsatz ${usd(c)} → ${usd(v)}</span></span><b class="${d >= 0 ? "up" : "down"}">${sgn(d)}${usd(d)} (${pct(d / c * 100)})</b></div>`;
-  })() : "");
-}
-
-function renderSafe(s) {
-  const sf = s.safe;
-  ["market-card", "recap-card", "honesty-card"].forEach(id => $(id).style.display = sf ? "" : "none");
-  if (!sf) return;
-  const m = sf.market || {}, p = m.parts || {}, inf = m.info || {};
-  const dial = m.dial, col = v => v == null ? "var(--muted)" : v >= 0.5 ? "var(--green)" : v >= 0.35 ? "var(--orange)" : "var(--red)";
-  const meter = (label, v, note) => `<div class="kill"><div class="row"><span>${label}${note ? ` <span style="color:var(--muted)">${note}</span>` : ""}</span><b style="color:${col(v)}">${v == null ? "missing" : v.toFixed(2)}</b></div><div class="bar"><i style="width:${((v || 0) * 100).toFixed(0)}%;background:${col(v)}"></i></div></div>`;
-  const ch = x => x && x.h24 != null ? `24h ${x.h24 >= 0 ? "+" : ""}${x.h24.toFixed(1)}% · 1h ${x.h1 >= 0 ? "+" : ""}${(x.h1 || 0).toFixed(1)}%` : "";
-  $("marketsub").textContent = m.ts ? "Stand " + t(m.ts) : "";
-  $("market").innerHTML =
-    `<div class="pnlrow" style="margin-bottom:8px"><span style="font-size:22px;font-weight:800;color:${col(dial)}">${dial == null ? "–" : dial.toFixed(2)}</span>` +
-    `<span class="chip ${sf.block ? "c-red" : "c-green"}">${sf.block ? "nur scannen" : "Kaufen erlaubt"}</span></div>` +
-    (sf.block ? `<div class="sub" style="margin-bottom:8px">⛔ ${esc(sf.block)}</div>` : "") +
-    (m.alert ? `<div class="sub" style="margin-bottom:8px;color:var(--red)">⚠️ Markt-Alarm: ${esc(m.alert)} – erst wieder kaufen, wenn der Regler 60 min ≥ 0.5 ist</div>` : "") +
-    meter("SOL-Trend", p.sol, ch(inf.sol)) + meter("BTC-Trend", p.btc, ch(inf.btc)) +
-    meter("Meme-Volumen", p.meme, inf.meme_ratio != null ? `${inf.meme_ratio}× vom Schnitt` : "sammelt noch Daten") +
-    meter("Wenig Rugs", p.rugs, inf.rug_share != null ? `${Math.round(inf.rug_share * 100)}% Rug-Kills (6 h)` : "sammelt noch Daten") +
-    ((sf.stale || []).length ? `<div class="sub" style="color:var(--red);margin-top:6px">Datenquelle still seit 30 min: ${esc(sf.stale.join(", "))}</div>` : "");
-  const r = sf.recap || {}, money = v => (v >= 0 ? "+" : "") + usd(v);
-  const tr = x => x ? `<b>$${esc(x.symbol)}</b> <span class="${x.pnl_usd >= 0 ? "up" : "down"}">${money(x.pnl_usd)} (${pct(x.pnl_pct)})</span>` : "–";
-  const row = (a, b) => `<div class="pnlrow" style="margin:4px 0"><span style="color:var(--muted)">${a}</span><span>${b}</span></div>`;
-  $("recap").innerHTML =
-    row("Im Suchbereich geprüft", (r.in_range || 0).toLocaleString()) + row("Kills (24 h)", (r.kills_total || 0).toLocaleString()) +
-    row("Trades · Gewinne/Verluste", `${r.trades} · ${r.wins}/${r.losses}` + (r.win_rate != null ? ` (${r.win_rate}%)` : "")) +
-    row("Ø Gewinn / Ø Verlust", `<span class="up">${usd(r.avg_win || 0)}</span> / <span class="down">${usd(r.avg_loss || 0)}</span>`) +
-    row("Bester Trade", tr(r.best)) + row("Schlechtester Trade", tr(r.worst)) +
-    row("Max. Drawdown", (r.max_drawdown_pct || 0).toFixed(1) + "%") + row("Kontostand", usd(r.balance || 0)) +
-    row("Tage ohne Rug", (r.days_without_rug || 0).toFixed(1) + (r.had_rug ? "" : " (seit Start)")) +
-    row("Bestanden, aber blockiert", (r.blocked || 0).toLocaleString()) +
-    (r.worked ? row("Hat geklappt", esc(r.worked)) : "") + (r.change ? row("Ändern", esc(r.change)) : "") +
-    ((r.kills || []).length ? `<div class="sub" style="margin:10px 0 4px">Kills pro Regel</div>` + r.kills.slice(0, 8).map(([k, v]) =>
-      `<div class="kill"><div class="row"><span>${esc(k)}</span><b>${v.toLocaleString()}</b></div><div class="bar"><i style="width:${(v / r.kills[0][1] * 100).toFixed(0)}%"></i></div></div>`).join("") : "");
-  const h = sf.honesty || {}, gl = sf.go_live || {};
-  $("honesty").innerHTML = `<div class="tbl"><table><tr><th>Judge-Score</th><th>Trades</th><th>Gewinnquote</th><th>Ø Ergebnis</th></tr>` +
-    (h.buckets || []).map(b => `<tr><td>${b.label}</td><td>${b.n}</td><td>${b.win_rate == null ? "–" : b.win_rate + "%"}</td><td class="${(b.avg_pct || 0) >= 0 ? "up" : "down"}">${b.avg_pct == null ? "–" : pct(b.avg_pct)}</td></tr>`).join("") + `</table></div>` +
-    row("Ergebnis 7 Tage vs. „nichts tun“ (0)", `<span class="${(h.vs_nothing || 0) >= 0 ? "up" : "down"}">${money(h.vs_nothing || 0)}</span>`) +
-    `<div class="sub" style="margin:10px 0 4px">Live-Bereitschaft: <b class="${gl.ready ? "up" : "down"}">${gl.ready ? "bereit" : "Not ready"}</b></div>` +
-    (gl.checks || []).map(c => row(`${c.ok ? "✅" : "❌"} ${esc(c.name)}`, esc(c.value))).join("");
-}
-
 function render(s) {
   const start = s.start_balance, eq = s.equity, diff = eq - start;
   CUR = { eur: s.config.anzeige_waehrung === "EUR", rate: s.config.usd_pro_eur || 1 };
@@ -558,12 +467,11 @@ function render(s) {
   window.LAST_STATE = s; setEquityData(s); goal(s.multiple, s.goal);
 
   const st = s.stats, last = a => s.last_msg[a];
-  $("pipesub").textContent = `${(s.desk || {}).enabled ? 6 : 5} agents · ${s.positions.length} in flight`;
-  renderSafe(s); renderManual(s);
+  $("pipesub").textContent = `5 agents · ${s.positions.length} in flight`;
   $("k-scout").textContent = (st.unique ?? st.scanned).toLocaleString() + " Coins · " + (s.scan_rate_min || 0).toFixed(0) + "/min";
   const names = { solana: "Solana", bsc: "BNB Chain", base: "Base", robinhood: "Robinhood" };
   const chainName = (s.chains || [s.chain]).map(c => names[c] || c).join(" + ");
-  document.querySelector(".sub").textContent = `${chainName} memes · ${st.stream_new ? "Live-Stream · " : ""}${(s.desk || {}).enabled ? "safe desk" : "kill-first relay"}`;
+  document.querySelector(".sub").textContent = `${chainName} memes · ${st.stream_new ? "Live-Stream · " : ""}kill-first relay`;
   const pf = s.pf_hot || [];
   $("pfsub").textContent = pf.length ? `${pf.length} Coins` : "";
   $("pf-hot").innerHTML = pf.length ? `<div class="tbl"><table><tr><th>Coin</th><th>Vol 5 min</th><th>Käufe</th><th>MCap</th><th></th></tr>` +
@@ -589,33 +497,9 @@ function render(s) {
   $("w-sniper").textContent = last("sniper")?.msg ?? "bereit";
   $("k-risk").textContent = s.positions.length + " open";
   $("w-risk").innerHTML = s.positions.length ? s.positions.slice(0, 3).map(p => `<b>$${esc(p.symbol)}</b> <span class="${p.pnl_pct >= 0 ? "up" : "down"}">${pct(p.pnl_pct)}</span>`).join(" · ") : "keine offenen Positionen";
-  const dk = s.desk || {};
-  if (dk.enabled) {
-    $("k-scout").textContent = (st.desk_scout || 0).toLocaleString() + " im Bereich";
-    $("k-filter").textContent = (st.desk_filter || 0).toLocaleString() + " Kills";
-    const lastF = (dk.kills || []).find(k => k.stage === "Filter");
-    $("w-filter").innerHTML = lastF ? `<b>$${esc(lastF.symbol)}</b> <span class="down">${esc(lastF.reason)}</span>` : "wartet";
-    $("k-analyst").textContent = (st.desk_scored || 0) + " geprüft · " + (st.desk_passed || 0) + " ≥ " + (dk.min_score || 70);
-    const sc = (dk.scores || [])[0];
-    $("w-analyst").innerHTML = sc ? `<b>$${esc(sc.symbol)}</b> <span class="${sc.score >= (dk.min_score || 70) ? "up" : "down"}">Score ${sc.score}</span>` : "wartet auf Filter";
-    $("k-banker").textContent = (st.desk_logged || 0).toLocaleString() + " geloggt";
-    $("k-banker").className = "chip c-green";
-    $("w-banker").textContent = sgn(s.realized_pnl) + usd(s.realized_pnl) + " realisiert";
-    $("scoresub").textContent = (dk.scores || []).length ? "letzte " + dk.scores.length : "";
-    const bar = v => `<span style="display:inline-block;width:34px;height:6px;border-radius:3px;background:var(--line);vertical-align:middle"><i style="display:block;height:6px;border-radius:3px;width:${v}%;background:${v >= 70 ? "var(--green)" : v >= 40 ? "var(--orange)" : "var(--red)"}"></i></span>`;
-    $("desk-scores").innerHTML = (dk.scores || []).length ? `<div class="tbl"><table><tr><th>Zeit</th><th>Coin</th><th>Score</th><th title="a) Käufer wachsen">a</th><th title="b) Halter schneller als Preis">b</th><th title="c) Kauf- > Verkaufsvolumen">c</th><th title="d) bewährte Wallet hält">d</th></tr>` +
-      dk.scores.map(x => `<tr><td>${t(x.ts)}</td><td><a href="https://dexscreener.com/solana/${esc(x.mint)}" target="_blank" rel="noopener">$${esc(x.symbol)}</a></td><td class="${x.score >= (dk.min_score || 70) ? "up" : "down"}"><b>${x.score}</b></td>` +
-        ["buyers", "holders", "flow", "smart"].map(k => `<td title="${esc((x.answers || {})[k] || "")} · p ${((x.parts[k] || 0) / 100).toFixed(2)}">${bar(x.parts[k] || 0)}${(x.answers || {})[k] === "missing" ? " ?" : ""}</td>`).join("") + `</tr>`).join("") + `</table></div>`
-      : `<div class="empty">Noch kein Coin hat den Filter geschafft.</div>`;
-    $("killlogsub").textContent = (st.desk_logged || 0).toLocaleString() + " Kills";
-    $("kill-log").innerHTML = (dk.kills || []).length ? dk.kills.map(k => `<div class="act"><time>${t(k.ts)}</time><span class="a" style="color:${k.stage === "Filter" ? "var(--red)" : "var(--purple)"}">${esc(k.stage)}</span><span><b>$${esc(k.symbol)}</b> ${esc(k.reason)}</span></div>`).join("")
-      : `<div class="empty">Noch keine Kills.</div>`;
-  } else {
-    $("k-banker").textContent = sgn(s.realized_pnl) + usd(s.realized_pnl, 0);
-    $("k-banker").className = "chip " + (s.realized_pnl >= 0 ? "c-green" : "c-red");
-    $("w-banker").textContent = last("banker")?.msg ?? "noch nichts verkauft";
-    $("desk-scores-card").style.display = $("kill-card").style.display = "none";
-  }
+  $("k-banker").textContent = sgn(s.realized_pnl) + usd(s.realized_pnl, 0);
+  $("k-banker").className = "chip " + (s.realized_pnl >= 0 ? "c-green" : "c-red");
+  $("w-banker").textContent = last("banker")?.msg ?? "noch nichts verkauft";
 
   const f = s.fomo || { enabled: false, hot: [] };
   $("fomo-card").style.display = f.enabled ? "" : "none";

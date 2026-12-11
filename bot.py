@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
 """
-Grok Bot - Paper-Trading-Bot fuer Solana-Memecoins ("Safe Desk").
+Grok Bot - Paper-Trading-Bot fuer Solana-Memecoins.
 
-Markt-Regler + 6 Stufen:
-  Markt    -> SOL/BTC-Trend, Meme-Volumen, Rug-Anteil; Alarm = nur scannen
-  Scout    -> neue Paare (DexScreener, GeckoTerminal, Jupiter, Pump.fun-Stream)
-  Filter   -> harte Kills (Mint/Freeze, LP, Top-10, Dev, Bundles, Fake-Volumen, Nachahmer ...)
-  Judge    -> 4 geschlossene Fragen mit Wahrscheinlichkeit -> Score 0-100, ab 70
-  Executor -> 6 % pro Trade, max. 5 offen, Slippage mind. 2 %
-  Risk     -> Stop -12 %, Trailing ab +20 % (10 %), Rug-/Zeit-Exit, Tagesgrenze -10 %
-  Logger   -> jeder Kill, jeder Trade, Morgen-Bericht, Ehrlichkeits-Check
+5 Agenten in einer Pipeline:
+  Scout   -> findet neue Tokens (DexScreener: neueste Profile + Boosts)
+  Analyst -> filtert nach Liquiditaet, Alter, Volumen, Kaeuferdruck + RugCheck
+  Sniper  -> kauft (mit Spielgeld) inkl. simulierter Slippage und Gebuehren
+  Risk    -> ueberwacht offene Positionen: Stop-Loss, Trailing-Stop, Take-Profit
+  Banker  -> verkauft, verbucht Gewinn/Verlust
 
 Es wird KEIN echtes Geld bewegt und keine Wallet benoetigt.
 Start:  python3 bot.py            -> Dashboard auf http://localhost:8080
@@ -204,14 +202,6 @@ def kill_label(reason):
     return re.sub(r"\s+", " ", r).strip(" :")
 
 
-RUG_WORDS = ("gerugt", "Mint", "Freeze", "LP ", "Dev ", "Serien-Dev", "Bundle", "Nachahmer", "Fake")
-
-
-def kill_is_rug(reason):
-    """Filter-Kill wegen Rug-Merkmalen (nicht wegen zu wenig Volumen o. ae.) - fuer den Markt-Regler."""
-    return any(w in reason for w in RUG_WORDS)
-
-
 def launchpad_of(token, dex_id):
     """Grobe Zuordnung zum Launchpad ueber Adress-Endung bzw. DEX."""
     if token.endswith("pump"):
@@ -288,11 +278,6 @@ def chart_stats(candles):
             "hours": round((c[-1][0] - t0) / 3600, 1), "candles": len(c)}
 
 
-def clean_symbol(sym):
-    """Unsichtbare Steuerzeichen entfernen (z. B. Rechts-nach-links-Zeichen, mit denen Betrueger Namen tarnen)."""
-    return re.sub(r"[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]", "", str(sym or "?")) or "?"
-
-
 def fnum(x, default=0.0):
     try:
         return float(x)
@@ -350,19 +335,6 @@ class Bot:
         self.pf_dead = set()        # Pump.fun-Coins ohne Handel -> nicht mehr abfragen
         self.jup_price_next, self.jup_prices, self.jup_prices_at = 0, {}, 0
         self.ww_last_sig, self.ww_trades = {}, []  # beobachtete Trader-Wallets
-        self.kill_log, self.desk_scores = [], []  # Memecoin Desk: jeder Kill + letzte Analyst-Scores
-        # Safe Desk: Markt-Regler, Tagesgrenze, Verlustserie, Datenquellen
-        self.market = {"dial": None, "parts": {}, "alert": None, "alert_since": 0, "good_since": 0, "ts": 0, "info": {}}
-        self.meme_samples = []      # [ts, Summe 1h-Volumen der gepruefter Coins] alle 60 min, 7 Tage
-        self.vol_window = {}        # mint -> (ts, Volumen 1h) aus der letzten Stunde
-        self.range_ts = deque()     # Zeitpunkte, an denen ein Coin im Suchbereich war (6 h)
-        self.day = {"date": "", "start_equity": 0.0}
-        self.loss_streak, self.pause_until = 0, 0
-        self.dev_seen = {}          # mint -> erster Dev-Anteil (%), um "Dev verkauft noch" zu erkennen
-        self.sym_best = {}          # Ticker -> (mint, MCap) des groessten Coins mit diesem Namen (Nachahmer)
-        self.source_last = {}       # Quelle -> zuletzt etwas geliefert (ts)
-        self.health_warned = 0
-        self.manual_live = {}       # Hand-Trades (Spielgeld, getrennt vom Bot): id -> {"price", "peak", "hist", ...}
         self.symbols = {}           # mint -> Symbol (fuers Dashboard)
         self.source = {}          # token -> Quelle, ueber die der Scout ihn gefunden hat
         self.cooldown = {}        # token -> nicht vor ts erneut kaufen
@@ -401,16 +373,6 @@ class Bot:
             self.equity_history = s.get("equity_history", [])[-2000:]
             self.equity_long = s.get("equity_long") or downsample(self.equity_history, 200)
             self.ww_trades = s.get("wallet_trades") or []
-            self.kill_log = s.get("kill_log") or []
-            self.desk_scores = s.get("desk_scores") or []
-            self.meme_samples = s.get("meme_samples") or []
-            self.manual_live = s.get("manual_live") or {}
-            self.day = s.get("day") or self.day
-            self.loss_streak, self.pause_until = s.get("loss_streak", 0), s.get("pause_until", 0)
-            m = s.get("market") or {}
-            for k in ("alert", "alert_since", "good_since"):
-                if k in m:
-                    self.market[k] = m[k]
             self.ww_last_sig = s.get("wallet_last_sig") or {}
             for m, ts in (s.get("pf_track") or {}).items():  # Pump.fun-Coins der letzten Stunden weiter verfolgen
                 self.first_seen.setdefault(m, ts)
@@ -429,10 +391,6 @@ class Bot:
                 "cash": self.cash, "positions": self.positions, "closed": self.closed[-1000:],
                 "equity_history": self.equity_history[-2000:], "equity_long": self.equity_long, "cooldown": self.cooldown,
                 "wallet_trades": self.ww_trades[-200:], "wallet_last_sig": self.ww_last_sig,
-                "kill_log": self.kill_log[-5000:], "desk_scores": self.desk_scores[-200:],
-                "meme_samples": self.meme_samples[-200:], "manual_live": self.manual_live, "day": self.day, "loss_streak": self.loss_streak,
-                "pause_until": self.pause_until,
-                "market": {k: self.market[k] for k in ("alert", "alert_since", "good_since")},
                 "pf_track": {m: ts for m, ts in self.first_seen.items() if now() - ts <= 6 * 3600 and m not in self.pf_dead
                              and str(self.source.get(m, "")).startswith(("PP", "PF"))},
                 "token_losses": self.token_losses,
@@ -597,8 +555,6 @@ class Bot:
             break
 
         t = now()
-        for label in set(found.values()):  # Datenquellen-Gesundheit
-            self.source_last[label] = t
         # Beobachtungsliste: z. B. "zu junge" Tokens, auch wenn keine Quelle sie mehr listet
         for a, until in list(self.watch.items()):
             if t > until:
@@ -660,16 +616,7 @@ class Bot:
                                    "holders": fnum(tok.get("holderCount")), "holder_change_24h": fnum(s24.get("holderChange")),
                                    "liq_change_24h": fnum(s24.get("liquidityChange")), "price_change_24h": fnum(s24.get("priceChange")),
                                    "net_buyers_1h": fnum(s1.get("numNetBuyers")), "created": created,
-                                   "safe_auth": bool(a.get("mintAuthorityDisabled") and a.get("freezeAuthorityDisabled")),
-                                   # fuer den Memecoin Desk
-                                   "mint_off": a.get("mintAuthorityDisabled"), "freeze_off": a.get("freezeAuthorityDisabled"),
-                                   "dev_pct": fnum(a.get("devBalancePercentage"), None), "dev_mints": fnum(a.get("devMints"), None),
-                                   "dev_migrations": fnum(a.get("devMigrations"), None),
-                                   "traders_1h": fnum(s1.get("numTraders")), "organic_buyers_1h": fnum(s1.get("numOrganicBuyers")),
-                                   "holder_change_1h": fnum(s1.get("holderChange"), None), "dev": tok.get("dev"),
-                                   "buy_vol_1h": fnum(s1.get("buyVolume"), None), "sell_vol_1h": fnum(s1.get("sellVolume"), None),
-                                   "price_change_1h": fnum(s1.get("priceChange"), None),
-                                   "net_buyers_1h_raw": fnum(s1.get("numNetBuyers"), None), "traders_1h_raw": fnum(s1.get("numTraders"), None)}
+                                   "safe_auth": bool(a.get("mintAuthorityDisabled") and a.get("freezeAuthorityDisabled"))}
 
     def fetch_organic(self, tokens):
         """Organic Score (echter vs. Bot-Handel) von Jupiter, bis zu 100 Coins pro Abfrage, 10 min Cache."""
@@ -908,341 +855,7 @@ class Bot:
             self._last_exit_n = len(self.closed)
         return self._last_exit
 
-    # ================= Memecoin Desk (Scout -> Filter -> Analyst -> Executor -> Risk -> Logger) =================
-    def desk_kill(self, pair, stage, reason, extra=None):
-        """Logger: jeder Kill wird mit Stufe und Grund festgehalten."""
-        rec = {"ts": now(), "symbol": clean_symbol(pair["baseToken"].get("symbol", "?")), "mint": pair["baseToken"]["address"],
-               "stage": stage, "reason": reason}
-        if extra:
-            rec.update(extra)
-        with self.lock:
-            self.kill_log.append(rec)
-            del self.kill_log[:-5000]
-            self.stats["desk_" + stage.lower()] = self.stats.get("desk_" + stage.lower(), 0) + 1
-            self.stats["desk_logged"] = self.stats.get("desk_logged", 0) + 1
-
-    def analyze_desk(self, pair):
-        d = self.cfg["desk"]
-        token = pair["baseToken"]["address"]
-        liq = fnum((pair.get("liquidity") or {}).get("usd"))
-        mcap = fnum(pair.get("marketCap") or pair.get("fdv"))
-        vol_h1 = fnum((pair.get("volume") or {}).get("h1"))
-        tx1 = (pair.get("txns") or {}).get("h1") or {}
-        buys, sells = fnum(tx1.get("buys")), fnum(tx1.get("sells"))
-        ch = pair.get("priceChange") or {}
-        ch_m5, ch_h1 = fnum(ch.get("m5")), fnum(ch.get("h1"))
-        created = fnum(pair.get("pairCreatedAt")) / 1000
-        age_min = (now() - created) / 60 if created else 0
-        info = {"liq": liq, "mcap": mcap, "age_min": age_min, "ch_h1": ch_h1, "buys_h1": buys, "sells_h1": sells, "vol_h1": vol_h1}
-        sym = (pair["baseToken"].get("symbol") or "").upper()
-
-        # --- Scout: nur Paare 30 min - 72 h alt, MCap 300k - 20 Mio. $ (kein Kill, nur ausserhalb des Suchbereichs)
-        if sym in QUOTE_SYMBOLS or fnum(pair.get("priceUsd")) <= 0:
-            return False, "kein Memecoin", dict(info, recheck_min=1440)
-        if age_min < d["min_age_minutes"]:
-            return False, f"Scout: zu jung ({age_min:.0f} min)", dict(info, recheck_min=max(d["min_age_minutes"] - age_min, 1), young=True)
-        if age_min > d["max_age_hours"] * 60:
-            return False, "Scout: aelter als 72 h", dict(info, recheck_min=10080)
-        if not (d["min_mcap_usd"] <= mcap <= d["max_mcap_usd"]):
-            return False, f"Scout: MCap ${mcap:,.0f} ausserhalb", dict(info, recheck_min=15)
-        with self.lock:
-            self.stats["desk_scout"] = self.stats.get("desk_scout", 0) + 1
-            self.range_ts.append(now())
-            self.vol_window[token] = (now(), vol_h1)
-            norm = re.sub(r"[^A-Z0-9]", "", sym)
-            best = self.sym_best.get(norm)
-            if norm and (not best or best[0] == token or mcap > best[1]):
-                self.sym_best[norm] = (token, mcap)
-
-        # --- Filter: harte Kills (fehlt ein Sicherheitswert -> "missing" = Kill)
-        def kill(reason, recheck=60):
-            self.desk_kill(pair, "Filter", reason)
-            return False, "Filter: " + reason, dict(info, recheck_min=recheck)
-        if liq < d["min_liquidity_usd"]:
-            return kill(f"Liquiditaet ${liq:,.0f} < ${d['min_liquidity_usd']:,.0f}", 15)
-        if vol_h1 < d["min_volume_h1_usd"]:
-            return kill(f"Volumen 1h ${vol_h1:,.0f} < ${d['min_volume_h1_usd']:,.0f}", 15)
-        if ch_h1 >= d["max_change_h1_pct"]:
-            return kill(f"schon +{ch_h1:.0f}% in 1h", 30)
-        best = self.sym_best.get(re.sub(r"[^A-Z0-9]", "", sym))
-        if d.get("block_copycats", True) and best and best[0] != token and best[1] >= mcap * d.get("copycat_mcap_factor", 3):
-            return kill(f"Nachahmer-Ticker (${sym} gibt es groesser: MCap ${best[1]:,.0f})", 1440)
-        cc = self.copycat_of(pair)
-        if cc:
-            return kill(f"Nachahmer eines Rugs (${cc})", 1440)
-        avg_t, n_t = self.avg_trade_usd(pair)
-        if n_t >= d.get("fake_min_trades_h1", 300) and avg_t < d.get("fake_min_avg_trade_usd", 8):
-            return kill(f"Fake-Volumen (${avg_t:.1f} pro Trade bei {n_t:.0f} Trades/1h)", 360)
-        if self.chain == "solana" and token not in self.organic:
-            self.fetch_organic([token])
-        j = self.organic.get(token) or {}
-        if j and j.get("score") is not None and j.get("score", 100) < d.get("min_organic_score", 15) and vol_h1 >= 100000:
-            return kill(f"Fake-Volumen (Jupiter Organic Score {j['score']:.0f})", 360)
-        rc = self.rugcheck(token) if self.chain == "solana" else None
-        if rc is None:
-            return False, "RugCheck nicht verfuegbar", dict(info, recheck_min=5)
-        if rc.get("rugged"):
-            return kill("RugCheck: gerugt", 10080)
-        if rc.get("mintAuthority") or j.get("mint_off") is False:
-            return kill("Mint nicht gesperrt", 1440)
-        if rc.get("freezeAuthority") or j.get("freeze_off") is False:
-            return kill("Freeze nicht gesperrt", 1440)
-        lps = [m.get("lp") or {} for m in rc.get("markets") or []]
-        total = sum(fnum(x.get("baseUSD")) + fnum(x.get("quoteUSD")) for x in lps)
-        lp = fnum(rc.get("lpLockedPct")) if rc.get("lpLockedPct") is not None else (100 * sum(fnum(x.get("lpLockedUSD")) for x in lps) / total if total else None)
-        if lp is None:
-            return kill("LP-Status missing", 60)
-        info["lp_locked"] = lp
-        if lp < d["min_lp_locked_pct"]:
-            return kill(f"LP nicht verbrannt/gesperrt ({lp:.0f}%)", 360)
-        top10 = j.get("top_holders")
-        if top10 is None and rc.get("topHolders"):  # RugCheck: Top-10 ohne Pool-Konten
-            pools = {m.get("pubkey") for m in rc.get("markets") or []} | {(m.get("lp") or {}).get("lpMint") for m in rc.get("markets") or []}
-            top10 = min(sum(fnum(h.get("pct")) for h in (rc.get("topHolders") or []) if h.get("owner") not in pools), 100)
-        if top10 is None:
-            return kill("Top-10-Anteil missing", 60)
-        info["top10_pct"] = top10
-        if top10 > d["max_top10_pct"]:
-            return kill(f"Top-10 halten {top10:.0f}% (> {d['max_top10_pct']}%)", 120)
-        supply = fnum((rc.get("token") or {}).get("supply"))
-        dev_pct = j.get("dev_pct")
-        if dev_pct is None and supply and rc.get("creatorBalance") is not None:
-            dev_pct = 100 * fnum(rc.get("creatorBalance")) / supply
-        if dev_pct is None:
-            return kill("Dev-Anteil missing", 60)
-        info["dev_pct"] = dev_pct
-        if dev_pct > d["max_dev_pct"]:
-            return kill(f"Dev haelt {dev_pct:.1f}% (> {d['max_dev_pct']}%)", 360)
-        first = self.dev_seen.setdefault(token, dev_pct)
-        if first - dev_pct >= d.get("dev_selling_pts", 0.5):
-            return kill(f"Dev verkauft noch ({first:.1f}% -> {dev_pct:.1f}%)", 1440)
-        dev = rc.get("creator") or j.get("dev")
-        if dev:
-            self.creators[token] = dev
-        if dev and dev in self.blacklist:
-            return kill(f"Dev hat schon gerugt (${self.blacklist[dev].get('symbol', '?')})", 10080)
-        mints, migr = j.get("dev_mints"), j.get("dev_migrations")
-        if mints and mints >= d["serial_dev_min_mints"] and (migr or 0) / mints < d["serial_dev_max_success"]:
-            return kill(f"Serien-Dev: {mints:.0f} Coins gestartet, nur {migr or 0:.0f} geschafft", 10080)
-        bundle = 100 * sum(fnum(n.get("currentHolding")) for n in rc.get("insiderNetworks") or []) / supply if supply else 0
-        info["bundle_pct"] = bundle
-        if bundle > d["max_bundle_pct"]:
-            return kill(f"Bundle/Insider halten {bundle:.0f}% (> {d['max_bundle_pct']}%)", 360)
-
-        # --- Judge: 4 geschlossene Fragen, je JA/NEIN mit Wahrscheinlichkeit -> Score 0-100
-        judge = self.judge(token, j, pair)
-        w = d["judge_weights"]
-        score = 100 * sum(judge[k]["p"] * w[k] for k in judge) / sum(w.values())
-        info["score"] = round(score)
-        info["judge"] = judge
-        info["score_parts"] = {k: round(v["p"] * 100) for k, v in judge.items()}
-        with self.lock:
-            self.stats["desk_scored"] = self.stats.get("desk_scored", 0) + 1
-            self.desk_scores.append({"ts": now(), "symbol": clean_symbol(pair["baseToken"].get("symbol")), "mint": token, "score": round(score),
-                                     "parts": info["score_parts"], "answers": {k: v["a"] for k, v in judge.items()}})
-            del self.desk_scores[:-200]
-        if score < d["min_score"]:
-            self.desk_kill(pair, "Judge", f"Score {score:.0f} < {d['min_score']}", {"score": round(score), "parts": info["score_parts"]})
-            return False, f"Judge: Score {score:.0f}/100 (< {d['min_score']})", dict(info, recheck_min=10)
-        with self.lock:
-            self.stats["desk_passed"] = self.stats.get("desk_passed", 0) + 1
-        return True, f"Score {score:.0f}/100", info
-
-    def judge(self, token, j, pair):
-        """4 feste Fragen, nur aus Daten beantwortet. Fehlt ein Wert -> Antwort "missing" (zaehlt wie NEIN mit p 0)."""
-        clamp = lambda x: max(0.0, min(1.0, x))
-        out = {}
-        nb, tr = j.get("net_buyers_1h_raw"), j.get("traders_1h_raw")
-        # a) Wachsen die einzigartigen Kaeufer in der letzten Stunde? (mehr neue Kaeufer als Verkaeufer, im Verhaeltnis zu allen Tradern)
-        out["buyers"] = None if nb is None or not tr else clamp(0.5 + nb / max(tr, 1) * 2.5)
-        # b) Wachsen die Halter schneller als der Preis?
-        hc, pc = j.get("holder_change_1h"), j.get("price_change_1h")
-        if pc is None:
-            pc = fnum((pair.get("priceChange") or {}).get("h1"), None)
-        out["holders"] = None if hc is None or pc is None else clamp(0.5 + (hc - max(pc, 0) / 4) / 8)
-        # c) Mehr Kauf- als Verkaufsvolumen? (Jupiter 1h-Volumen, sonst Anzahl Trades bei DexScreener, 5 min + 1 h)
-        bv, sv = j.get("buy_vol_1h"), j.get("sell_vol_1h")
-        if bv is not None and sv is not None and bv + sv > 0:
-            r = bv / (bv + sv)
-        else:
-            t5 = (pair.get("txns") or {}).get("m5") or {}
-            t1 = (pair.get("txns") or {}).get("h1") or {}
-            b, s = fnum(t5.get("buys")) + fnum(t1.get("buys")), fnum(t5.get("sells")) + fnum(t1.get("sells"))
-            r = b / (b + s) if b + s else None
-        out["flow"] = None if r is None else clamp((r - 0.45) / 0.15)
-        # d) Hat eine bewaehrte Wallet gekauft und haelt noch?
-        mine = [t for t in self.ww_trades if t.get("mint") == token and now() - t.get("ts", 0) < 7200]
-        bought = any(t.get("side") == "Kauf" for t in mine)
-        sold = any(t.get("side") == "Verkauf" for t in mine)
-        fb = (self.fomo_counts().get(token) or (0, 0))[0]
-        out["smart"] = 0.95 if bought and not sold else 0.0 if sold else 0.7 if fb >= 3 else self.cfg["desk"].get("smart_unknown_p", 0.3)
-        return {k: {"p": round(v or 0.0, 2), "a": "missing" if v is None else ("JA" if v >= 0.5 else "NEIN")} for k, v in out.items()}
-
-    # ================= Markt-Regler, Tagesgrenze, Pausen =================
-    def market_update(self):
-        mc = self.cfg.get("market", {})
-        ids = {"SOL": WSOL, "BTC": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
-               "USDC": USDC_MINT, "USDT": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"}
-        data = {}
-        try:
-            for tok in http_json(f"{JUP}/search?query={','.join(ids.values())}") or []:
-                for k, m in ids.items():
-                    if tok.get("id") == m:
-                        data[k] = {"price": fnum(tok.get("usdPrice")), "h1": fnum((tok.get("stats1h") or {}).get("priceChange"), None),
-                                   "h24": fnum((tok.get("stats24h") or {}).get("priceChange"), None)}
-        except Exception as e:
-            self.log("system", f"Markt-Regler: Jupiter nicht erreichbar ({e})", "warn")
-        clamp = lambda x: max(0.0, min(1.0, x))
-        t = now()
-        with self.lock:
-            for m in [m for m, (ts, _) in self.vol_window.items() if t - ts > 3600]:
-                del self.vol_window[m]
-            vol_now = sum(v for _, v in self.vol_window.values())
-            while self.range_ts and t - self.range_ts[0] > 6 * 3600:
-                self.range_ts.popleft()
-            in_range = len(self.range_ts)
-            rugs = sum(1 for k in self.kill_log if t - k["ts"] <= 6 * 3600 and k.get("stage") == "Filter" and kill_is_rug(k.get("reason", "")))
-            if not self.meme_samples or t - self.meme_samples[-1][0] >= 3600:
-                if t - self.run_started >= 3000:  # erst nach ~50 min Laufzeit ist die Stunde voll
-                    self.meme_samples.append([t, vol_now])
-                    self.meme_samples = [x for x in self.meme_samples if t - x[0] <= 7 * 86400]
-        parts, info = {}, {}
-        sol, btc = data.get("SOL"), data.get("BTC")
-        parts["sol"] = None if not sol or sol["h24"] is None else clamp(0.6 + sol["h24"] / 25)
-        parts["btc"] = None if not btc or btc["h24"] is None else clamp(0.6 + btc["h24"] / 15)
-        avg = [v for _, v in self.meme_samples[-168:]]
-        if len(avg) >= 3 and sum(avg) > 0 and t - self.run_started >= 3000:
-            ratio = vol_now / (sum(avg) / len(avg))
-            parts["meme"] = clamp(ratio / 1.2)
-            info["meme_ratio"] = round(ratio, 2)
-        else:
-            parts["meme"] = None
-        share = rugs / in_range if in_range >= 30 else None
-        parts["rugs"] = None if share is None else clamp(1 - (share - 0.5) / 0.4)
-        info.update({"rug_share": None if share is None else round(share, 2), "in_range_6h": in_range, "meme_vol_1h": round(vol_now),
-                     "sol": sol, "btc": btc, "usdc": data.get("USDC"), "usdt": data.get("USDT")})
-        w = mc.get("weights", {"sol": 0.3, "btc": 0.2, "meme": 0.25, "rugs": 0.25})
-        known = {k: v for k, v in parts.items() if v is not None}
-        dial = sum(known[k] * w[k] for k in known) / sum(w[k] for k in known) if known else None
-        # Alarm: SOL/BTC-Absturz in 1 h oder Stablecoin-Depeg
-        alert = None
-        if sol and sol["h1"] is not None and sol["h1"] <= -mc.get("sol_crash_1h_pct", 8):
-            alert = f"SOL {sol['h1']:.1f}% in 1 h"
-        elif btc and btc["h1"] is not None and btc["h1"] <= -mc.get("btc_crash_1h_pct", 5):
-            alert = f"BTC {btc['h1']:.1f}% in 1 h"
-        for k in ("USDC", "USDT"):
-            x = data.get(k)
-            if x and x["price"] and abs(x["price"] - 1) >= mc.get("depeg_pct", 2) / 100:
-                alert = f"{k}-Depeg ({x['price']:.3f} $)"
-        with self.lock:
-            m = self.market
-            if alert and not m.get("alert"):
-                self.log("system", f"MARKT-ALARM: {alert} - nur noch scannen, keine Kaeufe", "warn")
-            if alert:
-                m["alert"], m["alert_since"], m["good_since"] = alert, t, 0
-            if dial is not None and dial >= mc.get("min_dial", 0.5):
-                m["good_since"] = m.get("good_since") or t
-            else:
-                m["good_since"] = 0
-            if m.get("alert") and not alert and m["good_since"] and t - m["good_since"] >= mc.get("calm_minutes", 60) * 60:
-                self.log("system", f"Markt wieder ruhig (Regler {dial:.2f} seit {mc.get('calm_minutes', 60)} min) - Kaeufe wieder erlaubt", "pass")
-                m["alert"] = None
-            m.update({"dial": None if dial is None else round(dial, 2), "parts": {k: (None if v is None else round(v, 2)) for k, v in parts.items()},
-                      "ts": t, "info": info, "alert_now": alert})
-
-    # ================= Hand-Trades: von Hand angelegte Spielgeld-Kaeufe (manual_trades.json) =================
-    def manual_trades(self):
-        try:
-            with open(os.path.join(HERE, "manual_trades.json"), encoding="utf-8") as f:
-                return json.load(f).get("trades", [])
-        except (OSError, ValueError):
-            return []
-
-    def manual_loop(self):
-        """Kurse der Hand-Trades verfolgen (jede Chain, ueber DexScreener). Zaehlt nicht zur Bot-Statistik."""
-        while not self.stop_event.is_set():
-            try:
-                for tr in self.manual_trades():
-                    if tr.get("closed_at"):
-                        continue
-                    d = http_json(f"{DEX}/tokens/v1/{tr['chain']}/{tr['token']}") or []
-                    p = next((x for x in d if (x.get("pairAddress") or "").lower() == (tr.get("pair") or "").lower()), None)
-                    p = p or max(d, key=lambda x: fnum((x.get("liquidity") or {}).get("usd")), default=None)
-                    if not p or fnum(p.get("priceUsd")) <= 0:
-                        continue
-                    price = fnum(p["priceUsd"])
-                    with self.lock:
-                        live = self.manual_live.setdefault(tr["id"], {"peak": price, "hist": []})
-                        live.update({"price": price, "mcap": fnum(p.get("marketCap") or p.get("fdv")), "liq": fnum((p.get("liquidity") or {}).get("usd")),
-                                     "ts": now(), "peak": max(live.get("peak", price), price)})
-                        h = live["hist"]
-                        if not h or now() - h[-1][0] >= 60:
-                            h.append([now(), price])
-                            if len(h) > 1500:  # unbegrenzt laufen: aeltere Haelfte ausduennen statt loeschen
-                                h[:750] = h[:750:2]
-            except Exception as e:
-                self.log("system", f"Hand-Trades: {e}", "warn")
-            self.stop_event.wait(20)
-
-    def manual_view(self):
-        out = []
-        rate = self.cfg.get("usd_pro_eur", 1)
-        sn = self.cfg["sniper"]
-        for tr in self.manual_trades():
-            live = self.manual_live.get(tr["id"], {})
-            cost = tr.get("cost_usd") or tr["eur"] * rate
-            price = tr.get("exit_price") or live.get("price") or tr["entry_price"]
-            gross = tr["qty"] * price
-            # Verkaufskosten wie beim echten Verkauf: Basis-Slippage + Preiswirkung (Groesse/Liquiditaet) + Gebuehr
-            exit_cost = tr.get("exit_cost_pct") if tr.get("closed_at") else (
-                sn["base_slippage_pct"] + 100 * gross / max(live.get("liq") or 1e12, 1) + sn["fee_pct_per_side"])
-            value = gross * (1 - min(exit_cost, 100) / 100)
-            out.append({"id": tr["id"], "symbol": tr["symbol"], "chain": tr["chain"], "token": tr["token"], "url": tr.get("url"),
-                        "opened_at": tr["opened_at"], "closed_at": tr.get("closed_at"), "cost_usd": cost, "value_usd": value,
-                        "pnl_usd": value - cost, "pnl_pct": (value / cost - 1) * 100, "entry_price": tr["entry_price"], "price": price,
-                        "peak_pct": ((live.get("peak") or price) / tr["entry_price"] - 1) * 100, "mcap": live.get("mcap"),
-                        "entry_mcap": tr.get("entry_mcap"), "liq": live.get("liq"), "price_ts": live.get("ts"), "note": tr.get("note"),
-                        "hist": downsample(live.get("hist") or [], 200)})
-        return out
-
-    def market_loop(self):
-        while not self.stop_event.is_set():
-            try:
-                self.market_update()
-                self.check_day()
-            except Exception as e:
-                self.errors += 1
-                self.log("system", f"Markt-Regler: {e}", "error")
-            self.stop_event.wait(self.cfg.get("market", {}).get("interval_s", 120))
-
-    def check_day(self):
-        """Neuer Tag (UTC) -> Startwert fuer die Tagesverlust-Grenze merken."""
-        d = time.strftime("%Y-%m-%d", time.gmtime())
-        with self.lock:
-            if self.day.get("date") != d:
-                self.day = {"date": d, "start_equity": round(self.equity(), 2)}
-
-    def entry_block(self):
-        """Grund, warum gerade nicht gekauft wird (None = Kaufen erlaubt)."""
-        mc, r = self.cfg.get("market", {}), self.cfg["risk"]
-        self.check_day()
-        m = self.market
-        if m.get("alert"):
-            return f"Markt-Alarm ({m['alert']}) - nur scannen"
-        if m.get("dial") is not None and m["dial"] < mc.get("min_dial", 0.5):
-            return f"Markt-Regler {m['dial']:.2f} < {mc.get('min_dial', 0.5)} - nur scannen"
-        if m.get("dial") is None and mc.get("block_without_dial", True):
-            return "Markt-Regler noch ohne Daten"
-        lim = r.get("daily_loss_limit_pct")
-        if lim and self.day.get("start_equity") and self.equity() <= self.day["start_equity"] * (1 - lim / 100):
-            return f"Tagesverlust-Grenze -{lim}% erreicht - bis morgen keine Kaeufe"
-        if now() < self.pause_until:
-            return f"Pause nach {r.get('loss_streak_max', 3)} Verlusten in Folge (noch {(self.pause_until - now()) / 60:.0f} min)"
-        return None
-
     def analyze(self, pair):
-        if self.cfg.get("desk", {}).get("enabled"):
-            return self.analyze_desk(pair)
         c = self.cfg["analyst"]
         liq = fnum((pair.get("liquidity") or {}).get("usd"))
         mcap = fnum(pair.get("marketCap") or pair.get("fdv"))
@@ -1413,16 +1026,6 @@ class Bot:
         s = self.cfg["sniper"]
         token = pair["baseToken"]["address"]
         sym = pair["baseToken"].get("symbol", "?")
-        block = self.entry_block() if self.cfg.get("desk", {}).get("enabled") else None
-        if block:
-            self.log("sniper", f"${sym} bestanden, aber kein Kauf: {block}", "warn")
-            with self.lock:
-                self.stats["blocked"] = self.stats.get("blocked", 0) + 1
-                self.next_check[token] = now() + 600
-            return
-        if any(t.get("mint") == token and t.get("side") == "Verkauf" and now() - t.get("ts", 0) < 86400 for t in self.ww_trades):
-            self.log("sniper", f"${sym} uebersprungen - eine beobachtete Wallet hat ihn schon verkauft", "warn")
-            return
         # DexScreener-Preise sind oft 30-60 s alt: zum aktuellen Preis kaufen und nicht in einen laufenden Absturz hinein
         dex_price = fnum(pair["priceUsd"])
         jp = self.live_price(token)
@@ -1500,12 +1103,8 @@ class Bot:
                         before = pos.get("insider_pct")
                         if rc and supply:
                             pos["insider_pct"] = insider
-                    dev_now = 100 * fnum(rc.get("creatorBalance")) / supply if supply and rc.get("creatorBalance") is not None else None
-                    dev_in = ((self.positions.get(token) or {}).get("info") or {}).get("dev_pct")
                     if rc.get("rugged"):
                         self.rug_alarm[token] = "RugCheck meldet Rug"
-                    elif dev_now is not None and dev_in is not None and dev_in - dev_now >= rw.get("dev_sell_pts", 0.3):
-                        self.rug_alarm[token] = f"Dev verkauft ({dev_in:.1f}% -> {dev_now:.1f}%)"
                     elif insider > rw.get("max_insider_pct", 15):
                         self.rug_alarm[token] = f"Insider halten jetzt {insider:.0f}%"
                     elif before is not None and supply and before - insider >= rw.get("insider_dump_pts", 1.5):
@@ -1644,11 +1243,6 @@ class Bot:
                             reason = None
                     elif r.get("max_hold_minutes") and held_min >= r["max_hold_minutes"] and (pnl < 0 or not r.get("hold_only_if_losing")):
                         reason = f"Haltezeit {held_min:.0f} min abgelaufen"
-                    elif r.get("time_exit_minutes") and held_min >= r["time_exit_minutes"] and pnl < r.get("time_exit_min_gain_pct", 5) and p:
-                        v1h = fnum((p.get("volume") or {}).get("h1"))
-                        v_in = (pos.get("info") or {}).get("vol_h1") or 0
-                        if v_in and v1h < v_in * r.get("time_exit_volume_ratio", 0.5):
-                            reason = f"Zeit-Exit: {held_min:.0f} min ohne Fortschritt ({pnl:+.0f}%), Volumen 1h ${v1h:,.0f} statt ${v_in:,.0f}"
                 if reason:
                     self.sell(token, reason)
         self.record_equity()
@@ -1836,23 +1430,12 @@ class Bot:
                 "entry_mcap": pos.get("entry_mcap"), "exit_mcap": pos.get("last_mcap"), "adds": pos.get("adds", 0),
                 "peak_pct": (pos["peak_price"] / pos["entry_price"] - 1) * 100,
                 "held_min": (now() - pos["opened_at"]) / 60, "exit_price": pos["last_price"], "chain": self.chain,
-                "score": (pos.get("info") or {}).get("score"), "slippage_pct": round(slip, 2),
-                "stop_price": pos["entry_price"] * (1 - self.cfg["risk"]["stop_loss_pct"] / 100),
-                "rug": "Rug-Gefahr" in reason or "Rug" in reason,
             }
             self.closed.append(trade)
         kind = "win" if pnl >= 0 else "loss"
-        r = self.cfg["risk"]
-        with self.lock:
-            if pnl < 0:
+        if pnl < 0:
+            with self.lock:
                 self.token_losses[token] = self.token_losses.get(token, 0) + 1
-                self.loss_streak += 1
-                if r.get("loss_streak_max") and self.loss_streak >= r["loss_streak_max"]:
-                    self.pause_until = now() + r.get("loss_streak_pause_min", 60) * 60
-                    self.loss_streak = 0
-                    self.log("system", f"{r['loss_streak_max']} Verluste in Folge - {r.get('loss_streak_pause_min', 60)} min Kaufpause", "warn")
-            else:
-                self.loss_streak = 0
         self.log("banker", f"VERKAUF ${pos['symbol']} {trade['pnl_pct']:+.1f}% ({pnl:+,.2f} $) - {reason}", kind)
         rug_cfg = self.cfg.get("dev_blacklist", {})
         if "Rug-Gefahr" in reason or trade["pnl_pct"] <= -rug_cfg.get("rug_loss_pct", 40):
@@ -1904,7 +1487,7 @@ class Bot:
                     if self.stop_event.is_set():
                         break
                     ok, reason, info = self.analyze(pair)
-                    sym = clean_symbol(pair["baseToken"].get("symbol", "?"))
+                    sym = pair["baseToken"].get("symbol", "?")
                     self.symbols[token] = sym
                     fb = self.fomo_counts().get(token)
                     if fb:
@@ -1924,29 +1507,14 @@ class Bot:
                             key = kill_label(reason)
                             self.stats["kills"][key] = self.stats["kills"].get(key, 0) + 1
                     if ok:
-                        self.log("analyst", f"${sym} freigegeben - " + (f"Score {info['score']}/100, " if "score" in info else "")
-                                 + f"Liq ${info['liq']:,.0f}, {info['ch_h1']:+.0f}% 1h", "pass")
+                        self.log("analyst", f"${sym} freigegeben - Liq ${info['liq']:,.0f}, {info['ch_h1']:+.0f}% 1h", "pass")
                         self.buy(pair, info)
                     else:
                         self.log("analyst", f"${sym} abgelehnt: {reason}", "reject")
             except Exception as e:
                 self.errors += 1
                 self.log("system", f"Scout-Schleife: {e}", "error")
-            stale = self.stale_sources()
-            if stale and now() - self.health_warned >= 1800:
-                self.health_warned = now()
-                self.log("system", "Datenquelle liefert seit 30 min nichts: " + ", ".join(stale), "error")
             self.stop_event.wait(self.cfg["scout_interval_s"])
-
-    def stale_sources(self):
-        """Quellen, die frueher geliefert haben, aber seit 30 min nichts mehr (stiller Ausfall)."""
-        lim = self.cfg.get("health", {}).get("stale_minutes", 30) * 60
-        main = ("DS-Profil", "GT-Neu", "JUP-Neu", "PP-Neu")
-        last_any = max(self.source_last.values(), default=0)
-        out = [k for k in main if k in self.source_last and now() - self.source_last[k] > lim]
-        if now() - self.run_started > lim and now() - last_any > lim:
-            out.append("alle Quellen")
-        return out
 
     # ---------- Live-Stream: jede neue Pump.fun/LetsBonk-Coin + Abschluesse (PumpPortal) ----------
     def stream_loop(self):
@@ -1980,7 +1548,6 @@ class Bot:
                             if m.get("traderPublicKey"):
                                 self.creators[mint] = m["traderPublicKey"]
                             self.source.setdefault(mint, "PP-Neu")
-                            self.source_last["PP-Neu"] = t
                             self.watch.setdefault(mint, t + c.get("watch_minutes", 60) * 60)
                             self.next_check.setdefault(mint, t + c.get("first_check_minutes", 5) * 60)
                         if mint not in self.first_seen:
@@ -2257,7 +1824,7 @@ class Bot:
             self.stop_event.wait(self.cfg["risk_interval_s"])
 
     def start(self):
-        for fn in (self.scout_loop, self.risk_loop, self.market_loop, self.manual_loop, self.fomo_loop, self.stream_loop, self.chart_watch_loop, self.hot_loop, self.after_exit_loop,
+        for fn in (self.scout_loop, self.risk_loop, self.fomo_loop, self.stream_loop, self.chart_watch_loop, self.hot_loop, self.after_exit_loop,
                    self.wallet_watch_loop):
             threading.Thread(target=fn, daemon=True).start()
         if os.environ.get("GITHUB_REPOSITORY") and os.environ.get("GITHUB_TOKEN") and self is self.family[0]:
@@ -2318,102 +1885,6 @@ class Bot:
             except Exception as e:
                 self.log("system", f"Rug-Meldungen von GitHub nicht lesbar: {e}", "error")
             self.stop_event.wait(30)
-
-    # ---------- Berichte (Safe Desk) ----------
-    @staticmethod
-    def max_drawdown(points):
-        peak, dd = 0, 0.0
-        for _, v in points:
-            peak = max(peak, v)
-            if peak:
-                dd = max(dd, (1 - v / peak) * 100)
-        return dd
-
-    @staticmethod
-    def trade_stats(trades):
-        wins = [t for t in trades if t["pnl_usd"] >= 0]
-        losses = [t for t in trades if t["pnl_usd"] < 0]
-        avg_w = sum(t["pnl_usd"] for t in wins) / len(wins) if wins else 0
-        avg_l = sum(-t["pnl_usd"] for t in losses) / len(losses) if losses else 0
-        best = max(trades, key=lambda t: t["pnl_usd"], default=None)
-        worst = min(trades, key=lambda t: t["pnl_usd"], default=None)
-        short = lambda t: t and {"symbol": t["symbol"], "pnl_usd": round(t["pnl_usd"], 2), "pnl_pct": round(t["pnl_pct"], 1), "reason": t.get("reason")}
-        return {"trades": len(trades), "wins": len(wins), "losses": len(losses),
-                "win_rate": round(100 * len(wins) / len(trades)) if trades else None,
-                "avg_win": round(avg_w, 2), "avg_loss": round(avg_l, 2), "pnl": round(sum(t["pnl_usd"] for t in trades), 2),
-                "best": short(best), "worst": short(worst)}
-
-    @staticmethod
-    def exit_kind(reason):
-        r = reason or ""
-        for key, label in (("Rug", "Rug-Exit"), ("Trailing", "Trailing-Stop"), ("Stop-Loss", "Stop-Loss"), ("Zeit-Exit", "Zeit-Exit"),
-                           ("Liquiditaet", "Liquidität abgezogen"), ("Dev", "Dev verkauft")):
-            if key in r:
-                return label
-        return "Sonstiges"
-
-    @staticmethod
-    def kill_rule(reason):
-        r = reason or ""
-        for key, label in (("Score", "Judge-Score < 70"), ("Liquiditaet", "Liquidität < $40k"), ("Volumen 1h", "Volumen 1h < $50k"),
-                           ("in 1h", "schon +80% in 1h"), ("Nachahmer", "Nachahmer-Ticker"), ("Fake", "Fake-Volumen"),
-                           ("gerugt", "schon gerugt"), ("Mint", "Mint nicht gesperrt"), ("Freeze", "Freeze nicht gesperrt"),
-                           ("LP", "LP nicht gesperrt"), ("Top-10", "Top-10 > 25%"), ("Dev verkauft", "Dev verkauft noch"),
-                           ("Dev-Anteil", "Dev-Anteil unbekannt"), ("Dev haelt", "Dev > 3%"), ("Dev hat", "Dev mit Rug-Vergangenheit"),
-                           ("Serien", "Serien-Dev"), ("Bundle", "Bundle/Insider > 10%"), ("missing", "Daten fehlen")):
-            if key in r:
-                return label
-        return r[:30]
-
-    def reports(self):
-        """Morgen-Bericht (letzte 24 h), Ehrlichkeits-Check (7 Tage) und Live-Bereitschaft."""
-        t = now()
-        full = [x for x in self.closed if not x.get("partial")]
-        day = [x for x in full if t - x.get("closed_at", 0) <= 86400]
-        week = [x for x in full if t - x.get("closed_at", 0) <= 7 * 86400]
-        pts = [x for x in self.equity_long if t - x[0] <= 86400] + [x for x in self.equity_history if t - x[0] <= 86400]
-        pts.sort()
-        kills = {}
-        for k in self.kill_log:
-            if t - k["ts"] <= 86400:
-                rule = self.kill_rule(k.get("reason"))
-                kills[rule] = kills.get(rule, 0) + 1
-        rec = self.trade_stats(day)
-        last_rug = max((x.get("closed_at", 0) for x in full if x.get("rug") or "Rug" in (x.get("reason") or "")), default=None)
-        by_exit = {}
-        for x in day:
-            k = self.exit_kind(x.get("reason"))
-            by_exit[k] = by_exit.get(k, 0) + x["pnl_usd"]
-        rec.update({
-            "kills": sorted(kills.items(), key=lambda kv: -kv[1]), "kills_total": sum(kills.values()),
-            "in_range": self.stats.get("desk_scout", 0), "blocked": self.stats.get("blocked", 0),
-            "max_drawdown_pct": round(self.max_drawdown(pts), 1), "balance": round(self.equity(), 2),
-            "days_without_rug": round((t - (last_rug or self.started_at)) / 86400, 1), "had_rug": last_rug is not None,
-            "worked": max(by_exit.items(), key=lambda kv: kv[1])[0] if by_exit and max(by_exit.values()) > 0 else None,
-            "change": min(by_exit.items(), key=lambda kv: kv[1])[0] if by_exit and min(by_exit.values()) < 0 else None,
-        })
-        buckets = []
-        for lo, hi, label in ((70, 80, "70-79"), (80, 90, "80-89"), (90, 101, "90+")):
-            b = [x for x in week if x.get("score") is not None and lo <= x["score"] < hi]
-            w = [x for x in b if x["pnl_usd"] >= 0]
-            buckets.append({"label": label, "n": len(b), "win_rate": round(100 * len(w) / len(b)) if b else None,
-                            "avg_pct": round(sum(x["pnl_pct"] for x in b) / len(b), 1) if b else None})
-        wk = self.trade_stats(week)
-        all_pts = sorted(self.equity_long + self.equity_history)
-        st = self.trade_stats(full)
-        days = (t - self.started_at) / 86400
-        g = self.cfg.get("go_live", {})
-        checks = [
-            (f"mind. {g.get('min_days', 7)} Tage Paper", days >= g.get("min_days", 7), f"{days:.1f} Tage"),
-            (f"mind. {g.get('min_trades', 50)} Trades", st["trades"] >= g.get("min_trades", 50), f"{st['trades']} Trades"),
-            ("Gewinn nach Gebühren + Slippage", st["pnl"] > 0, f"{st['pnl']:+.2f} $"),
-            (f"max. Drawdown < {g.get('max_drawdown_pct', 20)}%", self.max_drawdown(all_pts) < g.get("max_drawdown_pct", 20), f"{self.max_drawdown(all_pts):.1f}%"),
-            (f"Ø Gewinn > {g.get('win_loss_ratio', 1.5)}× Ø Verlust", st["avg_loss"] > 0 and st["avg_win"] > g.get("win_loss_ratio", 1.5) * st["avg_loss"],
-             f"{st['avg_win']:.2f} $ vs. {st['avg_loss']:.2f} $"),
-        ]
-        return {"recap": rec,
-                "honesty": {"buckets": buckets, "week": wk, "vs_nothing": wk["pnl"]},
-                "go_live": {"ready": all(c[1] for c in checks), "checks": [{"name": n, "ok": ok, "value": v} for n, ok, v in checks]}}
 
     # ---------- Dashboard-Daten ----------
     def snapshot(self):
@@ -2488,11 +1959,6 @@ class Bot:
                     "hot": [{"mint": m, "symbol": self.symbols.get(m), "buyers": b, "sellers": sl} for m, b, sl in self.fomo_hot(8)],
                 },
                 "equity_history": hist, "equity_ranges": ranges, "pf_hot": self.pf_hot_view,
-                "manual": self.manual_view(),
-                "safe": dict(self.reports(), market=self.market, block=self.entry_block() if self.cfg.get("desk", {}).get("enabled") else None,
-                             stale=self.stale_sources(), loss_streak=self.loss_streak, pause_until=self.pause_until, day=self.day),
-                "desk": {"enabled": bool(self.cfg.get("desk", {}).get("enabled")), "kills": self.kill_log[-60:][::-1],
-                         "scores": self.desk_scores[-25:][::-1], "min_score": self.cfg.get("desk", {}).get("min_score")},
                 "wallets": {"watch": (self.cfg.get("watch_wallets") or {}).get("wallets", {}) if self.chain == "solana" else {},
                             "until": (self.cfg.get("watch_wallets") or {}).get("until"),
                             "trades": [dict(t, symbol=t.get("symbol") or self.symbols.get(t["mint"])) for t in self.ww_trades[-30:]][::-1]},

@@ -1,10 +1,10 @@
 {
   "chain": "solana",
-  "start_kapital_eur": 100,
+  "start_kapital_eur": 1000,
   "anzeige_waehrung": "EUR",
   "usd_pro_eur": 1.115,
-  "start_balance_usd": 111.5,
-  "goal_multiple": 1.5,
+  "start_balance_usd": 1113.3,
+  "goal_multiple": 2.0,
   "scout_interval_s": 20,
   "risk_interval_s": 1,
   "analyst": {
@@ -49,7 +49,7 @@
     "min_volume_trend": 0.3,
     "dead_volume_any_pct": 2,
     "comeback": {
-      "enabled": false,
+      "enabled": true,
       "min_age_days": 2,
       "max_age_days": 365,
       "min_holders": 3000,
@@ -62,25 +62,25 @@
       "min_volume_jump": 1.5,
       "min_higher_lows": 3
     },
-    "rebuy_block_hours": 0
+    "rebuy_block_hours": 12
   },
   "sniper": {
-    "position_pct_of_equity": 6,
-    "max_position_usd": 1000000,
+    "position_pct_of_equity": 5,
+    "max_position_usd": 500,
     "min_position_usd": 5,
-    "max_open_positions": 5,
-    "base_slippage_pct": 2.0,
+    "max_open_positions": 0,
+    "base_slippage_pct": 0.5,
     "fee_pct_per_side": 0.3,
     "network_fee_usd": 0.05,
-    "cooldown_minutes_per_token": 1440,
+    "cooldown_minutes_per_token": 120,
     "pyramid": {
-      "enabled": false,
+      "enabled": true,
       "step_pct": 25,
       "add_pct_of_first": 25,
       "max_adds": 3
     },
     "dip_buy": {
-      "enabled": false,
+      "enabled": true,
       "candle_drop_pct": 6,
       "window_s": 120,
       "min_below_entry_pct": 8,
@@ -90,16 +90,16 @@
       "min_gap_s": 180,
       "min_buy_sell_ratio_m5": 0.8,
       "max_liq_drop_pct": 10,
-      "reserve_pct": 0
+      "reserve_pct": 15
     }
   },
   "risk": {
-    "stop_loss_pct": 12,
+    "stop_loss_pct": 25,
     "take_profit_pct": 0,
-    "trailing_activate_pct": 20,
-    "trailing_distance_pct": 10,
+    "trailing_activate_pct": 50,
+    "trailing_distance_pct": 25,
     "max_hold_minutes": 0,
-    "exit_if_liquidity_drops_pct": 30,
+    "exit_if_liquidity_drops_pct": 25,
     "rugwatch": {
       "enabled": true,
       "sell_buy_ratio_m5": 5,
@@ -109,11 +109,10 @@
       "liq_drain_pct_90m": 15,
       "insider_dump_pts": 1.5,
       "crash_pct_2m": 50,
-      "panic_lp_pull_pct": 8,
-      "dev_sell_pts": 0.3
+      "panic_lp_pull_pct": 8
     },
     "partial_tp": {
-      "enabled": false,
+      "enabled": true,
       "levels": [
         [
           20,
@@ -132,17 +131,20 @@
       "then_sell_pct": 20
     },
     "hold_only_if_losing": true,
-    "trailing_distance_after_tp_pct": 0,
-    "chart_watch_minutes": 0,
-    "breakeven": {},
+    "trailing_distance_after_tp_pct": 15,
+    "chart_watch_minutes": 30,
+    "breakeven": {
+      "activate_pct": 20,
+      "lock_pct": 3
+    },
     "dead_volume_exit": {
-      "enabled": false,
+      "enabled": true,
       "max_trades_m5": 3,
       "max_volume_h1_usd": 3000,
       "minutes": 10
     },
     "runner": {
-      "enabled": false,
+      "enabled": true,
       "after_tp_level": 2,
       "trailing_pct": 30,
       "dip_buy": true,
@@ -159,18 +161,12 @@
       "moonbag_trailing_pct": 50
     },
     "grace": {
-      "minutes": 0,
-      "stop_loss_pct": 12
-    },
-    "time_exit_minutes": 90,
-    "time_exit_min_gain_pct": 5,
-    "time_exit_volume_ratio": 0.5,
-    "daily_loss_limit_pct": 10,
-    "loss_streak_max": 3,
-    "loss_streak_pause_min": 60
+      "minutes": 3,
+      "stop_loss_pct": 40
+    }
   },
   "fomo": {
-    "enabled": false,
+    "enabled": true,
     "min_wallets": 3,
     "window_minutes": 10,
     "poll_interval_s": 15,
@@ -192,7 +188,9 @@
   "dev_blacklist": {
     "rug_loss_pct": 40
   },
-  "extra_chains": [],
+  "extra_chains": [
+    "robinhood"
+  ],
   "pumpfun_hot": {
     "enabled": true,
     "interval_s": 60,
@@ -204,66 +202,11 @@
   },
   "watch_wallets": {
     "enabled": true,
-    "until": "2027-12-31T00:00:00Z",
+    "until": "2026-10-30T11:00:00Z",
     "poll_s": 20,
     "wallets": {
       "Numerooo0": "A3W8psibkTUvjxs4LRscbnjux6TFDXdvD4m4GsGpQ2KJ"
     },
-    "note": "Bewaehrte Wallets fuer Judge-Frage d (kauft und haelt). Weitere Wallets hier eintragen: \"Name\": \"Adresse\"."
-  },
-  "desk": {
-    "enabled": true,
-    "_info": "Safe Desk: Markt-Regler -> Scout -> Filter -> Judge -> Executor -> Risk -> Logger",
-    "min_age_minutes": 30,
-    "max_age_hours": 72,
-    "min_mcap_usd": 300000,
-    "max_mcap_usd": 20000000,
-    "min_liquidity_usd": 40000,
-    "min_volume_h1_usd": 50000,
-    "max_change_h1_pct": 80,
-    "min_lp_locked_pct": 90,
-    "max_top10_pct": 25,
-    "max_dev_pct": 3,
-    "serial_dev_min_mints": 20,
-    "serial_dev_max_success": 0.05,
-    "max_bundle_pct": 10,
-    "min_score": 70,
-    "judge_weights": {
-      "buyers": 30,
-      "holders": 25,
-      "flow": 25,
-      "smart": 20
-    },
-    "smart_unknown_p": 0.3,
-    "block_copycats": true,
-    "copycat_mcap_factor": 3,
-    "fake_min_trades_h1": 300,
-    "fake_min_avg_trade_usd": 8,
-    "min_organic_score": 15,
-    "dev_selling_pts": 0.5
-  },
-  "market": {
-    "interval_s": 120,
-    "min_dial": 0.5,
-    "calm_minutes": 60,
-    "sol_crash_1h_pct": 8,
-    "btc_crash_1h_pct": 5,
-    "depeg_pct": 2,
-    "block_without_dial": true,
-    "weights": {
-      "sol": 0.3,
-      "btc": 0.2,
-      "meme": 0.25,
-      "rugs": 0.25
-    }
-  },
-  "health": {
-    "stale_minutes": 30
-  },
-  "go_live": {
-    "min_days": 7,
-    "min_trades": 50,
-    "max_drawdown_pct": 20,
-    "win_loss_ratio": 1.5
+    "note": "Wallet laut Kolscan-Bestenliste (x.com/Numerooo0). Weitere Wallets hier eintragen: \"Name\": \"Adresse\"."
   }
 }
