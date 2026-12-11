@@ -1,9 +1,9 @@
 {
   "chain": "solana",
-  "start_kapital_eur": 1000,
-  "anzeige_waehrung": "EUR",
+  "start_kapital_eur": 0,
+  "anzeige_waehrung": "USD",
   "usd_pro_eur": 1.115,
-  "start_balance_usd": 1113.3,
+  "start_balance_usd": 1000,
   "goal_multiple": 2.0,
   "scout_interval_s": 10,
   "risk_interval_s": 1,
