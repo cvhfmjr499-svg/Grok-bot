@@ -118,5 +118,14 @@
   "ts": 1797029142.7428977,
   "reason": "Soft-Rug-Alarm: Rug im Chart: Kerze mit -100% am 30.10. 13:30 (Rug-Gefahr)",
   "pnl_pct": 7.0
+ },
+ "9yiELZSCezCiWgpyAficAU5P71PgGJ4Lice1p4qyTXQA": {
+  "symbol": "Pepe",
+  "name": "The Real Pepe",
+  "token": "7Er1ixGLadDqxENnVLPQjmS53SDH17GBuQnLUY3kpump",
+  "chain": "solana",
+  "ts": 1797030611.4450152,
+  "reason": "Soft-Rug-Alarm: Absturz -72% in 2 min (Rug-Kerze) (Rug-Gefahr)",
+  "pnl_pct": -72.7
  }
 }
