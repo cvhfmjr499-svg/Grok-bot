@@ -82,5 +82,41 @@
   "ts": 1793345876.9730792,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($8.0 pro Trade bei 16724 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -1.9
+ },
+ "GJyVR4C2ugE6Hss2Nh3SFfrvyGWU4UP38AhL2rqSv8Uk": {
+  "symbol": "WWAR",
+  "name": "World War Asset Reserve",
+  "token": "Dr24BUPzDZzxeZW9SXu6ctNU8TcHv54bEfPDbyXagaDw",
+  "chain": "solana",
+  "ts": 1797029134.980153,
+  "reason": "Soft-Rug-Alarm: Insider halten jetzt 75% (Rug-Gefahr)",
+  "pnl_pct": 10.1
+ },
+ "2uPUirdRJqMgD9ig9bCRaoR6dNHAx1acKaVCcX5SmAxK": {
+  "symbol": "PERPS",
+  "name": "PERPS",
+  "token": "51H7AzyyUAy6AkTPa2g1AMyfkoEoVXZjAKkqyHTopump",
+  "chain": "solana",
+  "ts": 1797029135.0127928,
+  "reason": "Break-even-Stop (Hoch +25%, jetzt -78%)",
+  "pnl_pct": -78.8
+ },
+ "0x1a5e28e91cA259f6B2e47420C70Eb2b8e89204E8": {
+  "symbol": "OFFICE",
+  "name": "Office Cat",
+  "token": "0x77faaD43EE6Fe5f136bb065624115d334F96b3a4",
+  "chain": "robinhood",
+  "ts": 1797029136.0025575,
+  "reason": "Soft-Rug-Alarm: Rug im Chart: Kerze mit -100% am 05.11. 22:00 (Rug-Gefahr)",
+  "pnl_pct": 1.9
+ },
+ "2sRq25v2Ras9PGaatjnKcFdb5M5GYwPewoSa5vFzMGd3": {
+  "symbol": "JBC",
+  "name": "JELLYBEAN",
+  "token": "qCbYYuFgLEsGrGkSMGVv8GhwxtqWyEZHnbrYfvzpump",
+  "chain": "solana",
+  "ts": 1797029142.7428977,
+  "reason": "Soft-Rug-Alarm: Rug im Chart: Kerze mit -100% am 30.10. 13:30 (Rug-Gefahr)",
+  "pnl_pct": 7.0
  }
 }
