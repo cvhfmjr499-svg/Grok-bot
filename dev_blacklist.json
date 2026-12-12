@@ -136,5 +136,14 @@
   "ts": 1797034966.6877112,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -60% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -98.9
+ },
+ "3utYZ7Aqqqe5S2ohuGZsWefQKdPqqkHHzZnqJkPJUgvK": {
+  "symbol": "HORSE",
+  "name": "Horsecoin",
+  "token": "7r8BHAyyAdvkYEsa2M72EW86Ni9NQFv9SbopNrVWpump",
+  "chain": "solana",
+  "ts": 1797051824.212893,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($7.7 pro Trade bei 11202 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -6.0
  }
 }
