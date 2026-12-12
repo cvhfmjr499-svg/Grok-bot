@@ -209,11 +209,7 @@
   },
   "watch_wallets": {
     "enabled": false,
-    "until": "2026-10-30T11:00:00Z",
     "poll_s": 20,
-    "wallets": {
-      "Numerooo0": "A3W8psibkTUvjxs4LRscbnjux6TFDXdvD4m4GsGpQ2KJ"
-    },
-    "note": "Wallet laut Kolscan-Bestenliste (x.com/Numerooo0). Weitere Wallets hier eintragen: \"Name\": \"Adresse\"."
+    "wallets": {}
   }
 }
