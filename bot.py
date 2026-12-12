@@ -1046,6 +1046,18 @@ class Bot:
             if any(p["symbol"].lower() == sym.lower() for p in self.positions.values()):
                 self.log("sniper", f"${sym} uebersprungen - Coin mit gleichem Namen schon offen (Nachahmer?)", "warn")
                 return
+            # Aus Verlusten lernen: Quelle (FOMO, PF-Heiss, ...) mit schlechter Bilanz pausieren
+            ls = s.get("learn_sources", {})
+            src = self.source.get(token, "?")
+            if ls.get("enabled"):
+                full = [c for c in self.closed if c.get("source") == src and not c.get("partial")][-ls.get("window", 15):]
+                if len(full) >= ls.get("min_trades", 6):
+                    keys = {(c["token"], c["opened_at"]) for c in full}
+                    pnl = sum(c["pnl_usd"] for c in self.closed if (c["token"], c["opened_at"]) in keys)
+                    wins = sum(1 for c in full if c["pnl_usd"] > 0)
+                    if pnl < 0 and wins / len(full) < ls.get("min_win_rate", 0.4):
+                        self.log("sniper", f"${sym} uebersprungen - Quelle {src} pausiert (letzte {len(full)} Trades: {pnl:+.2f} $, {wins} Gewinner)", "warn")
+                        return
             size = min(self.equity() * s["position_pct_of_equity"] / 100, s["max_position_usd"], self.cash - 1)
             dip = s.get("dip_buy", {})
             if dip.get("enabled") and dip.get("reserve_pct"):
