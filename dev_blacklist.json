@@ -127,5 +127,14 @@
   "ts": 1797030611.4450152,
   "reason": "Soft-Rug-Alarm: Absturz -72% in 2 min (Rug-Kerze) (Rug-Gefahr)",
   "pnl_pct": -72.7
+ },
+ "EGGuvXireJ5CVbpBpkAFNFeo3x9yBG16P6ztQGcrYP9n": {
+  "symbol": "SATCAT",
+  "name": "Satoshi Cat",
+  "token": "7FzXRRdUYL4d7KyZT5b5kMo5cHZBr6FQuYWWnbLPpump",
+  "chain": "solana",
+  "ts": 1797034966.6877112,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -60% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -98.9
  }
 }
