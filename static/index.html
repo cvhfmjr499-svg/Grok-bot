@@ -182,7 +182,7 @@
 
     <div class="card" id="lab-card">
       <h2>Frisch-Labor <small id="labsub"></small></h2>
-      <div class="sub" style="margin:-6px 0 6px">Jeder frische Pump.fun-Coin wird mit 5 min erfasst und 30 min beobachtet: ging er hoch oder tot? Daraus lernt der Bot. Gekauft wird erst, wenn seine Probe-Picks im Schnitt Gewinn gemacht hätten.</div>
+      <div class="sub" style="margin:-6px 0 6px">Jeder frische Pump.fun-Coin wird mit 5 min erfasst und 30 min beobachtet: ging er hoch oder tot? Seitwärts-Coins werden bis zu 6 h weiter beobachtet. Daraus lernt der Bot. Gekauft wird erst, wenn seine Probe-Picks im Schnitt Gewinn gemacht hätten.</div>
       <div id="lab-body"></div>
     </div>
 
@@ -491,8 +491,17 @@ function render(s) {
       (pk.n ? `<div class="sub">Probe-Picks: ${pk.n} · ${(pk.hit * 100).toFixed(0)}% gingen hoch · Ø Ergebnis ${pct(pk.avg_ret)} pro Trade (nach Stop-Loss und Kosten)</div>` : "") +
       (lab.insights.length ? `<div class="sub" style="margin-top:8px"><b>Was der Bot gelernt hat</b> (Basis: ${(lab.base * 100).toFixed(0)}% gehen hoch)</div><div class="tbl"><table><tr><th>Merkmal mit 5 min</th><th>Bereich</th><th>hoch</th><th>Coins</th></tr>` +
         lab.insights.map(i => `<tr><td>${esc(i.feature)}</td><td>${i.from == null ? "bis " + fmt(i.to, i.unit) : i.to == null ? "ab " + fmt(i.from, i.unit) : fmt(i.from, i.unit) + " – " + fmt(i.to, i.unit)}</td><td class="up">${(i.rate * 100).toFixed(0)}%</td><td>${i.n}</td></tr>`).join("") + `</table></div>` : "") +
+      (lab.late ? (() => { const L = lab.late, lp = L.picks;
+        const st = !L.ready ? `<span class="chip" style="background:var(--card2,#222)">lernt noch (${L.observed}/${L.min_samples} Coins, ${L.up}/${L.min_ups} spät hoch)</span>`
+          : L.buying ? `<span class="chip c-green">kauft</span>`
+          : `<span class="chip" style="background:var(--card2,#222)">Probe-Picks ${lp.n}/${lab.min_picks}, Ø ${pct(lp.avg_ret)}</span>`;
+        return `<div class="sub" style="margin-top:12px"><b>Seitwärts-Coins (bis ${L.hours} h weiter beobachtet)</b> · ${L.observed} fertig · ${L.pending} laufen</div>
+          <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0">${st}<span class="chip c-green">spät hoch (+${L.up_pct}%) ${L.observed ? (L.up / L.observed * 100).toFixed(0) : 0}%</span>${L.avg_hours_up != null ? `<span class="chip" style="background:var(--card2,#222)">Ø nach ${L.avg_hours_up} h</span>` : ""}</div>` +
+          (lp.n ? `<div class="sub">Probe-Picks: ${lp.n} · ${(lp.hit * 100).toFixed(0)}% gingen hoch · Ø ${pct(lp.avg_ret)} pro Trade</div>` : "") +
+          (L.insights.length ? `<div class="tbl"><table><tr><th>Merkmal nach 30 min</th><th>Bereich</th><th>spät hoch</th><th>Coins</th></tr>` +
+            L.insights.map(i => `<tr><td>${esc(i.feature)}</td><td>${i.from == null ? "bis " + fmt(i.to, i.unit) : i.to == null ? "ab " + fmt(i.from, i.unit) : fmt(i.from, i.unit) + " – " + fmt(i.to, i.unit)}</td><td class="up">${(i.rate * 100).toFixed(0)}%</td><td>${i.n}</td></tr>`).join("") + `</table></div>` : ""); })() : "") +
       (lab.recent_picks.length ? `<div class="sub" style="margin-top:8px"><b>Letzte Picks</b></div><div class="tbl"><table><tr><th>Zeit</th><th>Coin</th><th>Chance</th><th>Ergebnis</th></tr>` +
-        lab.recent_picks.map(x => `<tr><td>${t(x.ts)}</td><td><a href="https://dexscreener.com/solana/${esc(x.m)}" target="_blank" rel="noopener">$${esc(x.sym)}</a></td><td>${x.p != null ? (x.p * 100).toFixed(0) + "%" : "–"}</td><td>${x.label ? `<span class="${x.ret >= 0 ? "up" : "down"}">${esc(x.label)} ${pct(x.ret)}</span>` : "läuft…"}</td></tr>`).join("") + `</table></div>` : "");
+        lab.recent_picks.map(x => `<tr><td>${t(x.ts)}</td><td><a href="https://dexscreener.com/solana/${esc(x.m)}" target="_blank" rel="noopener">$${esc(x.sym)}</a>${x.late ? " <small>(spät)</small>" : ""}</td><td>${x.p != null ? (x.p * 100).toFixed(0) + "%" : "–"}</td><td>${x.label ? `<span class="${x.ret >= 0 ? "up" : "down"}">${esc(x.label)} ${pct(x.ret)}</span>` : "läuft…"}</td></tr>`).join("") + `</table></div>` : "");
   }
   const kills = Object.entries(st.kills || {}).sort((a, b) => b[1] - a[1]).slice(0, 10);
   const kmax = kills.length ? kills[0][1] : 1;

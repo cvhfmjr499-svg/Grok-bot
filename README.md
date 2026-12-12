@@ -7,6 +7,7 @@ Ein 5-Agenten-Bot wie in den TikTok-Videos, aber **ehrlich**: Er nutzt echte Liv
 - Danach bekommt er ein Etikett: **hoch** (simulierter Trade mit Stop-Loss und Kosten ≥ +20 %), **tot** (≤ −50 % oder kein Handel mehr) oder **seitwärts**.
 - Ab 150 beobachteten Coins (davon 15 „hoch“) lernt ein einfaches Bayes-Modell, welche Merkmale „hoch“ vorhersagen, und trainiert alle 10 Minuten neu.
 - Coins mit ≥ 30 % Chance und mindestens doppelt so gut wie der Schnitt werden **Probe-Picks**. Gekauft wird erst, wenn die letzten Probe-Picks (mind. 10) im Schnitt ≥ +5 % gebracht hätten. Labor-Käufe werden nach spätestens 30 Minuten verkauft, höchstens 3 gleichzeitig.
+- **Seitwärts-Coins** (nach 30 min weder hoch noch tot) werden **bis zu 6 Stunden** weiter beobachtet. „Spät hoch“ heißt: +50 % ab dem Kurs nach 30 min, bevor −15 % erreicht sind. Ein zweites Modell lernt aus den Merkmalen nach 30 min, welche Seitwärts-Coins später steigen. Auch hier wird erst gekauft, wenn die Probe-Picks (mind. 10) im Schnitt ≥ +5 % gebracht hätten; solche Käufe werden nach spätestens 6 h verkauft.
 - Die Beobachtungen liegen in `lab.json` und bleiben bei einem Neustart erhalten. Einstellungen: `fresh_lab` in `config.json`.
 
 ## Diese Version (Challenge Runde 2)

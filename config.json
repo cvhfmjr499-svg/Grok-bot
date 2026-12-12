@@ -229,6 +229,12 @@
     "min_picks": 10,
     "min_pick_avg_ret": 5,
     "buy": true,
-    "max_open": 3
+    "max_open": 3,
+    "late_enabled": true,
+    "late_horizon_h": 6,
+    "late_up_pct": 50,
+    "late_min_samples": 100,
+    "late_min_ups": 10,
+    "late_min_prob": 0.3
   }
 }
