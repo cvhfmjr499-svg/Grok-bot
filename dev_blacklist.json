@@ -145,5 +145,14 @@
   "ts": 1797051824.212893,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($7.7 pro Trade bei 11202 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -6.0
+ },
+ "3Cri5p6stY8jiRo7dnUdurURKKZwoDJVgLEPHXFUwVMn": {
+  "symbol": "Calypsius",
+  "name": "Calypsius Maximus",
+  "token": "GnMvvqet8JCJKfdx9TqFkCd6HEyAmVBUqcsYsFvgpump",
+  "chain": "solana",
+  "ts": 1797053376.6509264,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -57% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -99.9
  }
 }
