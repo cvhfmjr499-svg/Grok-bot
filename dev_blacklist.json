@@ -163,5 +163,14 @@
   "ts": 1797077903.7191947,
   "reason": "Stop-Loss -43.6% (bestaetigt nach 60 s)",
   "pnl_pct": -44.6
+ },
+ "78zTCNPUua4dLW6kPzLGpXwYbF62AzMyVLyLzWuTJcZv": {
+  "symbol": "GPT-5.6",
+  "name": "GPT-5.6",
+  "token": "GxrGKhc1mRifLA2ud5qor4R8RnrpySnVpuhTeaWopump",
+  "chain": "solana",
+  "ts": 1797115215.9686768,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -44% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -92.8
  }
 }
