@@ -2,6 +2,13 @@
 
 Ein 5-Agenten-Bot wie in den TikTok-Videos, aber **ehrlich**: Er nutzt echte Live-Kurse von DexScreener und echte Rug-Checks von RugCheck. Gehandelt wird nur mit **Spielgeld**. Er braucht keine Wallet, keinen API-Key und kein echtes Geld.
 
+## Frisch-Labor (lernt aus frischen Pump.fun-Coins)
+- Jeder neue Pump.fun-Coin wird mit **5 Minuten** erfasst (Marktwert, Käufe/Verkäufe, Volumen, Kurs 5 min, Ø Trade, Bonding-Kurve ja/nein) und dann **30 Minuten** beobachtet.
+- Danach bekommt er ein Etikett: **hoch** (simulierter Trade mit Stop-Loss und Kosten ≥ +20 %), **tot** (≤ −50 % oder kein Handel mehr) oder **seitwärts**.
+- Ab 150 beobachteten Coins (davon 15 „hoch“) lernt ein einfaches Bayes-Modell, welche Merkmale „hoch“ vorhersagen, und trainiert alle 10 Minuten neu.
+- Coins mit ≥ 30 % Chance und mindestens doppelt so gut wie der Schnitt werden **Probe-Picks**. Gekauft wird erst, wenn die letzten Probe-Picks (mind. 10) im Schnitt ≥ +5 % gebracht hätten. Labor-Käufe werden nach spätestens 30 Minuten verkauft, höchstens 3 gleichzeitig.
+- Die Beobachtungen liegen in `lab.json` und bleiben bei einem Neustart erhalten. Einstellungen: `fresh_lab` in `config.json`.
+
 ## Diese Version (Challenge Runde 2)
 - **Startkapital: 1.000 € Spielgeld**, Anzeige in Euro (Kurs live von der EZB).
 - **Strategie „Kill-first“** (aus dem Video, in Runde 1 im Plus): kauft nur Coins mit gesperrter Liquidität (≥ 90 %), Top-10-Halter höchstens 30 %, mindestens 40.000 $ Volumen in 24 h, nicht schon +80 % in der letzten Stunde, und nie wieder nach 2 Verlusten mit demselben Coin. 10 % pro Trade, höchstens 6 Coins gleichzeitig. Verkauf: -25 % Stop-Loss (bei Rug-Anzeichen sofort raus), Teilgewinne ab +50 % (siehe unten), Trailing-Stop ab +50 % mit 25 % Abstand.

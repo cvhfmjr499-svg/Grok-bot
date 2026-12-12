@@ -33,6 +33,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(HERE, "config.json")
 STATE_PATH = os.path.join(HERE, "state.json")
+LAB_PATH = os.path.join(HERE, "lab.json")  # Frisch-Labor: beobachtete Coins (bleibt bei einem Neustart erhalten)
 STATIC_DIR = os.path.join(HERE, "static")
 
 DEX = "https://api.dexscreener.com"
@@ -353,6 +354,7 @@ class Bot:
         self.chart_cache = {}  # Pool -> (Zeit, chart_stats)
         self.chart_exit = {}  # Token -> Verkaufsgrund aus dem Chart-Check gehaltener Coins
         self.load_state()
+        self.lab_load() if self.chain == "solana" else None
 
     # ---------- Persistenz ----------
     def load_state(self):
@@ -1268,6 +1270,8 @@ class Bot:
                             pos["runner_trims"] = k
                             pos["peak_price"] = price  # Trailing ab hier neu messen
                             reason = None
+                    elif pos.get("max_hold_min") and held_min >= pos["max_hold_min"]:
+                        reason = f"Labor-Zeitlimit {pos['max_hold_min']:.0f} min ({pnl:+.0f}%)"
                     elif r.get("max_hold_minutes") and held_min >= r["max_hold_minutes"] and (pnl < 0 or not r.get("hold_only_if_losing")):
                         reason = f"Haltezeit {held_min:.0f} min abgelaufen"
                 if reason:
@@ -1715,7 +1719,13 @@ class Bot:
                              if t - ts <= c.get("track_hours", 6) * 3600 and m not in self.pf_dead
                              and str(self.source.get(m, "")).startswith(("PP", "PF"))]
                 mints = mints[-c.get("max_tokens", 1200):]
+                with self.lock:
+                    mints += [m for m in getattr(self, "lab_pending", {}) if m not in set(mints)]
                 pairs = self.fetch_pairs(mints) if mints else {}
+                try:
+                    self.lab_observe(pairs, t)
+                except Exception as e:
+                    self.log("scout", f"Frisch-Labor: {e}", "warn")
                 rows = []
                 for m, p in pairs.items():
                     h1 = (p.get("txns") or {}).get("h1") or {}
@@ -1745,6 +1755,208 @@ class Bot:
                              + f" ({len(mints)} Coins verfolgt)")
             except Exception as e:
                 self.log("scout", f"Pump.fun-Heiss-Liste: {e}", "warn")
+
+    # ---------- Frisch-Labor: frische Pump.fun-Coins 30 min beobachten und daraus lernen ----------
+    LAB_FEATURES = [  # (Name fuers Dashboard, Einheit)
+        ("Marktwert", "$"), ("Volumen 5 min", "$"), ("Kaeufe 5 min", ""), ("Verkaeufe 5 min", ""),
+        ("Kaeufer pro Verkaeufer 5 min", "x"), ("Kurs 5 min", "%"), ("Volumen 1 h", "$"), ("Trades 1 h", ""),
+        ("Kaeufer pro Verkaeufer 1 h", "x"), ("Ø Trade 1 h", "$"), ("noch auf der Bonding-Kurve", ""),
+    ]
+
+    @staticmethod
+    def lab_features(p):
+        tx = p.get("txns") or {}
+        m5, h1 = tx.get("m5") or {}, tx.get("h1") or {}
+        b5, s5, bh, sh = fnum(m5.get("buys")), fnum(m5.get("sells")), fnum(h1.get("buys")), fnum(h1.get("sells"))
+        vol = p.get("volume") or {}
+        v5, vh = fnum(vol.get("m5")), fnum(vol.get("h1"))
+        return [round(fnum(p.get("marketCap") or p.get("fdv"))), round(v5), b5, s5, round(b5 / (s5 + 1), 2),
+                round(fnum((p.get("priceChange") or {}).get("m5")), 1), round(vh), bh + sh, round(bh / (sh + 1), 2),
+                round(vh / max(bh + sh, 1), 1), 1 if p.get("dexId") == "pumpfun" else 0]
+
+    def lab_load(self):
+        self.lab_samples, self.lab_pending, self.lab_seen, self.lab_model = [], {}, set(), None
+        self.lab_last_save = self.lab_last_train = 0
+        if not os.path.exists(LAB_PATH):
+            return
+        try:
+            with open(LAB_PATH, encoding="utf-8") as f:
+                d = json.load(f)
+            self.lab_samples = d.get("samples", [])
+            self.lab_seen = {s["m"] for s in self.lab_samples}
+            self.lab_train()
+            self.log("scout", f"Frisch-Labor geladen: {len(self.lab_samples)} beobachtete Coins")
+        except Exception as e:
+            self.log("system", f"lab.json unlesbar ({e}) - Labor startet leer", "warn")
+
+    def lab_save(self):
+        keep = self.cfg.get("fresh_lab", {}).get("keep_samples", 4000)
+        tmp = LAB_PATH + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump({"samples": self.lab_samples[-keep:]}, f, separators=(",", ":"))
+        os.replace(tmp, LAB_PATH)
+        self.lab_last_save = now()
+
+    def lab_train(self):
+        """Einfaches Bayes-Modell: jedes Merkmal in 5 Stufen (Quantile), pro Stufe wie oft ein Coin danach hochging."""
+        c = self.cfg.get("fresh_lab", {})
+        data = [s for s in self.lab_samples[-c.get("train_window", 3000):] if s.get("label")]
+        ups = sum(1 for s in data if s["label"] == "hoch")
+        self.lab_last_train = now()
+        if len(data) < c.get("min_samples", 150) or ups < c.get("min_ups", 15):
+            self.lab_model = None
+            return
+        nf = len(self.LAB_FEATURES)
+        model = {"n": len(data), "ups": ups, "base": ups / len(data), "edges": [], "up": [], "no": []}
+        for i in range(nf):
+            vals = sorted(s["f"][i] for s in data)
+            edges = sorted({vals[int(len(vals) * q)] for q in (0.2, 0.4, 0.6, 0.8)})
+            nb = len(edges) + 1
+            cu, cn = [0] * nb, [0] * nb
+            for s in data:
+                b = sum(1 for e in edges if s["f"][i] >= e)
+                (cu if s["label"] == "hoch" else cn)[b] += 1
+            model["edges"].append(edges)
+            model["up"].append(cu)
+            model["no"].append(cn)
+        self.lab_model = model
+
+    def lab_predict(self, f):
+        m = self.lab_model
+        if not m:
+            return None
+        import math
+        nu, nn = m["ups"], m["n"] - m["ups"]
+        lo = math.log(nu / max(nn, 1))
+        for i, edges in enumerate(m["edges"]):
+            b = sum(1 for e in edges if f[i] >= e)
+            nb = len(edges) + 1
+            lo += 0.5 * math.log(((m["up"][i][b] + 1) / (nu + nb)) / ((m["no"][i][b] + 1) / (nn + nb)))  # 0.5: Merkmale haengen zusammen
+        return 1 / (1 + math.exp(-lo))
+
+    def lab_pick_stats(self):
+        c = self.cfg.get("fresh_lab", {})
+        picks = [s for s in self.lab_samples if s.get("pick") and s.get("label")][-c.get("pick_window", 30):]
+        if not picks:
+            return {"n": 0, "hit": 0, "avg_ret": 0}
+        return {"n": len(picks), "hit": sum(1 for s in picks if s["label"] == "hoch") / len(picks),
+                "avg_ret": sum(s["ret"] for s in picks) / len(picks)}
+
+    def lab_observe(self, pairs, t):
+        """Wird jede Minute aus hot_loop mit den DexScreener-Daten aller frischen Pump.fun-Coins aufgerufen."""
+        c = self.cfg.get("fresh_lab", {})
+        if not c.get("enabled"):
+            return
+        horizon, stop = c.get("horizon_min", 30) * 60, self.cfg["risk"]["stop_loss_pct"]
+        to_buy = []
+        with self.lock:
+            for m, p in pairs.items():
+                price = fnum(p.get("priceUsd"))
+                if price <= 0:
+                    continue
+                s = self.lab_pending.get(m)
+                if s:
+                    ch = (price / s["price"] - 1) * 100
+                    s["hi"], s["lo"], s["last"], s["seen"] = max(s["hi"], ch), min(s["lo"], ch), ch, t
+                    continue
+                if m in self.lab_seen or m not in self.first_seen:
+                    continue
+                age = (t - self.first_seen[m]) / 60
+                if not (c.get("snapshot_min", 5) <= age < c.get("snapshot_min", 5) + c.get("snapshot_window_min", 3)):
+                    continue
+                self.lab_seen.add(m)
+                f = self.lab_features(p)
+                prob = self.lab_predict(f)
+                s = {"m": m, "sym": p["baseToken"].get("symbol", "?"), "ts": t, "price": price, "f": f,
+                     "hi": 0.0, "lo": 0.0, "last": 0.0, "seen": t}
+                if prob is not None:
+                    s["p"] = round(prob, 3)
+                    base = self.lab_model["base"]
+                    if prob >= c.get("min_prob", 0.3) and prob >= base * c.get("min_lift", 2):
+                        s["pick"] = True
+                        to_buy.append((m, p, f, prob))
+                self.lab_pending[m] = s
+            for m, s in list(self.lab_pending.items()):
+                if t - s["ts"] < horizon:
+                    continue
+                del self.lab_pending[m]
+                gone = t - s["seen"] > 600  # 10 min keine Daten mehr -> tot
+                final = min(s["last"], -90) if gone else s["last"]
+                cost = 2 * (self.cfg["sniper"]["base_slippage_pct"] + self.cfg["sniper"]["fee_pct_per_side"])
+                # simulierter Trade mit den Bot-Regeln: Stop-Loss, sonst Verkauf nach 30 min
+                ret = (-stop - 3 if s["lo"] <= -stop else final) - cost
+                s.update(final=round(final, 1), hi=round(s["hi"], 1), lo=round(s["lo"], 1), ret=round(ret, 1),
+                         label="hoch" if ret >= c.get("up_pct", 20) else "tot" if final <= c.get("dead_pct", -50) else "seitwaerts")
+                for k in ("last", "seen"):
+                    s.pop(k, None)
+                self.lab_samples.append(s)
+            del self.lab_samples[:-c.get("keep_samples", 4000)]
+            if t - self.lab_last_train >= 600:
+                self.lab_train()
+            if t - self.lab_last_save >= 120:
+                self.lab_save()
+            ps = self.lab_pick_stats()
+            proven = ps["n"] >= c.get("min_picks", 10) and ps["avg_ret"] >= c.get("min_pick_avg_ret", 5)
+            lab_open = sum(1 for pos in self.positions.values() if pos.get("source") == "Frisch-Labor")
+        for m, p, f, prob in to_buy:
+            sym = p["baseToken"].get("symbol", "?")
+            if not (c.get("buy") and proven):
+                self.log("analyst", f"Labor-Probe-Pick ${sym} ({prob:.0%} Chance auf hoch) - noch kein Kauf, Modell muss sich erst beweisen")
+                continue
+            if lab_open >= c.get("max_open", 3):
+                continue
+            dev = self.creators.get(m)
+            if dev and dev in self.blacklist:
+                continue
+            mcap = f[0]
+            info = {"liq": max(fnum((p.get("liquidity") or {}).get("usd")), mcap * 0.8), "mcap": mcap,
+                    "age_min": (t - self.first_seen.get(m, t)) / 60, "ch_h1": 0, "lab_prob": round(prob, 3)}
+            self.source[m] = "Frisch-Labor"
+            self.log("analyst", f"Labor-Pick ${sym}: {prob:.0%} Chance auf hoch (Basis {self.lab_model['base']:.0%})", "pass")
+            self.buy(p, info)
+            with self.lock:
+                if m in self.positions:
+                    self.positions[m]["max_hold_min"] = c.get("horizon_min", 30)
+                    lab_open += 1
+
+    def lab_view(self):
+        c = self.cfg.get("fresh_lab", {})
+        if not c.get("enabled") or self.chain != "solana":
+            return None
+        with self.lock:
+            done = [s for s in self.lab_samples if s.get("label")]
+            last = done[-c.get("train_window", 3000):]
+            counts = {k: sum(1 for s in last if s["label"] == k) for k in ("hoch", "seitwaerts", "tot")}
+            m = self.lab_model
+            insights = []
+            if m:
+                for i, (name, unit) in enumerate(self.LAB_FEATURES):
+                    best = None
+                    for b in range(len(m["edges"][i]) + 1):
+                        n = m["up"][i][b] + m["no"][i][b]
+                        if n >= 15:
+                            rate = m["up"][i][b] / n
+                            if not best or rate > best[0]:
+                                best = (rate, b, n)
+                    if best and best[0] >= 1.5 * m["base"]:
+                        e = m["edges"][i]
+                        lo_e = e[best[1] - 1] if best[1] > 0 else None
+                        hi_e = e[best[1]] if best[1] < len(e) else None
+                        insights.append({"feature": name, "unit": unit, "from": lo_e, "to": hi_e,
+                                         "rate": round(best[0], 3), "n": best[2]})
+                insights.sort(key=lambda x: -x["rate"])
+            ps = self.lab_pick_stats()
+            return {
+                "observed": len(done), "pending": len(self.lab_pending), "counts": counts,
+                "base": m["base"] if m else (counts["hoch"] / len(last) if last else 0),
+                "ready": bool(m), "min_samples": c.get("min_samples", 150), "min_ups": c.get("min_ups", 15),
+                "picks": ps, "min_picks": c.get("min_picks", 10), "min_pick_avg_ret": c.get("min_pick_avg_ret", 5),
+                "buying": bool(c.get("buy") and ps["n"] >= c.get("min_picks", 10) and ps["avg_ret"] >= c.get("min_pick_avg_ret", 5)),
+                "insights": insights[:6],
+                "recent_picks": [{k: s.get(k) for k in ("sym", "m", "ts", "p", "label", "ret", "hi")}
+                                 for s in [x for x in self.lab_samples if x.get("pick")][-8:]][::-1],
+                "horizon_min": c.get("horizon_min", 30),
+            }
 
     # ---------- Agent 6: FOMO ----------
     def fomo_counts(self):
@@ -1989,6 +2201,7 @@ class Bot:
                 "wallets": {"watch": (self.cfg.get("watch_wallets") or {}).get("wallets", {}) if self.chain == "solana" else {},
                             "until": (self.cfg.get("watch_wallets") or {}).get("until"),
                             "trades": [dict(t, symbol=t.get("symbol") or self.symbols.get(t["mint"])) for t in self.ww_trades[-30:]][::-1]},
+                "lab": self.lab_view(),
                 "config": self.cfg,
             }
 

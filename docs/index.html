@@ -180,6 +180,12 @@
       <div id="pf-hot"></div>
     </div>
 
+    <div class="card" id="lab-card">
+      <h2>Frisch-Labor <small id="labsub"></small></h2>
+      <div class="sub" style="margin:-6px 0 6px">Jeder frische Pump.fun-Coin wird mit 5 min erfasst und 30 min beobachtet: ging er hoch oder tot? Daraus lernt der Bot. Gekauft wird erst, wenn seine Probe-Picks im Schnitt Gewinn gemacht hätten.</div>
+      <div id="lab-body"></div>
+    </div>
+
     <div class="card" id="fomo-card">
       <h2>FOMO-Radar <small id="fomosub"></small></h2>
       <div id="fomo-hot"></div>
@@ -471,6 +477,25 @@ function render(s) {
   $("pf-hot").innerHTML = pf.length ? `<div class="tbl"><table><tr><th>Coin</th><th>Vol 5 min</th><th>Käufe</th><th>MCap</th><th></th></tr>` +
     pf.map(([sym, mint, v, b, mcap, ex]) => `<tr><td><a href="https://dexscreener.com/solana/${esc(mint)}" target="_blank" rel="noopener">$${esc(sym)}</a></td><td>$${(v / 1e3).toFixed(1)}k</td><td>${b}</td><td>${mc(mcap)}</td><td>${ex ? '<span class="up">Börse</span>' : '<span style="color:var(--muted)">Kurve</span>'}</td></tr>`).join("") + `</table></div>`
     : `<div class="empty">Gerade nichts Heißes.</div>`;
+  const lab = s.lab;
+  $("lab-card").style.display = lab ? "" : "none";
+  if (lab) {
+    const c = lab.counts, tot = (c.hoch + c.seitwaerts + c.tot) || 1, pk = lab.picks;
+    $("labsub").textContent = `${lab.observed.toLocaleString()} beobachtet · ${lab.pending} laufen gerade`;
+    const status = !lab.ready ? `<span class="chip" style="background:var(--card2,#222)">lernt noch (${lab.observed}/${lab.min_samples} Coins, ${c.hoch}/${lab.min_ups} hoch)</span>`
+      : lab.buying ? `<span class="chip c-green">kauft</span>`
+      : `<span class="chip" style="background:var(--card2,#222)">Probe-Picks ${pk.n}/${lab.min_picks}, Ø ${pct(pk.avg_ret)} (braucht ≥ ${pct(lab.min_pick_avg_ret)})</span>`;
+    const fmt = (v, u) => v == null ? "" : u === "$" ? mc(v) : u === "%" ? v + "%" : u === "x" ? v + "x" : String(v);
+    $("lab-body").innerHTML = `<div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0">${status}
+        <span class="chip c-green">hoch ${(c.hoch / tot * 100).toFixed(0)}%</span>
+        <span class="chip" style="background:var(--card2,#222)">seitwärts ${(c.seitwaerts / tot * 100).toFixed(0)}%</span>
+        <span class="chip c-red">tot ${(c.tot / tot * 100).toFixed(0)}%</span></div>` +
+      (pk.n ? `<div class="sub">Probe-Picks: ${pk.n} · ${(pk.hit * 100).toFixed(0)}% gingen hoch · Ø Ergebnis ${pct(pk.avg_ret)} pro Trade (nach Stop-Loss und Kosten)</div>` : "") +
+      (lab.insights.length ? `<div class="sub" style="margin-top:8px"><b>Was der Bot gelernt hat</b> (Basis: ${(lab.base * 100).toFixed(0)}% gehen hoch)</div><div class="tbl"><table><tr><th>Merkmal mit 5 min</th><th>Bereich</th><th>hoch</th><th>Coins</th></tr>` +
+        lab.insights.map(i => `<tr><td>${esc(i.feature)}</td><td>${i.from == null ? "bis " + fmt(i.to, i.unit) : i.to == null ? "ab " + fmt(i.from, i.unit) : fmt(i.from, i.unit) + " – " + fmt(i.to, i.unit)}</td><td class="up">${(i.rate * 100).toFixed(0)}%</td><td>${i.n}</td></tr>`).join("") + `</table></div>` : "") +
+      (lab.recent_picks.length ? `<div class="sub" style="margin-top:8px"><b>Letzte Picks</b></div><div class="tbl"><table><tr><th>Zeit</th><th>Coin</th><th>Chance</th><th>Ergebnis</th></tr>` +
+        lab.recent_picks.map(x => `<tr><td>${t(x.ts)}</td><td><a href="https://dexscreener.com/solana/${esc(x.m)}" target="_blank" rel="noopener">$${esc(x.sym)}</a></td><td>${x.p != null ? (x.p * 100).toFixed(0) + "%" : "–"}</td><td>${x.label ? `<span class="${x.ret >= 0 ? "up" : "down"}">${esc(x.label)} ${pct(x.ret)}</span>` : "läuft…"}</td></tr>`).join("") + `</table></div>` : "");
+  }
   const kills = Object.entries(st.kills || {}).sort((a, b) => b[1] - a[1]).slice(0, 10);
   const kmax = kills.length ? kills[0][1] : 1;
   $("killsub").textContent = `${(st.rejected || 0).toLocaleString()} aussortiert · ${(st.passed || 0).toLocaleString()} durch`;

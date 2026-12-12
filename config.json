@@ -211,5 +211,24 @@
     "enabled": false,
     "poll_s": 20,
     "wallets": {}
+  },
+  "fresh_lab": {
+    "enabled": true,
+    "snapshot_min": 5,
+    "snapshot_window_min": 3,
+    "horizon_min": 30,
+    "up_pct": 20,
+    "dead_pct": -50,
+    "min_samples": 150,
+    "min_ups": 15,
+    "train_window": 3000,
+    "keep_samples": 4000,
+    "min_prob": 0.3,
+    "min_lift": 2,
+    "pick_window": 30,
+    "min_picks": 10,
+    "min_pick_avg_ret": 5,
+    "buy": true,
+    "max_open": 3
   }
 }
