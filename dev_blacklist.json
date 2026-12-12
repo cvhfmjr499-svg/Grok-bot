@@ -154,5 +154,14 @@
   "ts": 1797053376.6509264,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -57% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -99.9
+ },
+ "HnkES74cYfnWn2NRBbD6t5h4Gjim24bB9n5hYuiDTBUM": {
+  "symbol": "MERKLE",
+  "name": "Merkle",
+  "token": "HHUW3cWCeKFRZu754hpiL5K954pFLp3HXrmqhrypiTEB",
+  "chain": "solana",
+  "ts": 1797077903.7191947,
+  "reason": "Stop-Loss -43.6% (bestaetigt nach 60 s)",
+  "pnl_pct": -44.6
  }
 }
