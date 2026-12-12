@@ -1783,7 +1783,11 @@ class Bot:
             with open(LAB_PATH, encoding="utf-8") as f:
                 d = json.load(f)
             self.lab_samples = d.get("samples", [])
-            self.lab_seen = {s["m"] for s in self.lab_samples}
+            for smp in self.lab_samples:  # alte Etiketten: Kurs nie bewegt = kein Handel mehr = tot
+                if smp.get("label") == "seitwaerts" and not smp.get("hi") and not smp.get("lo"):
+                    smp["label"], smp["no_trades"] = "tot", True
+            self.lab_pending = {smp["m"]: smp for smp in d.get("pending", []) if now() - smp["ts"] < 3 * 3600}
+            self.lab_seen = {smp["m"] for smp in self.lab_samples} | set(self.lab_pending)
             self.lab_train()
             self.log("scout", f"Frisch-Labor geladen: {len(self.lab_samples)} beobachtete Coins")
         except Exception as e:
@@ -1793,7 +1797,7 @@ class Bot:
         keep = self.cfg.get("fresh_lab", {}).get("keep_samples", 4000)
         tmp = LAB_PATH + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
-            json.dump({"samples": self.lab_samples[-keep:]}, f, separators=(",", ":"))
+            json.dump({"samples": self.lab_samples[-keep:], "pending": list(self.lab_pending.values())}, f, separators=(",", ":"))
         os.replace(tmp, LAB_PATH)
         self.lab_last_save = now()
 
@@ -1881,12 +1885,15 @@ class Bot:
                     continue
                 del self.lab_pending[m]
                 gone = t - s["seen"] > 600  # 10 min keine Daten mehr -> tot
+                no_trades = not s["hi"] and not s["lo"]  # Kurs hat sich nie bewegt -> niemand handelt mehr -> tot
                 final = min(s["last"], -90) if gone else s["last"]
                 cost = 2 * (self.cfg["sniper"]["base_slippage_pct"] + self.cfg["sniper"]["fee_pct_per_side"])
                 # simulierter Trade mit den Bot-Regeln: Stop-Loss, sonst Verkauf nach 30 min
                 ret = (-stop - 3 if s["lo"] <= -stop else final) - cost
                 s.update(final=round(final, 1), hi=round(s["hi"], 1), lo=round(s["lo"], 1), ret=round(ret, 1),
-                         label="hoch" if ret >= c.get("up_pct", 20) else "tot" if final <= c.get("dead_pct", -50) else "seitwaerts")
+                         label="hoch" if ret >= c.get("up_pct", 20) else "tot" if final <= c.get("dead_pct", -50) or no_trades else "seitwaerts")
+                if no_trades:
+                    s["no_trades"] = True
                 for k in ("last", "seen"):
                     s.pop(k, None)
                 self.lab_samples.append(s)
