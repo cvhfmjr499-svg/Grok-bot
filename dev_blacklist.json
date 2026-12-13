@@ -289,5 +289,14 @@
   "ts": 1797193818.2873216,
   "reason": "Soft-Rug-Alarm: Insider halten jetzt 15% (Rug-Gefahr)",
   "pnl_pct": 14.4
+ },
+ "BSSWmvawpnSUzRCeBAvWX8JQoN7vJTiqpk2nYB59FjzA": {
+  "symbol": "AISANTA",
+  "name": "AI Santa",
+  "token": "6Bh66pKY57WqVGggSrpeZh9w5auHMgt5Vo4F3JXipump",
+  "chain": "solana",
+  "ts": 1797194475.7423072,
+  "reason": "Stop-Loss -84.8%",
+  "pnl_pct": -85.2
  }
 }
