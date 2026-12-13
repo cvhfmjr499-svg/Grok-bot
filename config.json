@@ -93,7 +93,7 @@
       "reserve_pct": 15
     },
     "learn_sources": {
-      "enabled": true,
+      "enabled": false,
       "window": 15,
       "min_trades": 6,
       "min_win_rate": 0.4
@@ -230,18 +230,18 @@
     "min_ups": 8,
     "train_window": 3000,
     "keep_samples": 4000,
-    "min_prob": 0.3,
-    "min_lift": 2,
+    "min_prob": 0.2,
+    "min_lift": 1.5,
     "pick_window": 30,
     "min_picks": 0,
     "min_pick_avg_ret": -100,
     "buy": true,
-    "max_open": 5,
+    "max_open": 8,
     "late_enabled": true,
     "late_horizon_h": 6,
     "late_up_pct": 50,
     "late_min_samples": 60,
     "late_min_ups": 6,
-    "late_min_prob": 0.3
+    "late_min_prob": 0.2
   }
 }
