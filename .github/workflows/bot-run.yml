@@ -13,7 +13,7 @@ permissions:
   issues: write  # Rug-Meldungen von der Handy-Seite (Issue "RUG <Adresse>") lesen, beantworten, schliessen
 
 concurrency:
-  group: grok-bot-v1-run13
+  group: grok-bot-v1-run14
   cancel-in-progress: false
 
 jobs:
@@ -57,7 +57,8 @@ jobs:
             n=$((n + 1))
             # jede Stunde ein Screenshot der Handy-Seite
             if [ $((n % 60)) -eq 0 ]; then python scripts/screenshot.py || echo "Screenshot fehlgeschlagen"; fi
-            save
+            # nur alle 3 min speichern: jeder Push startet einen Seiten-Aufbau (dauert > 1 min), sonst bricht jeder den vorigen ab
+            if [ $((n % 3)) -eq 0 ]; then save; fi
           done
           wait $BOT || true
           save
