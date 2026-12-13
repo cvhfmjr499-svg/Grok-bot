@@ -379,5 +379,14 @@
   "ts": 1797203707.6566844,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($6.3 pro Trade bei 1250 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -3.1
+ },
+ "7pKUwa3MZjcw3vFbW1UDAuAKEQtz8T8n82SCRXPkz4dU": {
+  "symbol": "GPTmas",
+  "name": "GPTmas",
+  "token": "D4wv32rxEKTbHB5QBvhPjzDFF9bK7kirAvbh3hwjpump",
+  "chain": "solana",
+  "ts": 1797203897.337034,
+  "reason": "Stop-Loss -45.1%",
+  "pnl_pct": -46.2
  }
 }
