@@ -325,5 +325,14 @@
   "ts": 1797196927.6839917,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -77% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -97.3
+ },
+ "JDBTxJ3RccYNAnTgnEq596AcRHjFkSUjWRtiGwArQa3Z": {
+  "symbol": "Musk-rat",
+  "name": "The Musk-rat",
+  "token": "62SfVeakNz7kvRNp3pFGba4rzEpJ99dNkMhXkSwepump",
+  "chain": "solana",
+  "ts": 1797199520.144212,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -70% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -97.1
  }
 }
