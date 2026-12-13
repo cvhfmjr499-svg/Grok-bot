@@ -271,5 +271,14 @@
   "ts": 1797192131.6879606,
   "reason": "Soft-Rug-Alarm: Absturz -69% in 2 min (Rug-Kerze) (Rug-Gefahr)",
   "pnl_pct": -65.7
+ },
+ "H9TMtTxBL84rqpX8uqC3TpTgM9BmE3bJDPzStFk8U1Th": {
+  "symbol": "mayhem",
+  "name": "mayhem",
+  "token": "Cx6myVuVtSvEusFnvHNL53zsA3iPqftaBLJ8Q6mvpump",
+  "chain": "solana",
+  "ts": 1797192760.0994341,
+  "reason": "Stop-Loss -60.5%",
+  "pnl_pct": -62.0
  }
 }
