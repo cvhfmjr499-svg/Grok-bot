@@ -361,5 +361,14 @@
   "ts": 1797202570.5547595,
   "reason": "Stop-Loss -91.4%",
   "pnl_pct": -91.8
+ },
+ "8TL3rhoL2bw5iER8sddTKAwUPBQBvc8D6Bk7o615CGGs": {
+  "symbol": "25D",
+  "name": "25D",
+  "token": "7JmaHsGacF7oE8cmgWXFfN2b1g2XQQLQMXDqdkuJpump",
+  "chain": "solana",
+  "ts": 1797202860.8732183,
+  "reason": "Stop-Loss -49.9%",
+  "pnl_pct": -51.0
  }
 }
