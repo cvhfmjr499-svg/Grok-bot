@@ -352,5 +352,14 @@
   "ts": 1797201762.6954916,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.5 pro Trade bei 1515 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -2.3
+ },
+ "DP8sMhvABRmmBYK4DwschmCuwGtmFfusy6Rnpt6gmUsp": {
+  "symbol": "AMC",
+  "name": "A Merry Christmas",
+  "token": "2EKN1uZ8dBR6zodiHAS8kEPjC43FmVZUtEC8Azy3eYJL",
+  "chain": "solana",
+  "ts": 1797202570.5547595,
+  "reason": "Stop-Loss -91.4%",
+  "pnl_pct": -91.8
  }
 }
