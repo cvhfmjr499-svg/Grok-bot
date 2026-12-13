@@ -1677,6 +1677,40 @@ class Bot:
                     self.watch[mint] = max(self.watch.get(mint, 0), now() + 7200)
             if fresh:
                 self.log("scout", f"WALLET {who}: {side} ${rec['symbol'] or mint[:6] + '…'} ({abs(sol):.2f} SOL)", "buy" if side == "Kauf" else "info")
+            c = self.cfg.get("watch_wallets", {})
+            if fresh and side == "Kauf" and c.get("copy_buy"):
+                self.copy_buy(mint, who)
+            elif fresh and side == "Verkauf" and c.get("copy_sell"):
+                with self.lock:
+                    pos = self.positions.get(mint)
+                    mine = pos and str(pos.get("source", "")).startswith("Wallet ")
+                if mine:
+                    self.sell(mint, f"Copy-Verkauf: {who} hat verkauft")
+
+    def copy_buy(self, mint, who):
+        """Copy-Trading: Kauf einer beobachteten Wallet sofort nachmachen (auch Coins auf der Bonding-Kurve).
+        Schutz: Dev-Sperrliste, Coin muss einen Preis haben; danach gelten Stop-Loss und die anderen Ausstiegsregeln."""
+        with self.lock:
+            if mint in self.positions:
+                return
+        p = self.fetch_pairs([mint]).get(mint)
+        if not p or fnum(p.get("priceUsd")) <= 0:
+            self.log("sniper", f"Copy-Kauf {who}: {mint[:6]}… noch ohne Kurs bei DexScreener - uebersprungen", "warn")
+            return
+        dev = self.creators.get(mint)
+        if dev and dev in self.blacklist:
+            self.log("sniper", f"Copy-Kauf {who}: ${p['baseToken'].get('symbol', '?')} - Dev auf Sperrliste, kein Kauf", "warn")
+            return
+        mcap = fnum(p.get("marketCap") or p.get("fdv"))
+        created = fnum(p.get("pairCreatedAt")) / 1000
+        info = {"liq": max(fnum((p.get("liquidity") or {}).get("usd")), mcap * 0.8), "mcap": mcap,
+                "age_min": (now() - created) / 60 if created else 0,
+                "ch_h1": fnum((p.get("priceChange") or {}).get("h1")), "copy_of": who}
+        with self.lock:
+            self.source[mint] = f"Wallet {who}"
+            self.symbols[mint] = p["baseToken"].get("symbol", "?")
+        self.log("analyst", f"Copy-Kauf: {who} hat ${self.symbols[mint]} gekauft - kaufe mit", "pass")
+        self.buy(p, info)
 
     def after_exit_loop(self):
         """Lern-Log: verkaufte Coins noch 6 h weiter verfolgen (alle 5 min). So sieht man, ob ein Verkauf zu frueh war

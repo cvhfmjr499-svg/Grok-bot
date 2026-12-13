@@ -186,6 +186,12 @@
       <div id="lab-body"></div>
     </div>
 
+    <div class="card" id="ww-card">
+      <h2>Beobachtete Wallets <small id="wwsub"></small></h2>
+      <div class="sub" id="wwnames" style="margin:-6px 0 6px"></div>
+      <div id="ww-trades"></div>
+    </div>
+
     <div class="card" id="fomo-card">
       <h2>FOMO-Radar <small id="fomosub"></small></h2>
       <div id="fomo-hot"></div>
@@ -505,6 +511,13 @@ function render(s) {
       (lab.recent_picks.length ? `<div class="sub" style="margin-top:8px"><b>Letzte Picks</b></div><div class="tbl"><table><tr><th>Zeit</th><th>Coin</th><th>Chance</th><th>Ergebnis</th></tr>` +
         lab.recent_picks.map(x => `<tr><td>${t(x.ts)}</td><td><a href="https://dexscreener.com/solana/${esc(x.m)}" target="_blank" rel="noopener">$${esc(x.sym)}</a>${x.late ? " <small>(spät)</small>" : ""}</td><td>${x.p != null ? (x.p * 100).toFixed(0) + "%" : "–"}</td><td>${x.label ? `<span class="${x.ret >= 0 ? "up" : "down"}">${esc(x.label)} ${pct(x.ret)}</span>` : "läuft…"}</td></tr>`).join("") + `</table></div>` : "");
   }
+  const ww = s.wallets || { watch: {}, trades: [] }, wwNames = Object.keys(ww.watch || {});
+  $("ww-card").style.display = wwNames.length ? "" : "none";
+  $("wwsub").textContent = ww.until ? "bis " + new Date(ww.until).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+  $("wwnames").innerHTML = wwNames.map(n => `<a href="https://solscan.io/account/${esc(ww.watch[n])}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" · ");
+  $("ww-trades").innerHTML = (ww.trades || []).length ? `<div class="tbl"><table><tr><th>Zeit</th><th>Wer</th><th></th><th>Coin</th><th>SOL</th></tr>` +
+    ww.trades.map(x => `<tr><td>${t(x.ts)}</td><td>${esc(x.who)}</td><td class="${x.side === "Kauf" ? "up" : "down"}">${esc(x.side)}</td><td><a href="https://dexscreener.com/solana/${esc(x.mint)}" target="_blank" rel="noopener">${x.symbol ? "$" + esc(x.symbol) : esc(x.mint.slice(0, 6)) + "…"}</a></td><td>${(x.sol || 0).toFixed(2)}</td></tr>`).join("") + `</table></div>`
+    : `<div class="empty">Noch keine Trades gesehen.</div>`;
   const kills = Object.entries(st.kills || {}).sort((a, b) => b[1] - a[1]).slice(0, 10);
   const kmax = kills.length ? kills[0][1] : 1;
   $("killsub").textContent = `${(st.rejected || 0).toLocaleString()} aussortiert · ${(st.passed || 0).toLocaleString()} durch`;

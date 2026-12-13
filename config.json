@@ -208,9 +208,14 @@
     "top_n": 15
   },
   "watch_wallets": {
-    "enabled": false,
+    "enabled": true,
     "poll_s": 20,
-    "wallets": {}
+    "copy_buy": true,
+    "copy_sell": true,
+    "wallets": {
+      "redemptionarccc": "2ZFwwpLvpt6NkJ8y1BpncvrAfz6bStw67PE8fNrSZLuW"
+    },
+    "note": "Pump.fun-Profil redemptionarccc. Weitere Wallets hier eintragen: Name und Adresse."
   },
   "fresh_lab": {
     "enabled": true,
