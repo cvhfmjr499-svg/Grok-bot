@@ -199,5 +199,14 @@
   "ts": 1797184901.834979,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.3 pro Trade bei 2279 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -26.7
+ },
+ "7DKgKLFfw36E4MZjqNAUNrLoPEwbz3LtZ5T3makuogDU": {
+  "symbol": "pump",
+  "name": "please mr alon",
+  "token": "AiUArUWFzfdGMvm8Vp5UPY4W4D8iCajopXCkFptNpump",
+  "chain": "solana",
+  "ts": 1797187361.8576496,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.8 pro Trade bei 459 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -31.2
  }
 }
