@@ -298,5 +298,14 @@
   "ts": 1797194475.7423072,
   "reason": "Stop-Loss -84.8%",
   "pnl_pct": -85.2
+ },
+ "KmyNVFDQwZTAd8vYaqXYNwNXfz8oND43s4teKG8aMAU": {
+  "symbol": "ULTRA",
+  "name": "ULTRAPAID",
+  "token": "7K6HYEpXf25CD8Lb6sqHUAKL1HyTMRcpLH8B6N1qpump",
+  "chain": "solana",
+  "ts": 1797194588.145906,
+  "reason": "Stop-Loss -26.0%",
+  "pnl_pct": -47.8
  }
 }
