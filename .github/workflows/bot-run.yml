@@ -13,7 +13,7 @@ permissions:
   issues: write  # Rug-Meldungen von der Handy-Seite (Issue "RUG <Adresse>") lesen, beantworten, schliessen
 
 concurrency:
-  group: grok-bot-v1-run14
+  group: grok-bot-v1-run15
   cancel-in-progress: false
 
 jobs:
@@ -34,16 +34,26 @@ jobs:
           git config user.name "Grok Bot (GitHub)"
           git config user.email "bot@local"
           python scripts/build_docs.py
+          # GitHub Pages braucht zum Veroeffentlichen teils mehrere Minuten; jeder Push bricht eine laufende Veroeffentlichung ab.
+          # Darum nur pushen, wenn gerade keine laeuft (spaetestens nach 15 min trotzdem), sonst nur lokal committen.
+          pages_busy() {
+            curl -s -H "Authorization: Bearer $GITHUB_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/runs?per_page=6" \
+              | python3 -c "import json,sys; r=json.load(sys.stdin).get('workflow_runs',[]); sys.exit(0 if any(x['name']=='pages build and deployment' and x['status']!='completed' for x in r) else 1)"
+          }
+          LAST_PUSH=$(date +%s)
           save() {
             git add state.json dev_blacklist.json docs 2>/dev/null || true  # docs enthaelt auch docs/screenshots
             git add state_*.json 2>/dev/null || true  # Stand weiterer Chains (z. B. state_robinhood.json)
             git add lab.json 2>/dev/null || true  # Frisch-Labor (beobachtete Coins)
             git diff --cached --quiet && return 0
             git commit -q -m "Bot-Lauf: Stand $(date -u +%H:%M) UTC"
+            if [ "${1:-}" != force ] && [ $(( $(date +%s) - LAST_PUSH )) -lt 900 ] && pages_busy; then
+              return 0  # Seite wird gerade veroeffentlicht -> spaeter zusammen pushen
+            fi
             # Der Bot schreibt waehrenddessen weiter in seine Dateien -> --autostash, sonst verweigert git den Abgleich
             for attempt in 1 2 3; do
-              git push -q origin main && return 0
-              git pull -q --rebase --autostash -X theirs origin main && git push -q origin main && return 0
+              git push -q origin main && LAST_PUSH=$(date +%s) && return 0
+              git pull -q --rebase --autostash -X theirs origin main && git push -q origin main && LAST_PUSH=$(date +%s) && return 0
               sleep 5
             done
             echo "Push fehlgeschlagen, naechster Versuch beim naechsten Speichern"
@@ -57,11 +67,10 @@ jobs:
             n=$((n + 1))
             # jede Stunde ein Screenshot der Handy-Seite
             if [ $((n % 60)) -eq 0 ]; then python scripts/screenshot.py || echo "Screenshot fehlgeschlagen"; fi
-            # nur alle 3 min speichern: jeder Push startet einen Seiten-Aufbau (dauert > 1 min), sonst bricht jeder den vorigen ab
-            if [ $((n % 3)) -eq 0 ]; then save; fi
+            save
           done
           wait $BOT || true
-          save
+          save force
       # eigener Schritt: laeuft auch, wenn der Lauf abgebrochen wurde (z. B. beim Neustart nach einem Update)
       - name: Screenshot der Handy-Seite speichern
         if: always()
