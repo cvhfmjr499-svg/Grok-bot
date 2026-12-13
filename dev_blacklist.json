@@ -334,5 +334,14 @@
   "ts": 1797199520.144212,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -70% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -97.1
+ },
+ "4vpZueYe3TDTsRMUS5mh4pRiwSoKXD44xJbZ6NGufLBM": {
+  "symbol": "SEXCOIN",
+  "name": "SEXCOIN",
+  "token": "DrdLid9MwSb7V7W9fAe8jW2w94cgZhLNKws9Ksqmpump",
+  "chain": "solana",
+  "ts": 1797200192.0062585,
+  "reason": "Liquiditaet abgezogen: Pool -57% seit Kauf (Rug-Gefahr)",
+  "pnl_pct": -97.2
  }
 }
