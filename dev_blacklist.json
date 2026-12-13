@@ -343,5 +343,14 @@
   "ts": 1797200192.0062585,
   "reason": "Liquiditaet abgezogen: Pool -57% seit Kauf (Rug-Gefahr)",
   "pnl_pct": -97.2
+ },
+ "HaYvajhdPu7HCN6VZHXoF8KzURehM486Vgh1QLakWHVQ": {
+  "symbol": "NFL",
+  "name": "NFL Legends",
+  "token": "DfrQ373QBvwkNFqTLdzAhgmCpgdvrYUfgmrvE4Q7pump",
+  "chain": "solana",
+  "ts": 1797201762.6954916,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.5 pro Trade bei 1515 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -2.3
  }
 }
