@@ -98,7 +98,7 @@
       "min_trades": 6,
       "min_win_rate": 0.4
     },
-    "copy_only": true
+    "copy_only": false
   },
   "risk": {
     "stop_loss_pct": 15,
@@ -174,7 +174,7 @@
     "stop_confirm_s": 0
   },
   "fomo": {
-    "enabled": false,
+    "enabled": true,
     "min_wallets": 2,
     "window_minutes": 10,
     "poll_interval_s": 15,
@@ -235,7 +235,7 @@
     "pick_window": 30,
     "min_picks": 0,
     "min_pick_avg_ret": -100,
-    "buy": false,
+    "buy": true,
     "max_open": 5,
     "late_enabled": true,
     "late_horizon_h": 6,
