@@ -208,5 +208,14 @@
   "ts": 1797187361.8576496,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.8 pro Trade bei 459 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -31.2
+ },
+ "HgxE3LhzYBd8zKCTBMZEiNCqjq24KZwVEN3fV8BRY1mk": {
+  "symbol": "WASB",
+  "name": "We Are So Back",
+  "token": "EFa5YLwke8be6EirU8BiBbrGLBRNYnExZ1GazGzwpump",
+  "chain": "solana",
+  "ts": 1797187608.689398,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -69% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -98.7
  }
 }
