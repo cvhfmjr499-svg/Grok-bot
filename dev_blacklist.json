@@ -217,5 +217,23 @@
   "ts": 1797187608.689398,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -69% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -98.7
+ },
+ "2A3X1vXfD5cdeeF1m7npH5obR2TV1tq8SB8onBTzLTee": {
+  "symbol": "CYLO",
+  "name": "CYLO",
+  "token": "BApBgXQjZYnU6afDugk7rMwNDnPF7UwBqbEAUqATpump",
+  "chain": "solana",
+  "ts": 1797189450.6842592,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -44% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -93.5
+ },
+ "BkfoQK85EasY11evWR9Heim477aAqk5g3nV7efYmcfLH": {
+  "symbol": "ORDILINK",
+  "name": "OrdiLink",
+  "token": "5WXNZ2VzocddkqQtJhyL4THCqt2jdL9vzoQ8f3PJpump",
+  "chain": "solana",
+  "ts": 1797189450.6886623,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.9 pro Trade bei 4312 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -0.4
  }
 }
