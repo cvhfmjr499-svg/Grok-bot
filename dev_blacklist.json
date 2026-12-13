@@ -244,5 +244,14 @@
   "ts": 1797191394.0631177,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($2.1 pro Trade bei 3096 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -1.1
+ },
+ "9s53vLTiTRE8Xv1LMLELAD6BW2PtUTy6fqkLqxvTHvKt": {
+  "symbol": "Meme",
+  "name": "Memecoin",
+  "token": "JD7QDLgqgrcQytDikqhNkCSpqYcn2TkYmniRdSr1mG5c",
+  "chain": "solana",
+  "ts": 1797191976.6432009,
+  "reason": "Break-even-Stop (Hoch +34%, jetzt -41%)",
+  "pnl_pct": -42.8
  }
 }
