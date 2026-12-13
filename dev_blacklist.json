@@ -253,5 +253,23 @@
   "ts": 1797191976.6432009,
   "reason": "Break-even-Stop (Hoch +34%, jetzt -41%)",
   "pnl_pct": -42.8
+ },
+ "vRcE6ofoB6ud4YXtWLR6MSwbPHYRj4JVoDCxEYdaKs1": {
+  "symbol": "ORDILINK",
+  "name": "OrdiLink",
+  "token": "HZBw2yZ54mtAKQSDHW3HeqS4sn5zwDqqRXd6vbppump",
+  "chain": "solana",
+  "ts": 1797192093.8780894,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($2.1 pro Trade bei 4095 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -2.3
+ },
+ "Ajcihs7LTYygiBCZDpWB7rJ82MAbBNc8EQxsSEPsLuVU": {
+  "symbol": "NETHACK",
+  "name": "NetHack",
+  "token": "DaUfTZzQtcsQPmUHNkf5aLdgLMJNuykkJNgKsTCfpump",
+  "chain": "solana",
+  "ts": 1797192131.6879606,
+  "reason": "Soft-Rug-Alarm: Absturz -69% in 2 min (Rug-Kerze) (Rug-Gefahr)",
+  "pnl_pct": -65.7
  }
 }
