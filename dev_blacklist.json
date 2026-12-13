@@ -235,5 +235,14 @@
   "ts": 1797189450.6886623,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.9 pro Trade bei 4312 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -0.4
+ },
+ "2dcUQ35ABX1rNVzfU8RBL8TJ5NK6JGYxPFCiGXxybczh": {
+  "symbol": "CR7",
+  "name": "The final SIUUU",
+  "token": "4PpLGa46UJd7YgMPkfgWTdAy5MU6W6oPe73qZPWyMrAJ",
+  "chain": "solana",
+  "ts": 1797191394.0631177,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($2.1 pro Trade bei 3096 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -1.1
  }
 }
