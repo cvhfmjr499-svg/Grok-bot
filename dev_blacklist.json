@@ -280,5 +280,14 @@
   "ts": 1797192760.0994341,
   "reason": "Stop-Loss -60.5%",
   "pnl_pct": -62.0
+ },
+ "8evJg1Jux4dcMixUkoxDr6srGU7M6FGCzHDxq6m5tmvG": {
+  "symbol": "SHIPIT",
+  "name": "Ship it",
+  "token": "DVoxC1x4YqUL5N6b5PmJ7UPRtfNCFUWB5Wig9RKHpump",
+  "chain": "solana",
+  "ts": 1797193818.2873216,
+  "reason": "Soft-Rug-Alarm: Insider halten jetzt 15% (Rug-Gefahr)",
+  "pnl_pct": 14.4
  }
 }
