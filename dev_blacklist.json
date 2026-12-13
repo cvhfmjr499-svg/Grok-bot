@@ -190,5 +190,14 @@
   "ts": 1797184188.8569663,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.4 pro Trade bei 2575 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -25.9
+ },
+ "XNCtDn9uciB1SqJcTLihXZabAHbsoJQXokZzKAAxd2e": {
+  "symbol": "FALCON9",
+  "name": "Falcon 9 Reusable",
+  "token": "5hJCaf72TEvy7bpicnfKBD9SAWPBxj5HYgrBumx2pump",
+  "chain": "solana",
+  "ts": 1797184901.834979,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.3 pro Trade bei 2279 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -26.7
  }
 }
