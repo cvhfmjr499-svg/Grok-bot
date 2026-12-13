@@ -172,5 +172,14 @@
   "ts": 1797115215.9686768,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -44% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -92.8
+ },
+ "Ehnuv3g3ZJxfK7gg8zQKHJaXUfirAoV4ZxhT6tUCBXW4": {
+  "symbol": "BIDEN2028",
+  "name": "Biden 2028",
+  "token": "5bQVRYYXHUbeTyce8npTPkhjHmaGMm75VKH8mX7cpump",
+  "chain": "solana",
+  "ts": 1797121481.785673,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -71% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -97.3
  }
 }
