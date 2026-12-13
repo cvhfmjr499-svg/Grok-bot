@@ -181,5 +181,14 @@
   "ts": 1797121481.785673,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -71% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -97.3
+ },
+ "29mi3dJfHdJECqCPDzsNMKWbStDPq6BhNQhFSoQmJ7j3": {
+  "symbol": "R.I.P LEE",
+  "name": "Forever Lee Majors",
+  "token": "2L9QfyU1BHFfrFfCZw4tSndnjHCPh8yp2JRB4veGpump",
+  "chain": "solana",
+  "ts": 1797184188.8569663,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.4 pro Trade bei 2575 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -25.9
  }
 }
