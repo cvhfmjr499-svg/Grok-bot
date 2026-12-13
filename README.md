@@ -2,6 +2,10 @@
 
 Ein 5-Agenten-Bot wie in den TikTok-Videos, aber **ehrlich**: Er nutzt echte Live-Kurse von DexScreener und echte Rug-Checks von RugCheck. Gehandelt wird nur mit **Spielgeld**. Er braucht keine Wallet, keinen API-Key und kein echtes Geld.
 
+## Copy-Modus (aktuell an)
+- Der Bot kauft **nur**, wenn die beobachtete Wallet (`watch_wallets`, gerade redemptionarccc) kauft, und verkauft diese Coins **nur**, wenn sie verkauft. Stop-Loss und andere automatische Verkäufe gelten für diese Coins nicht (`mirror_exits`).
+- Alle anderen Käufe sind aus (`sniper.copy_only`). Das Frisch-Labor beobachtet und lernt weiter, kauft aber nicht.
+
 ## Frisch-Labor (lernt aus frischen Pump.fun-Coins)
 - Jeder neue Pump.fun-Coin wird mit **5 Minuten** erfasst (Marktwert, Käufe/Verkäufe, Volumen, Kurs 5 min, Ø Trade, Bonding-Kurve ja/nein) und dann **30 Minuten** beobachtet.
 - Danach bekommt er ein Etikett: **hoch** (simulierter Trade mit Stop-Loss und Kosten ≥ +20 %), **tot** (≤ −50 % oder kein Handel mehr) oder **seitwärts**.

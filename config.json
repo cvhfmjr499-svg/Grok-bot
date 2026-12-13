@@ -97,7 +97,8 @@
       "window": 15,
       "min_trades": 6,
       "min_win_rate": 0.4
-    }
+    },
+    "copy_only": true
   },
   "risk": {
     "stop_loss_pct": 15,
@@ -173,7 +174,7 @@
     "stop_confirm_s": 0
   },
   "fomo": {
-    "enabled": true,
+    "enabled": false,
     "min_wallets": 2,
     "window_minutes": 10,
     "poll_interval_s": 15,
@@ -215,7 +216,8 @@
     "wallets": {
       "redemptionarccc": "2ZFwwpLvpt6NkJ8y1BpncvrAfz6bStw67PE8fNrSZLuW"
     },
-    "note": "Pump.fun-Profil redemptionarccc. Weitere Wallets hier eintragen: Name und Adresse."
+    "note": "Pump.fun-Profil redemptionarccc. Weitere Wallets hier eintragen: Name und Adresse.",
+    "mirror_exits": true
   },
   "fresh_lab": {
     "enabled": true,
@@ -233,7 +235,7 @@
     "pick_window": 30,
     "min_picks": 0,
     "min_pick_avg_ret": -100,
-    "buy": true,
+    "buy": false,
     "max_open": 5,
     "late_enabled": true,
     "late_horizon_h": 6,

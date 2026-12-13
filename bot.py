@@ -1042,7 +1042,10 @@ class Bot:
             if s.get("max_open_positions") and len(self.positions) >= s["max_open_positions"]:
                 self.log("sniper", f"${sym} uebersprungen - max. {s['max_open_positions']} Positionen offen", "warn")
                 return
-            if now() < self.cooldown.get(token, 0):
+            is_copy = str(self.source.get(token, "")).startswith("Wallet ")
+            if s.get("copy_only") and not is_copy:
+                return  # Copy-Modus: nur kaufen, wenn die beobachtete Wallet kauft
+            if now() < self.cooldown.get(token, 0) and not is_copy:
                 return
             # Nachahmer-Coins: gleicher Name wie eine schon offene Position -> nicht kaufen
             if any(p["symbol"].lower() == sym.lower() for p in self.positions.values()):
@@ -1051,7 +1054,7 @@ class Bot:
             # Aus Verlusten lernen: Quelle (FOMO, PF-Heiss, ...) mit schlechter Bilanz pausieren
             ls = s.get("learn_sources", {})
             src = self.source.get(token, "?")
-            if ls.get("enabled"):
+            if ls.get("enabled") and not is_copy:
                 full = [c for c in self.closed if c.get("source") == src and not c.get("partial")][-ls.get("window", 15):]
                 if len(full) >= ls.get("min_trades", 6):
                     keys = {(c["token"], c["opened_at"]) for c in full}
@@ -1198,6 +1201,10 @@ class Bot:
                         if len(h) > 3600:
                             old = h[:1800]
                             h[:1800] = old[::2]  # aeltere Haelfte ausduennen, juengste Stunde bleibt fein
+                    if str(pos.get("source", "")).startswith("Wallet ") and self.cfg.get("watch_wallets", {}).get("mirror_exits"):
+                        self.rug_alarm.pop(token, None)
+                        self.chart_exit.pop(token, None)
+                        continue  # Copy-Position: nur verkaufen, wenn die beobachtete Wallet verkauft
                     pyr = self.cfg["sniper"].get("pyramid", {})
                     if p and pyr.get("enabled"):
                         self.pyramid_add(token, pos, pyr)
