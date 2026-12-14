@@ -1234,5 +1234,14 @@
   "ts": 1797272418.8625317,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($7.8 pro Trade bei 21287 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": 32.7
+ },
+ "2xMQE4XJxbChRQZiJHxWgx6WZ1cvBExRyxh8Rdz4ihgz": {
+  "symbol": "LANE",
+  "name": "Pick Your Lane",
+  "token": "Abuh81nk1DTn1iFkZ5jWFPqRiKNTXADJzre96CYXpump",
+  "chain": "solana",
+  "ts": 1797272519.0857446,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -67% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -100.0
  }
 }
