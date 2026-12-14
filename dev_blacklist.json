@@ -559,5 +559,14 @@
   "ts": 1797217390.0476184,
   "reason": "Stop-Loss -60.2%",
   "pnl_pct": -61.1
+ },
+ "FGgwiBMp1a51vTKcfyNh9LBob62nwatTiiCmDXXiA7ao": {
+  "symbol": "CHESHIRE",
+  "name": "The First Bitcoin Cat",
+  "token": "FiNJUBiyTe6RH93rV582zQgRr4QQASVk9KssDq2wETCH",
+  "chain": "solana",
+  "ts": 1797218783.0576773,
+  "reason": "Stop-Loss -45.3%",
+  "pnl_pct": -46.5
  }
 }
