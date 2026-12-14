@@ -1315,5 +1315,14 @@
   "ts": 1797276767.2498653,
   "reason": "Soft-Rug-Alarm: Rug im Chart: Kerze mit -95% am 14.12. 19:30 (Rug-Gefahr)",
   "pnl_pct": 6.4
+ },
+ "9BjHrDZcQG1dxfKdqVcezReRxKRmrsnSUTWJ4iz3BtwQ": {
+  "symbol": "TWO",
+  "name": "TwoStrangers",
+  "token": "EWdoPVdNBVHkx5F6qh2oswGd8m8yszRdZ1VDKnS9pump",
+  "chain": "solana",
+  "ts": 1797277178.027305,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.4 pro Trade bei 3146 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -3.0
  }
 }
