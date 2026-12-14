@@ -1072,5 +1072,14 @@
   "ts": 1797265423.5211873,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($2.0 pro Trade bei 9732 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -4.8
+ },
+ "EqUVHsHsRK1eNk75Z9gXGmK4djtHZ4GZufMBnHQvpGT9": {
+  "symbol": "ORDILINK",
+  "name": "OrdiLink",
+  "token": "7psTtKSJ928Rx2HhUns6Rb2SnUxH2yEAxRsuRvdMpump",
+  "chain": "solana",
+  "ts": 1797265550.9402611,
+  "reason": "Soft-Rug-Alarm: Insider halten jetzt 54% (Rug-Gefahr)",
+  "pnl_pct": -2.1
  }
 }
