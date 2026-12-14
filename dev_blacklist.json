@@ -784,5 +784,14 @@
   "ts": 1797237124.380275,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.7 pro Trade bei 3440 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -3.5
+ },
+ "GFH9k7GKZW9mAnE8ZMWt3tYYwS4RWRoegSXgaYXKsXbL": {
+  "symbol": "ZAIO",
+  "name": "zaio",
+  "token": "7YMiRyjqb43xaCLWvpMH6GsUDjD3ELYgV8qCVWSspump",
+  "chain": "solana",
+  "ts": 1797237619.2994552,
+  "reason": "Stop-Loss -54.5%",
+  "pnl_pct": -55.7
  }
 }
