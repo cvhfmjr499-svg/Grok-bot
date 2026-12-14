@@ -973,5 +973,14 @@
   "ts": 1797252980.120322,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($2.9 pro Trade bei 4375 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -2.5
+ },
+ "U428qoQDsWKziqBFHZJhEdvxcWiDwDiZ2yJqf1RUeGU": {
+  "symbol": "SPECTRA",
+  "name": "SpectraPad",
+  "token": "3TAW1WwXUzwnbiV9CyZWGqi4V3f6sM6wW32Hh79Kpump",
+  "chain": "solana",
+  "ts": 1797254573.4131784,
+  "reason": "Stop-Loss -67.6%",
+  "pnl_pct": -68.5
  }
 }
