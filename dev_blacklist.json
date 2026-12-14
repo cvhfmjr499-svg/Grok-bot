@@ -1126,5 +1126,14 @@
   "ts": 1797267085.3546548,
   "reason": "Soft-Rug-Alarm: 154 Verkaeufe vs. 6 Kaeufe in 5 min und Liquiditaet abgezogen (-51%) (Rug-Gefahr)",
   "pnl_pct": -79.5
+ },
+ "5LsNHHdsaHyCbbZnM8iMqWMxMJN2UzTwKZWh3dQ3hHB3": {
+  "symbol": "MI",
+  "name": "Magic Inu",
+  "token": "27ifAigMJVQxkaomxChrB6hd4V5iRBXiWKEF9mn9pump",
+  "chain": "solana",
+  "ts": 1797267973.4337466,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -68% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -99.1
  }
 }
