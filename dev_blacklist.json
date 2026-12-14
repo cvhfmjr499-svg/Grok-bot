@@ -532,5 +532,14 @@
   "ts": 1797215020.7611551,
   "reason": "Stop-Loss -64.6%",
   "pnl_pct": -65.4
+ },
+ "BiebW8ekkg8tpgtQXpR3Aet6D96TXKRCNK1MXNs68N81": {
+  "symbol": "HELPADAM",
+  "name": "Help Adam",
+  "token": "A521bLrREyXXvKBXUXkt2gBU1mAe74ivr9EjQ2WbBieb",
+  "chain": "solana",
+  "ts": 1797215235.3221564,
+  "reason": "Stop-Loss -41.6%",
+  "pnl_pct": -42.9
  }
 }
