@@ -964,5 +964,14 @@
   "ts": 1797250844.522194,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($4.1 pro Trade bei 1386 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": 0.2
+ },
+ "DRJvyxT76Tm8iwJhEzA4Q86PjcMC7VyjNiC8vswbyv45": {
+  "symbol": "FOLIO",
+  "name": "Folio",
+  "token": "DMw2zTSyhc2jBD1hmojk5jdxCqCjxUZWqnKnrFScpump",
+  "chain": "solana",
+  "ts": 1797252980.120322,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($2.9 pro Trade bei 4375 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -2.5
  }
 }
