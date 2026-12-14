@@ -1198,5 +1198,14 @@
   "ts": 1797270579.4180584,
   "reason": "Soft-Rug-Alarm: 2319 Verkaeufe vs. 141 Kaeufe in 5 min und Liquiditaet abgezogen (-71%) (Rug-Gefahr)",
   "pnl_pct": -99.9
+ },
+ "GPDtUSG1tpWuWcc2XhrXRPjknxd92W2KE9GBjE6dDXi5": {
+  "symbol": "POE2",
+  "name": "Path of Exile 2: Dark Ascension",
+  "token": "AuVaqMVYjsuuBYBDF32epktaCiBD9nSoniwMJUmspump",
+  "chain": "solana",
+  "ts": 1797270913.83587,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.1 pro Trade bei 2115 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -2.7
  }
 }
