@@ -1252,5 +1252,14 @@
   "ts": 1797272580.2548616,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($2.6 pro Trade bei 635 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -4.8
+ },
+ "8ya1pkc8p14cwyv1GhkgnAwZdiXhFEy8Es5F3Vspcibh": {
+  "symbol": "TENEO",
+  "name": "Teneo Protocol",
+  "token": "5HwdrCtxnEcG29YzuNfqzb5zGhwtn5N8Nnw9YK6Gpump",
+  "chain": "solana",
+  "ts": 1797272901.7670486,
+  "reason": "Soft-Rug-Alarm: Insider halten jetzt 71% (Rug-Gefahr)",
+  "pnl_pct": -4.2
  }
 }
