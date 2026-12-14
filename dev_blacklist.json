@@ -820,5 +820,23 @@
   "ts": 1797240916.4641285,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.3 pro Trade bei 2963 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -6.5
+ },
+ "Cnb4fapAdwJ5bQtpLMbwfLTDTWHZpM5bdR3q16jBDxwZ": {
+  "symbol": "Anthropic",
+  "name": "Anthropic | Official Team",
+  "token": "3ETLEY5s9sdVebX2gbUcekjmJNjP71iVasjgvU1nchT8",
+  "chain": "solana",
+  "ts": 1797241104.4284985,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.1 pro Trade bei 1636 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -3.7
+ },
+ "E4vHidDUmLfFxhZADjeCfCoLJh1NQHP9nqxpz58zN19F": {
+  "symbol": "FIGHT",
+  "name": "FIGHT",
+  "token": "6J1EJwfEgj194VoSrZaTWbrwnjhSjBad2JcnhuVspump",
+  "chain": "solana",
+  "ts": 1797241104.4901128,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($0.7 pro Trade bei 3512 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -2.5
  }
 }
