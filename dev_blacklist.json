@@ -415,5 +415,23 @@
   "ts": 1797208970.4934006,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($2.3 pro Trade bei 733 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": 7.4
+ },
+ "J45xnro9rNPMLB7fJZjxshDYzhAwtevXBxkFRvZo5dz7": {
+  "symbol": "WIF",
+  "name": "Wallahi Im Fucked",
+  "token": "2REcVMHywKoucN6vo7TD5FQCM7Mqi5yBqgR5gdi2pump",
+  "chain": "solana",
+  "ts": 1797209063.639629,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -64% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -97.4
+ },
+ "2cWTZJGYXejsoDPNx2CN8V2mwDRNCboAtiniwxMjqcUV": {
+  "symbol": "Ondo",
+  "name": "Ondo Finance",
+  "token": "9rRicNSToNc8oqLoULBmWX5Ryi7eZUMxueZT1po7pump",
+  "chain": "solana",
+  "ts": 1797209098.8769853,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($3.1 pro Trade bei 4496 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -5.3
  }
 }
