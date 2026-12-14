@@ -242,6 +242,7 @@
     "late_up_pct": 50,
     "late_min_samples": 60,
     "late_min_ups": 6,
-    "late_min_prob": 0.2
+    "late_min_prob": 0.2,
+    "hold_min": 60
   }
 }

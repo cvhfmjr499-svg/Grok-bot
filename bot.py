@@ -2028,7 +2028,7 @@ class Bot:
             self.buy(p, info)
             with self.lock:
                 if m in self.positions:
-                    self.positions[m]["max_hold_min"] = c.get("horizon_min", 30) if kind == "frisch" else c.get("late_horizon_h", 6) * 60
+                    self.positions[m]["max_hold_min"] = c.get("hold_min", c.get("horizon_min", 30)) if kind == "frisch" else c.get("late_horizon_h", 6) * 60
                     lab_open += 1
 
     def lab_insights(self, m):
