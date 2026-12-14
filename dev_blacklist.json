@@ -1548,5 +1548,14 @@
   "ts": 1797292552.577128,
   "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $FOMO (Rug-Gefahr)",
   "pnl_pct": -2.1
+ },
+ "AZVtGLHsLZNNDScSsDZZsbuyc2BxibzYbAD3GVXE8Zn": {
+  "symbol": "SKYDIVE",
+  "name": "OpenAI Skydive",
+  "token": "4BDS1oRBqGA5b6mL3HKzMpHna6mYKFXSBs9mmVBXpump",
+  "chain": "solana",
+  "ts": 1797292617.1001241,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($2.0 pro Trade bei 1924 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": 0.1
  }
 }
