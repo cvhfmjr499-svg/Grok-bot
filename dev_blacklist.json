@@ -1162,5 +1162,14 @@
   "ts": 1797268352.856562,
   "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $TWO (Rug-Gefahr)",
   "pnl_pct": -18.7
+ },
+ "36iSQQJRBFVgE3CMWdbHwEQuwvy2qaqnLXvti6nuCshN": {
+  "symbol": "ORDILINK",
+  "name": "OrdiLink",
+  "token": "upyXjwnoBU3Hrk6G44ZbjfvEoyF1mQuzAP4ZSTLpump",
+  "chain": "solana",
+  "ts": 1797268671.50606,
+  "reason": "Soft-Rug-Alarm: Insider halten jetzt 36% (Rug-Gefahr)",
+  "pnl_pct": -3.0
  }
 }
