@@ -1449,5 +1449,14 @@
   "ts": 1797285821.997531,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($0.2 pro Trade bei 791 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -2.6
+ },
+ "8J8RkyD3gn22gfw7N44ouEyDDWAhmzKz482fLfnZo8Jo": {
+  "symbol": "TAGCAT",
+  "name": "TAGCAT",
+  "token": "4ygJxtjAZttj68VS6AbLmsW4aJVTxpYTQYLctV6tpump",
+  "chain": "solana",
+  "ts": 1797286043.429394,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -64% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -96.5
  }
 }
