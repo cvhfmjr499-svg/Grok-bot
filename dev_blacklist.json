@@ -982,5 +982,14 @@
   "ts": 1797254573.4131784,
   "reason": "Stop-Loss -67.6%",
   "pnl_pct": -68.5
+ },
+ "DQ7HmL4W3eFGv5JwdXBQHKxyHBh5meiMNCEVcajGdqVJ": {
+  "symbol": "BCAT",
+  "name": "Bitcoin Cat",
+  "token": "8fJbsacrCecjnMk3eBkm8H6ETxFiQfX1GEBU13w9pump",
+  "chain": "solana",
+  "ts": 1797256274.740497,
+  "reason": "Break-even-Stop (Hoch +34%, jetzt -42%)",
+  "pnl_pct": -43.6
  }
 }
