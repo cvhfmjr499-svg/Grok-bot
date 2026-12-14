@@ -649,5 +649,14 @@
   "ts": 1797223341.6821117,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.6 pro Trade bei 1957 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -0.7
+ },
+ "4wC1XUCdhNoKgmHmk2VtzLNH5zevZ1QGhQDWW2FJcyAY": {
+  "symbol": "QPANIC",
+  "name": "Quantum Panic",
+  "token": "Eshmdst97hqsjyN38DawNqtw59571GYLZjgcpksRLfpA",
+  "chain": "solana",
+  "ts": 1797223836.6066737,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.4 pro Trade bei 1398 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -2.5
  }
 }
