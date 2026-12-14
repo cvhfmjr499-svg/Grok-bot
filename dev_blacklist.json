@@ -1243,5 +1243,14 @@
   "ts": 1797272519.0857446,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -67% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -100.0
+ },
+ "GsUhejeQwnVuRWNgK5VaVmNf1DRgNvZuYL2jAWftTKXE": {
+  "symbol": "DISNEY DREAM",
+  "name": "Magic Kingdom",
+  "token": "2Cn2G59bvLJ3gPu3appBjYb9d7wbs7Bn9QWnWrSzpump",
+  "chain": "solana",
+  "ts": 1797272580.2548616,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($2.6 pro Trade bei 635 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -4.8
  }
 }
