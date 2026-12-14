@@ -946,5 +946,14 @@
   "ts": 1797249839.6153643,
   "reason": "Soft-Rug-Alarm: Insider halten jetzt 78% (Rug-Gefahr)",
   "pnl_pct": -2.2
+ },
+ "8g4499ishxnkgoBwzFXSvYiqCGcMw8TJ5AbfT97w9Ph2": {
+  "symbol": "TENEO",
+  "name": "Teneo Protocol",
+  "token": "8nTRKnERmPHEbtbPzBmGepppKwUefyA371vePeKVpump",
+  "chain": "solana",
+  "ts": 1797250028.8414462,
+  "reason": "Soft-Rug-Alarm: Insider halten jetzt 31% (Rug-Gefahr)",
+  "pnl_pct": -1.2
  }
 }
