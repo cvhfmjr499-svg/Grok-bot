@@ -1306,5 +1306,14 @@
   "ts": 1797275727.697831,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.6 pro Trade bei 1908 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -1.9
+ },
+ "9NWBmVJzADhJBn1HW7SNDaxkAyoGuo2ts7bTjfNg5bnx": {
+  "symbol": "FALCON",
+  "name": "Falcon-512",
+  "token": "D2THcd8ck7yvxKWi8yMhDftbKFv8KZB7awy6ABBkpump",
+  "chain": "solana",
+  "ts": 1797276767.2498653,
+  "reason": "Soft-Rug-Alarm: Rug im Chart: Kerze mit -95% am 14.12. 19:30 (Rug-Gefahr)",
+  "pnl_pct": 6.4
  }
 }
