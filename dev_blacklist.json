@@ -1009,5 +1009,14 @@
   "ts": 1797259846.0624924,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($0.9 pro Trade bei 1914 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": 0.9
+ },
+ "D4kuhipR2T9xsf6hwHynwWWS9SUbPacjmU3Lq75NwX8L": {
+  "symbol": "Fork",
+  "name": "Fork",
+  "token": "3uKPTCRLJP1QaTscxJ7oLu31A1XVnp3PVA7KbsYxpump",
+  "chain": "solana",
+  "ts": 1797261869.41593,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -26% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -75.6
  }
 }
