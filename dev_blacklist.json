@@ -694,5 +694,14 @@
   "ts": 1797225330.744752,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -65% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -100.0
+ },
+ "2zp2S672hJgPeRnhefnQ7T4qGFkDQzXq5GG3fUTqH8Ra": {
+  "symbol": "Punch",
+  "name": "パンチ",
+  "token": "22dZk3GKPtC2ikHvncfuSAc7vgJ8iPfcwohd26etpump",
+  "chain": "solana",
+  "ts": 1797225758.6733906,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.6 pro Trade bei 4418 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -0.9
  }
 }
