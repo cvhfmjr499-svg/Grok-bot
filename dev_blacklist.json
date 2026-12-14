@@ -1180,5 +1180,14 @@
   "ts": 1797269595.3002155,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -68% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -97.6
+ },
+ "48kwcVufU4zeA794SpHYtrYYTDTFyp1KcjzCUjvD1CA5": {
+  "symbol": "BRIT",
+  "name": "BRITCOIN",
+  "token": "5PYAmPT1489SV8FaFNpzmxSo9mhwadMEhAm6Gqvrpump",
+  "chain": "solana",
+  "ts": 1797270400.5940886,
+  "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $BRITCOIN (Rug-Gefahr)",
+  "pnl_pct": -0.8
  }
 }
