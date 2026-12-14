@@ -658,5 +658,14 @@
   "ts": 1797223836.6066737,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.4 pro Trade bei 1398 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -2.5
+ },
+ "2CUztNjQkGndPBm96tzPY7jCMPLzqsGvaQEYx5BcDuqN": {
+  "symbol": "LILPUMP",
+  "name": "LIL PUMP COIN",
+  "token": "B9wfv1cvDWNa2EF4jfLHynngZMrkQssfNZANuifnpump",
+  "chain": "solana",
+  "ts": 1797223928.7757468,
+  "reason": "Stop-Loss -58.9%",
+  "pnl_pct": -60.0
  }
 }
