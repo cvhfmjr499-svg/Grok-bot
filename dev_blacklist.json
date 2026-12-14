@@ -1360,5 +1360,13 @@
   "ts": 1797279878.2816477,
   "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $Gemini (Rug-Gefahr)",
   "pnl_pct": 42.2
+ },
+ "9dow32zp2thGgAABpZySQNQcst72uG9KLgEdU1rmzu7D": {
+  "symbol": "Elves",
+  "name": "Santa Elves",
+  "token": "7V3jHQVbGVJjnk2cXsiz8Ri457MsDKoF6NUrd2xCpump",
+  "chain": "solana",
+  "ts": 1797280594.092075,
+  "reason": "von dir (Handy) als Rug gemeldet"
  }
 }
