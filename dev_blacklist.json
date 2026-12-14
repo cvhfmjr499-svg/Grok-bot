@@ -1413,5 +1413,14 @@
   "ts": 1797283520.9118495,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -19% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -5.4
+ },
+ "Gw23imC1nXmBdocVHZo1ATpNF7Qv6mkycVV3HTsm6bKk": {
+  "symbol": "FOMO",
+  "name": "fomo",
+  "token": "2WXufnR6LHntB2XFsvFnfogMJxjH6RzUEEWhvrZuJ6Tq",
+  "chain": "solana",
+  "ts": 1797283983.101306,
+  "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $FOMO (Rug-Gefahr)",
+  "pnl_pct": -0.4
  }
 }
