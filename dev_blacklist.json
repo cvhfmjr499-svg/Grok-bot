@@ -577,5 +577,14 @@
   "ts": 1797219216.6778114,
   "reason": "Stop-Loss -39.7%",
   "pnl_pct": -40.9
+ },
+ "95XU2ymNzMKogTUbkLEXeQ9XqaucTYgqBR1e99Khwb3w": {
+  "symbol": "FOMO",
+  "name": "fomo",
+  "token": "3PCX8MD2bHbnDGtngtEMZFWD9XRRYvK1K3eo5FgVpump",
+  "chain": "solana",
+  "ts": 1797219351.3830714,
+  "reason": "Stop-Loss -91.7%",
+  "pnl_pct": -92.1
  }
 }
