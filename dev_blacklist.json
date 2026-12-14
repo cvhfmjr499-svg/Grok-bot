@@ -676,5 +676,14 @@
   "ts": 1797224520.2652137,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($3.2 pro Trade bei 3722 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -2.5
+ },
+ "DMKD1LoWgYyMzo6sw3EvgDkWDrnP9WpuXSBSnE4xcL8B": {
+  "symbol": "Gemini",
+  "name": "Google | Official Team",
+  "token": "ENPXyNej5i9DcTTpZ6UUXbCHuKuD5JUNTuFtizy6SvXi",
+  "chain": "solana",
+  "ts": 1797224952.899024,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.2 pro Trade bei 2576 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -1.3
  }
 }
