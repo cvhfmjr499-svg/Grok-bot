@@ -460,5 +460,14 @@
   "ts": 1797210521.7482276,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.4 pro Trade bei 1435 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -2.9
+ },
+ "7JXZxeQ2TUjJyZw1mdME2GYNeWvyUE6SmiSw39NJMxZs": {
+  "symbol": "HAPPYRAC",
+  "name": "Happy Raccoon",
+  "token": "8DKW8dxgVFrLv6G6fVxso98TXMtsMdd2xvNWbVs51sZx",
+  "chain": "solana",
+  "ts": 1797210745.9185889,
+  "reason": "Soft-Rug-Alarm: Rug im Chart: Kerze mit -90% am 14.12. 00:38 (Rug-Gefahr)",
+  "pnl_pct": -2.3
  }
 }
