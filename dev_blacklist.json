@@ -1530,5 +1530,14 @@
   "ts": 1797290991.0398273,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.0 pro Trade bei 2238 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -5.2
+ },
+ "Cdg5c8i1j8T5igUmKjZso6EerSTVwtfnua68zmzfyakU": {
+  "symbol": "SOLCITY",
+  "name": "SOLCITY",
+  "token": "ALquDdiex5dAxE5s3sobzcD5aa4kCF77LDWPms2zpump",
+  "chain": "solana",
+  "ts": 1797292318.1976247,
+  "reason": "Stop-Loss -53.2%",
+  "pnl_pct": -54.6
  }
 }
