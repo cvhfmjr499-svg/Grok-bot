@@ -730,5 +730,14 @@
   "ts": 1797231057.4192674,
   "reason": "Stop-Loss -91.4%",
   "pnl_pct": -91.8
+ },
+ "DufWXwU6yfKghwLRdPuoVQiZqtF5eLk6fh1tDdaCWYDx": {
+  "symbol": "BITPE",
+  "name": "Bitcoin Pepe",
+  "token": "7LcfevRi5UF3iRLaPhmqGJHfLjzeGzAozADVfmqpump",
+  "chain": "solana",
+  "ts": 1797231840.7489424,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.2 pro Trade bei 3896 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -2.7
  }
 }
