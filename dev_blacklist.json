@@ -1404,5 +1404,14 @@
   "ts": 1797282969.8693676,
   "reason": "Stop-Loss -69.6%",
   "pnl_pct": -70.6
+ },
+ "2n9PXUajrLLPYEv7JV4xUSjLzdi7MUH8G2KX1XTPByge": {
+  "symbol": "NET",
+  "name": "Cloudflare - Backpack Securities",
+  "token": "NETqruv6aqCknkyHpuMCBiBM3kxkhTEMPqhqNNUWFUe",
+  "chain": "solana",
+  "ts": 1797283520.9118495,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -19% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -5.4
  }
 }
