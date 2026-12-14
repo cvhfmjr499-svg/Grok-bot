@@ -928,5 +928,23 @@
   "ts": 1797249276.7137258,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.8 pro Trade bei 1584 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": 2.0
+ },
+ "2fNMd2Y9VtDj4tmhawa9JoBddabAYa8zKiAxVJw6NxRv": {
+  "symbol": "ACT:C",
+  "name": "Act C: The Cyberpocalypse",
+  "token": "BQnQYPUwAkNX2GGctWMeY6hDn1Mh6teo6k6Hd9wtpump",
+  "chain": "solana",
+  "ts": 1797249839.5671048,
+  "reason": "Soft-Rug-Alarm: Absturz -96% in 2 min (Rug-Kerze) (Rug-Gefahr)",
+  "pnl_pct": -96.0
+ },
+ "41WGGhXAqdDqv4AyaEi2GoVsyt5vdWU7teMG384oW2iv": {
+  "symbol": "BUTTERBALL",
+  "name": "Bitcoin Butterball",
+  "token": "2VszZnHehofryGci2hWoB8D2Bsc4o2bTkoB6vwjjpump",
+  "chain": "solana",
+  "ts": 1797249839.6153643,
+  "reason": "Soft-Rug-Alarm: Insider halten jetzt 78% (Rug-Gefahr)",
+  "pnl_pct": -2.2
  }
 }
