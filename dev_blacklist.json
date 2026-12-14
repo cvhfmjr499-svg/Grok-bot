@@ -469,5 +469,14 @@
   "ts": 1797210745.9185889,
   "reason": "Soft-Rug-Alarm: Rug im Chart: Kerze mit -90% am 14.12. 00:38 (Rug-Gefahr)",
   "pnl_pct": -2.3
+ },
+ "138C5UPFeqPUNkzCLaschqWcP95PPxNeJZnrbEUh888b": {
+  "symbol": "Anthropic",
+  "name": "Anthropic | Official Team",
+  "token": "7TDCuZSbdvrLTMghNKWGD2AV4TPbmBNBkHeX2HBBCo1U",
+  "chain": "solana",
+  "ts": 1797211352.3122919,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.0 pro Trade bei 2043 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": 1.1
  }
 }
