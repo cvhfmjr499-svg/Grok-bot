@@ -1270,5 +1270,14 @@
   "ts": 1797273824.8888605,
   "reason": "Soft-Rug-Alarm: Insider halten jetzt 26% (Rug-Gefahr)",
   "pnl_pct": -2.7
+ },
+ "Fi7Lw1NuakhUfUUoKULpnCfDZ8wkb4ZwuWxqKvCw5cXQ": {
+  "symbol": "G20",
+  "name": "G20 Summit",
+  "token": "GVyKStmsAPcLxcMJFYv6xQXRaSPk4oGitRgikw2mpump",
+  "chain": "solana",
+  "ts": 1797274508.859859,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.8 pro Trade bei 2203 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -4.0
  }
 }
