@@ -1117,5 +1117,14 @@
   "ts": 1797266628.7096703,
   "reason": "Soft-Rug-Alarm: Insider halten jetzt 18% (Rug-Gefahr)",
   "pnl_pct": -5.9
+ },
+ "hUd9Qq3aD3zUnX8FGLryoso3vFNjfXC4yoWhpbJrsio": {
+  "symbol": "BLUEJAY",
+  "name": "Bluejaycoin",
+  "token": "97rY1iq3Uat6kBzw4odKK8vaBiLatbdNQjVdbcNHpump",
+  "chain": "solana",
+  "ts": 1797267085.3546548,
+  "reason": "Soft-Rug-Alarm: 154 Verkaeufe vs. 6 Kaeufe in 5 min und Liquiditaet abgezogen (-51%) (Rug-Gefahr)",
+  "pnl_pct": -79.5
  }
 }
