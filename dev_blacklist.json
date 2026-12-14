@@ -1297,5 +1297,14 @@
   "ts": 1797275527.703687,
   "reason": "Stop-Loss -39.5%",
   "pnl_pct": -41.1
+ },
+ "5Ho2UudvAd5wgNQAK6iNgdaWgmRXUTR3bmm1mM4Gp8Xr": {
+  "symbol": "QOGE",
+  "name": "Quantum Doge",
+  "token": "DTgYac1ZCQsmjBA9TqxLBhVS5LhSz6ySzXpS4amJpump",
+  "chain": "solana",
+  "ts": 1797275727.697831,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.6 pro Trade bei 1908 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -1.9
  }
 }
