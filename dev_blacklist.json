@@ -1512,5 +1512,14 @@
   "ts": 1797290731.23204,
   "reason": "Soft-Rug-Alarm: Insider halten jetzt 52% (Rug-Gefahr)",
   "pnl_pct": -4.0
+ },
+ "FAMUqUjX4X8i3ZdytyZKUjJTekzZZbbfShUJzcWFHpqx": {
+  "symbol": "BLC",
+  "name": "blockchan",
+  "token": "2dmb83eEAXE9oP1L92xKWc8PQJsGYFVA9UxT2jKnpump",
+  "chain": "solana",
+  "ts": 1797290802.1477244,
+  "reason": "Stop-Loss -41.2%",
+  "pnl_pct": -42.7
  }
 }
