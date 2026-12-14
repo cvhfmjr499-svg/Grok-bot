@@ -1539,5 +1539,14 @@
   "ts": 1797292318.1976247,
   "reason": "Stop-Loss -53.2%",
   "pnl_pct": -54.6
+ },
+ "8hiuf9J7HmERBmZ7GjAFrJDcpz7A4dFjDW4qmfbww6Uu": {
+  "symbol": "fomo",
+  "name": "Fomofamily | Official Team",
+  "token": "DKv27izPRyZiWf7yfpcN7WgDcAQQfEG7BsAv6gAffd4T",
+  "chain": "solana",
+  "ts": 1797292552.577128,
+  "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $FOMO (Rug-Gefahr)",
+  "pnl_pct": -2.1
  }
 }
