@@ -1135,5 +1135,23 @@
   "ts": 1797267973.4337466,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -68% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -99.1
+ },
+ "5nDv918o4A5MkRmLVgsGTgxznkhXYAH8dadm2tqQH4c2": {
+  "symbol": "SINGULARITY",
+  "name": "AI Singularity",
+  "token": "76KUoZutiCJpikbgyiwzubV8PK3kHprT74Fe3rNVpump",
+  "chain": "solana",
+  "ts": 1797268034.1673903,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($2.6 pro Trade bei 2566 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": 0.7
+ },
+ "Fseg1s4mFzK9S5c9nrXBres4T2Wuj4pm7Zueisc4JhSV": {
+  "symbol": "WIF",
+  "name": "Santa Hat Wif",
+  "token": "6YusE5NVzfv9ume2s4XZxUoKAkXj6DVenVb9g7rdpump",
+  "chain": "solana",
+  "ts": 1797268034.228499,
+  "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $WIF (Rug-Gefahr)",
+  "pnl_pct": -8.2
  }
 }
