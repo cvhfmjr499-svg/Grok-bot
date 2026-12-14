@@ -640,5 +640,14 @@
   "ts": 1797222561.430002,
   "reason": "Stop-Loss -43.8%",
   "pnl_pct": -45.1
+ },
+ "9GTpyRX5gUBoZzNoUNaPE9aTsVH4tcCHpys6pznbJJg4": {
+  "symbol": "TENEO",
+  "name": "Teneo Protocol",
+  "token": "E2eGYgfbszL2gCahC7qMQX74CLgeN6hbGXndF1pcpump",
+  "chain": "solana",
+  "ts": 1797223341.6821117,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.6 pro Trade bei 1957 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -0.7
  }
 }
