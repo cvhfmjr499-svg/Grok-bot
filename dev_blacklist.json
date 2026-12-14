@@ -775,5 +775,14 @@
   "ts": 1797236335.3136187,
   "reason": "Break-even-Stop (Hoch +20%, jetzt -49%)",
   "pnl_pct": -50.5
+ },
+ "4CQ8EZ6DgyteWFvzYAPfbLgqHvmK7oNjfBHtEz22h1x9": {
+  "symbol": "ORDILINK",
+  "name": "OrdiLink",
+  "token": "9mr2fKKKHzX2pHX1ueeYjKYLpqMW5G1uyHo4RyVBpump",
+  "chain": "solana",
+  "ts": 1797237124.380275,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.7 pro Trade bei 3440 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -3.5
  }
 }
