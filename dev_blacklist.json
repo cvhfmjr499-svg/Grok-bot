@@ -586,5 +586,14 @@
   "ts": 1797219351.3830714,
   "reason": "Stop-Loss -91.7%",
   "pnl_pct": -92.1
+ },
+ "Gk1QhaNx1o29xFHvBomuToERyLaDpBuFacB9Dvap2dBA": {
+  "symbol": "XPAY",
+  "name": "xpayllc",
+  "token": "GGq5UKHA9jFGmRumKaXuH9ffFvcBQ46zNsPNiWHapump",
+  "chain": "solana",
+  "ts": 1797219479.449564,
+  "reason": "Soft-Rug-Alarm: Insider halten jetzt 78% (Rug-Gefahr)",
+  "pnl_pct": -3.0
  }
 }
