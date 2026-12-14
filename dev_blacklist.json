@@ -568,5 +568,14 @@
   "ts": 1797218783.0576773,
   "reason": "Stop-Loss -45.3%",
   "pnl_pct": -46.5
+ },
+ "9WyUbfqeJgBv79BaCv2jChPTBaPVoUDJnMtYeWKFvL4c": {
+  "symbol": "WEIGHTS",
+  "name": "weights.sol",
+  "token": "4nTtT2y99Sm61ziBw3ZkXsQ5MXPsVNumbmuV75Pgpump",
+  "chain": "solana",
+  "ts": 1797219216.6778114,
+  "reason": "Stop-Loss -39.7%",
+  "pnl_pct": -40.9
  }
 }
