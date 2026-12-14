@@ -1368,5 +1368,14 @@
   "chain": "solana",
   "ts": 1797280594.092075,
   "reason": "von dir (Handy) als Rug gemeldet"
+ },
+ "6YsbKFzKAfVmuTpyzyLu76yJAHZhSbRe9mY3WJ6kX6dy": {
+  "symbol": "DORAL G20",
+  "name": "Doral G20 Summit",
+  "token": "CFUZHTxs8ZWyJjgE1ADvzLi38boQf6uhehkKVwfCpump",
+  "chain": "solana",
+  "ts": 1797281057.3180952,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.6 pro Trade bei 1942 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -3.3
  }
 }
