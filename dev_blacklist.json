@@ -1063,5 +1063,14 @@
   "ts": 1797263858.1184216,
   "reason": "Break-even-Stop (Hoch +74%, jetzt -55%)",
   "pnl_pct": -56.2
+ },
+ "Fm82oPtket6juAGazvZoLNv2Ufp1nyZ6UEKx2n3PGp2G": {
+  "symbol": "TikTok US",
+  "name": "TikTok | Official Team",
+  "token": "Av3otcWZ7EQLe5Vfh3tKkEfowUZzMmJE8zkKZwkvR5qU",
+  "chain": "solana",
+  "ts": 1797265423.5211873,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($2.0 pro Trade bei 9732 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -4.8
  }
 }
