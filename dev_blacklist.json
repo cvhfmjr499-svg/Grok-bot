@@ -1153,5 +1153,14 @@
   "ts": 1797268034.228499,
   "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $WIF (Rug-Gefahr)",
   "pnl_pct": -8.2
+ },
+ "D5rmXeR2fLgMANLZ2raz7kmWatDuHQLBf65UqtDXBkNA": {
+  "symbol": "TWO",
+  "name": "Two Cats",
+  "token": "ESEZjLf6iz2kWwSUNsJbvdHwHxCeLCvKRrMQKRz7pump",
+  "chain": "solana",
+  "ts": 1797268352.856562,
+  "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $TWO (Rug-Gefahr)",
+  "pnl_pct": -18.7
  }
 }
