@@ -1431,5 +1431,14 @@
   "ts": 1797284957.2631187,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($0.4 pro Trade bei 2016 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -1.4
+ },
+ "23UUj77HPUSxf8eggu9WLSrqfEPSps9WcU6KanhdezP4": {
+  "symbol": "LaMisery",
+  "name": "La Misery",
+  "token": "28UdzMqGEhY5pZkr6qzLDAWt3aGG4d3p8JrW4zrmpump",
+  "chain": "solana",
+  "ts": 1797285489.3591814,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($5.5 pro Trade bei 574 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -29.0
  }
 }
