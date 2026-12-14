@@ -487,5 +487,14 @@
   "ts": 1797211602.6421428,
   "reason": "Soft-Rug-Alarm: Insider halten jetzt 50% (Rug-Gefahr)",
   "pnl_pct": 0.8
+ },
+ "FEUr8CpmtpspWY8y1nZfYcj5kxpwEAdnsGZYqTvou5Fx": {
+  "symbol": "Anthropic",
+  "name": "Anthropic | Official Team",
+  "token": "FUbVrGsM5YSkc7QmjTEcbeRXH214soggqZfU363ULEKU",
+  "chain": "solana",
+  "ts": 1797212044.0937457,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.3 pro Trade bei 2160 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -1.2
  }
 }
