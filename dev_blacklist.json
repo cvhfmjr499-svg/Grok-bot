@@ -1054,5 +1054,14 @@
   "ts": 1797263712.9052489,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($2.2 pro Trade bei 310 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -62.3
+ },
+ "8EmAjS1VMH37ftj5UpgRR8HJSms9g5uezF2NqsA2BtT3": {
+  "symbol": "Duck",
+  "name": "The Yellow Duck",
+  "token": "5Kyi4hCTsAG6A2B85eh5KjpzjdTGLXmeLotjH31Xpump",
+  "chain": "solana",
+  "ts": 1797263858.1184216,
+  "reason": "Break-even-Stop (Hoch +74%, jetzt -55%)",
+  "pnl_pct": -56.2
  }
 }
