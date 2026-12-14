@@ -1324,5 +1324,14 @@
   "ts": 1797277178.027305,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.4 pro Trade bei 3146 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -3.0
+ },
+ "DpEh4EFowGCpaVdrk8G45EUnfb1arh6gjvfxqRCD5oVB": {
+  "symbol": "Jackson",
+  "name": "Jackson's Red Jacket",
+  "token": "HzrDgn4MsFwPvWg7Xqrpi75SmgMSuN9hC49qeKWLpump",
+  "chain": "solana",
+  "ts": 1797277508.0924668,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.6 pro Trade bei 2559 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -3.5
  }
 }
