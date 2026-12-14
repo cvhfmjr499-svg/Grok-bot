@@ -1467,5 +1467,14 @@
   "ts": 1797286542.930614,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.8 pro Trade bei 2173 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -2.8
+ },
+ "8me67hvfxuMgAJbJt4XPGx1RpbMEwHuRC6fpmZRDTzTy": {
+  "symbol": "WIPEPC",
+  "name": "Wipepc",
+  "token": "GYME81SwqvCMzM6pmpb4b98UiGNePSHTNjN2DX68pump",
+  "chain": "solana",
+  "ts": 1797286761.2886,
+  "reason": "Stop-Loss -53.2%",
+  "pnl_pct": -54.5
  }
 }
