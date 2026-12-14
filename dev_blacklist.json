@@ -1377,5 +1377,14 @@
   "ts": 1797281057.3180952,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.6 pro Trade bei 1942 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -3.3
+ },
+ "5WyYsV3PuTt7XjGdKevvi6pgi1xK2vgYYDb8RYFe82p2": {
+  "symbol": "meme",
+  "name": "meme",
+  "token": "ANGYArcsxJsp4cYUP76HeKocL7UWyf6XJBL5iEWkpump",
+  "chain": "solana",
+  "ts": 1797281837.3737226,
+  "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $Meme (Rug-Gefahr)",
+  "pnl_pct": -4.4
  }
 }
