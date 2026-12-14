@@ -523,5 +523,14 @@
   "ts": 1797213717.5312963,
   "reason": "Stop-Loss -47.5%",
   "pnl_pct": -48.7
+ },
+ "2F6p8TXy3DXDx8zygmMJXXvpCJVBPznq9jaqbNVQpT18": {
+  "symbol": "LILY",
+  "name": "リリ",
+  "token": "6EeWaG4XCLX39e8ZykBgQn5j4mgQVmn6yPwBMD7Upump",
+  "chain": "solana",
+  "ts": 1797215020.7611551,
+  "reason": "Stop-Loss -64.6%",
+  "pnl_pct": -65.4
  }
 }
