@@ -1386,5 +1386,14 @@
   "ts": 1797281837.3737226,
   "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $Meme (Rug-Gefahr)",
   "pnl_pct": -4.4
+ },
+ "GwmWyc1KHNpKyifZDFKgGmwhPARgZ8YDmMcjN5LnGH8p": {
+  "symbol": "SOLDIVE",
+  "name": "Soldive",
+  "token": "7tZvPidNZywJLwGs75Dqubkoofwi4FQZLorAzuUppump",
+  "chain": "solana",
+  "ts": 1797282676.9104118,
+  "reason": "Stop-Loss -67.6%",
+  "pnl_pct": -68.6
  }
 }
