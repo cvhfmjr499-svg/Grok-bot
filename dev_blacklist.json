@@ -847,5 +847,14 @@
   "ts": 1797242480.0724072,
   "reason": "Soft-Rug-Alarm: Insider halten jetzt 82% (Rug-Gefahr)",
   "pnl_pct": -2.6
+ },
+ "G2LuN3co8Eq5RsPTtuKq8pEEYt3A7D8fRxyvh5TXhAkU": {
+  "symbol": "BROK",
+  "name": "Brok",
+  "token": "A6p3miCXqo5msnqzLUQ3X55AGdnJy3rwhpMXZvFgpump",
+  "chain": "solana",
+  "ts": 1797242543.1632261,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.1 pro Trade bei 2270 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -5.5
  }
 }
