@@ -1440,5 +1440,14 @@
   "ts": 1797285489.3591814,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($5.5 pro Trade bei 574 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -29.0
+ },
+ "9sHpTfmVpCfP2zexRNK6j38NBchMv1RWpdXPK5NEcZan": {
+  "symbol": "USDT",
+  "name": "USDT",
+  "token": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+  "chain": "solana",
+  "ts": 1797285821.997531,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($0.2 pro Trade bei 791 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -2.6
  }
 }
