@@ -433,5 +433,14 @@
   "ts": 1797209098.8769853,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($3.1 pro Trade bei 4496 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -5.3
+ },
+ "Gc3xdqmXDeeYNhrJc43oWv8mHdpkYBS6ihFkuVkinAdV": {
+  "symbol": "FORTHNITE",
+  "name": "Forthnite",
+  "token": "2w1xL2RVYGCGVZvxfopUh3891QboGZ1fkgoyfav4pump",
+  "chain": "solana",
+  "ts": 1797209322.6861415,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -16% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -29.7
  }
 }
