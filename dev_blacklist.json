@@ -910,5 +910,14 @@
   "ts": 1797247895.2423308,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($0.4 pro Trade bei 2016 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -0.4
+ },
+ "EyfVSYyr5RcKnSCLgYtAKdWKDn7geTdAtMwVDdp3HCJk": {
+  "symbol": "XPAY",
+  "name": "xpayllc",
+  "token": "BA5U5bEEo1ZnyrCTrVcs5iPsN7DN3X3bJZxkaP8bpump",
+  "chain": "solana",
+  "ts": 1797249151.728419,
+  "reason": "Soft-Rug-Alarm: Insider halten jetzt 78% (Rug-Gefahr)",
+  "pnl_pct": -2.5
  }
 }
