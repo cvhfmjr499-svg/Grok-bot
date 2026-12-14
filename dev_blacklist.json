@@ -892,5 +892,14 @@
   "ts": 1797244904.8003223,
   "reason": "Soft-Rug-Alarm: 142 Verkaeufe vs. 25 Kaeufe in 5 min und Liquiditaet abgezogen (-61%) (Rug-Gefahr)",
   "pnl_pct": -94.2
+ },
+ "7iStJNqBTY8AMS7CaUa2csfKATFFhuQesQAV5yD5AcB8": {
+  "symbol": "XPAY",
+  "name": "xpayllc",
+  "token": "3ECaU4u6fgY3rjZFVCyovgyD2YwToAQ4Wi7fHpUCpump",
+  "chain": "solana",
+  "ts": 1797247279.7564516,
+  "reason": "Soft-Rug-Alarm: Insider halten jetzt 31% (Rug-Gefahr)",
+  "pnl_pct": -3.9
  }
 }
