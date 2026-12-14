@@ -1395,5 +1395,14 @@
   "ts": 1797282676.9104118,
   "reason": "Stop-Loss -67.6%",
   "pnl_pct": -68.6
+ },
+ "5BBATm5x2TUWqAf3BsBQ5ZjTrnU6jpRdfzaQaWvXAMVF": {
+  "symbol": "QUANTIRE",
+  "name": "Quantire",
+  "token": "679TbodLMViZstFkVPBKndvFcxijQTXtC4XrfyGJpump",
+  "chain": "solana",
+  "ts": 1797282969.8693676,
+  "reason": "Stop-Loss -69.6%",
+  "pnl_pct": -70.6
  }
 }
