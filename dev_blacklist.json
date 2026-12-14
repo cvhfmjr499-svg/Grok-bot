@@ -703,5 +703,14 @@
   "ts": 1797225758.6733906,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.6 pro Trade bei 4418 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -0.9
+ },
+ "7CTwCKYui71qt6fneEffAQftpQ6BRSNWUF9ZErXb6G7H": {
+  "symbol": "CREW13",
+  "name": "Crew-13",
+  "token": "EjgW4t42JE1vA8F6rivN4vDWgedLB6kqyLgJChQ3pump",
+  "chain": "solana",
+  "ts": 1797227921.8986683,
+  "reason": "Stop-Loss -92.0%",
+  "pnl_pct": -92.5
  }
 }
