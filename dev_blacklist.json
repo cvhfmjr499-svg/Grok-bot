@@ -685,5 +685,14 @@
   "ts": 1797224952.899024,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.2 pro Trade bei 2576 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -1.3
+ },
+ "Cboj86eJPuEGos5SZ5RghNg42dBoidB3D5JcD2yjCfWZ": {
+  "symbol": "HANGCAT",
+  "name": "Hang Cat",
+  "token": "wYoqA8jLTdSEym1eNSds4QBvvLfVtSoRXMuouDtpump",
+  "chain": "solana",
+  "ts": 1797225330.744752,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -65% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -100.0
  }
 }
