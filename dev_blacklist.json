@@ -550,5 +550,14 @@
   "ts": 1797217216.2750661,
   "reason": "Stop-Loss -54.8%",
   "pnl_pct": -55.8
+ },
+ "WLHv2UAZm6z4KyaaELi5pjdbJh6RESMva1Rnn8pJVVh": {
+  "symbol": "ANIME",
+  "name": "ANIME BITCOIN",
+  "token": "Gv5pv7yFkdeVoqnKUQn5qsh3zuSoLbcAL5ikqQ9XHmN",
+  "chain": "solana",
+  "ts": 1797217390.0476184,
+  "reason": "Stop-Loss -60.2%",
+  "pnl_pct": -61.1
  }
 }
