@@ -793,5 +793,14 @@
   "ts": 1797237619.2994552,
   "reason": "Stop-Loss -54.5%",
   "pnl_pct": -55.7
+ },
+ "Fx2xVxh1aAZNok9kUi5wXV9kwnd3EpXL7Z5MVorAKFp3": {
+  "symbol": "TWO",
+  "name": "TwoStrangers",
+  "token": "42oBezPPxYGpzyMUSwyQXw5tTzCwnSdbvV9Wm5N2pump",
+  "chain": "solana",
+  "ts": 1797238116.0213945,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.9 pro Trade bei 3807 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -4.6
  }
 }
