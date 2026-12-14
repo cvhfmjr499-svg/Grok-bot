@@ -739,5 +739,14 @@
   "ts": 1797231840.7489424,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.2 pro Trade bei 3896 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -2.7
+ },
+ "8rscphfPEGne2zHuMPMensegrVoLszAK3PGeTFRhvB1K": {
+  "symbol": "BROK",
+  "name": "Brok",
+  "token": "Ggfj8KHrR6fupop918Y9PiS1j6yWdCQZkByiQFVYpump",
+  "chain": "solana",
+  "ts": 1797232651.9648705,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.8 pro Trade bei 4020 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -2.3
  }
 }
