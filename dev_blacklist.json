@@ -541,5 +541,14 @@
   "ts": 1797215235.3221564,
   "reason": "Stop-Loss -41.6%",
   "pnl_pct": -42.9
+ },
+ "A3QafQNujKJK5ebpaecShfPyHCSfwuuA8SEWuVxgdFEt": {
+  "symbol": "EARN",
+  "name": "Earn",
+  "token": "9UyySLSqZrnBpeM6uugiCGT8m2nzLJoxNSK3GXmspump",
+  "chain": "solana",
+  "ts": 1797217216.2750661,
+  "reason": "Stop-Loss -54.8%",
+  "pnl_pct": -55.8
  }
 }
