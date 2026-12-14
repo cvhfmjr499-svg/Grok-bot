@@ -766,5 +766,14 @@
   "ts": 1797235825.03226,
   "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $SHIPIT (Rug-Gefahr)",
   "pnl_pct": -5.3
+ },
+ "92LgGire9JSUGHPmMw7APa8vnz6gZT6WkDmQb9QPPAdW": {
+  "symbol": "MINEFIELD",
+  "name": "Minefield",
+  "token": "BhESW94oMSkKTgkTPUsArdUrSQcc5x8c7yDGb1W8pump",
+  "chain": "solana",
+  "ts": 1797236335.3136187,
+  "reason": "Break-even-Stop (Hoch +20%, jetzt -49%)",
+  "pnl_pct": -50.5
  }
 }
