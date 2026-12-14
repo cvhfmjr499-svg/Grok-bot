@@ -1485,5 +1485,14 @@
   "ts": 1797288648.251484,
   "reason": "Soft-Rug-Alarm: Insider halten jetzt 51% (Rug-Gefahr)",
   "pnl_pct": -4.1
+ },
+ "H9xnGgjUUHrXPetxDkeJqtYZfe3sPd54PpVgxYmbs6zL": {
+  "symbol": "RING",
+  "name": "One Coin to Rule Them All",
+  "token": "Gopf6L9U8wSgwSiiuPBW9KR3ZAk15myumJU7o2Tjpump",
+  "chain": "solana",
+  "ts": 1797289767.1388254,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -67% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -96.8
  }
 }
