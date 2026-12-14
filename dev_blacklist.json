@@ -1207,5 +1207,14 @@
   "ts": 1797270913.83587,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.1 pro Trade bei 2115 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -2.7
+ },
+ "2BSMwF33andUK7NLtGfgLgHv9MKCinsuqbF3cHTtiuGk": {
+  "symbol": "trench",
+  "name": "trench life",
+  "token": "Docgb7Uxn5HLpnvFhnTkQSuSGSLPNToTVV2PtU3ipump",
+  "chain": "solana",
+  "ts": 1797271104.7977116,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($6.8 pro Trade bei 305 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -27.8
  }
 }
