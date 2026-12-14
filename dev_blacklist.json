@@ -721,5 +721,14 @@
   "ts": 1797228418.138528,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($0.9 pro Trade bei 1853 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -2.4
+ },
+ "7ncwA2j26NUeabwywbeF5FwEtTE9ktoUeChSG6BNTMGV": {
+  "symbol": "GTA6 Coin",
+  "name": "GTA6 Coin",
+  "token": "D9Y2c9n3o64Qmoj49ohxe17CkegWai9SkL5fwigspump",
+  "chain": "solana",
+  "ts": 1797231057.4192674,
+  "reason": "Stop-Loss -91.4%",
+  "pnl_pct": -91.8
  }
 }
