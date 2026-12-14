@@ -667,5 +667,14 @@
   "ts": 1797223928.7757468,
   "reason": "Stop-Loss -58.9%",
   "pnl_pct": -60.0
+ },
+ "HuUnjB6BaFfh4eqpVGttyf2trKLgL4uKa2fyCrkiiXHC": {
+  "symbol": "RIZZMAS",
+  "name": "RIZZMAS 3",
+  "token": "48EoKdy4FU2uGY8e89EAq15EHkTirv7v9XQJ9RsJpump",
+  "chain": "solana",
+  "ts": 1797224520.2652137,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($3.2 pro Trade bei 3722 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -2.5
  }
 }
