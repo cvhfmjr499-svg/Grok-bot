@@ -406,5 +406,14 @@
   "ts": 1797207508.8049788,
   "reason": "Stop-Loss -81.3%",
   "pnl_pct": -81.8
+ },
+ "H4wVv3Er8zRPfHDvHNbkJsCHBPwspcQe9CdGREHJ8H6L": {
+  "symbol": "NFL",
+  "name": "NFL Legends",
+  "token": "neZ7Fv21HgpooY98wqFGCdDoK9C23ca9a89gthppump",
+  "chain": "solana",
+  "ts": 1797208970.4934006,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($2.3 pro Trade bei 733 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": 7.4
  }
 }
