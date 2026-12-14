@@ -1045,5 +1045,14 @@
   "ts": 1797263014.2464328,
   "reason": "Soft-Rug-Alarm: Insider halten jetzt 43% (Rug-Gefahr)",
   "pnl_pct": -2.6
+ },
+ "2Cy2yHXBuc8RRMAepANkw316TyhprgFXn7nnk28onoaT": {
+  "symbol": "DEWM",
+  "name": "AVONGERS DEWMSDAY",
+  "token": "CQT9WAf6VVQhEJgBq4EdEbVCbVkx18RdshCZDvqWpump",
+  "chain": "solana",
+  "ts": 1797263712.9052489,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($2.2 pro Trade bei 310 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -62.3
  }
 }
