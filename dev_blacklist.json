@@ -514,5 +514,14 @@
   "ts": 1797213246.870639,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.4 pro Trade bei 1413 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -4.8
+ },
+ "ACzXMRDwBZji1yDz7cDCNbtJN9Mi1UDdUfVdkD8WBBJ3": {
+  "symbol": "HMarket",
+  "name": "HMarket Liquidity",
+  "token": "HifURRyjsgZ1sD3Us6UM9UgpKRXUJ7cUpbeNhHCgpump",
+  "chain": "solana",
+  "ts": 1797213717.5312963,
+  "reason": "Stop-Loss -47.5%",
+  "pnl_pct": -48.7
  }
 }
