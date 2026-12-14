@@ -1189,5 +1189,14 @@
   "ts": 1797270400.5940886,
   "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $BRITCOIN (Rug-Gefahr)",
   "pnl_pct": -0.8
+ },
+ "123MRaJk8dtVUS1jyDZcsYjgm1q64syDdj9CaR3fFgb": {
+  "symbol": "Rockstar",
+  "name": "Rockstar Games",
+  "token": "29pLJpnzhRDQXXCmLt3cY25GFPRoMPVyERhdKo5Zpump",
+  "chain": "solana",
+  "ts": 1797270579.4180584,
+  "reason": "Soft-Rug-Alarm: 2319 Verkaeufe vs. 141 Kaeufe in 5 min und Liquiditaet abgezogen (-71%) (Rug-Gefahr)",
+  "pnl_pct": -99.9
  }
 }
