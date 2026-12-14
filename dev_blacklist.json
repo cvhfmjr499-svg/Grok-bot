@@ -1288,5 +1288,14 @@
   "ts": 1797275470.243035,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.6 pro Trade bei 1897 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -1.7
+ },
+ "6a78txAs1zxRdHRTSbQ6XE4y36aEjwNhtXmRzTS6v8g4": {
+  "symbol": "ARASHI",
+  "name": "嵐",
+  "token": "CXHuHTNCqo5BeSErbzQJoACsUYo6rRDSf7dC2ijupump",
+  "chain": "solana",
+  "ts": 1797275527.703687,
+  "reason": "Stop-Loss -39.5%",
+  "pnl_pct": -41.1
  }
 }
