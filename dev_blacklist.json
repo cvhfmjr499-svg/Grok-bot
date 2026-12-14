@@ -991,5 +991,14 @@
   "ts": 1797256274.740497,
   "reason": "Break-even-Stop (Hoch +34%, jetzt -42%)",
   "pnl_pct": -43.6
+ },
+ "ACPiLWeoTmmD1Ym2bdLoYFaeFmUwBdH6sQHSyw6aqFAF": {
+  "symbol": "SANTA MODE",
+  "name": "Tesla Christmas",
+  "token": "4kGQSJ6CKBv1s9LCrGJJRvkv2BcM1CrxAZBmXJCzpump",
+  "chain": "solana",
+  "ts": 1797258707.4721336,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($3.0 pro Trade bei 2089 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -2.6
  }
 }
