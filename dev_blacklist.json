@@ -1225,5 +1225,14 @@
   "ts": 1797271554.6109989,
   "reason": "Soft-Rug-Alarm: Insider halten jetzt 35% (Rug-Gefahr)",
   "pnl_pct": -1.8
+ },
+ "FcSCwPNo9jEi6T2hpJyS6Qyf7gnbCQBMRp9j4EQq4G58": {
+  "symbol": "BEIGHTS",
+  "name": "weights.btc",
+  "token": "8RinAUyF2GWjXWKn825STramYj5PN1ZJArJRLtkypump",
+  "chain": "solana",
+  "ts": 1797272418.8625317,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($7.8 pro Trade bei 21287 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": 32.7
  }
 }
