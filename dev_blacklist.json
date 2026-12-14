@@ -1000,5 +1000,14 @@
   "ts": 1797258707.4721336,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($3.0 pro Trade bei 2089 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -2.6
+ },
+ "AswKeziHHrJ9zFXpkwrqnVKG9nUjDKC6ivCm2cudcLuP": {
+  "symbol": "NFL",
+  "name": "NFL Legends",
+  "token": "31PAXe8GvfiCYbmKT9dHnVFPdxwMy2yz6WZnrnc8pump",
+  "chain": "solana",
+  "ts": 1797259846.0624924,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($0.9 pro Trade bei 1914 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": 0.9
  }
 }
