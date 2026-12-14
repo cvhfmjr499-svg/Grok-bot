@@ -1422,5 +1422,14 @@
   "ts": 1797283983.101306,
   "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $FOMO (Rug-Gefahr)",
   "pnl_pct": -0.4
+ },
+ "EJEoqyt1hyr9bTes8svPurhcfmaETmLGssGmPTxrxd8P": {
+  "symbol": "PACTX",
+  "name": "PactX",
+  "token": "EGy6fNmKjBugxnSq6qZDxR61KmWvWFdUjAqkJxopump",
+  "chain": "solana",
+  "ts": 1797284957.2631187,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($0.4 pro Trade bei 2016 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -1.4
  }
 }
