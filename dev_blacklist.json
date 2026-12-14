@@ -712,5 +712,14 @@
   "ts": 1797227921.8986683,
   "reason": "Stop-Loss -92.0%",
   "pnl_pct": -92.5
+ },
+ "8Dj9Fre5pTLuWmPHuYGWomBHhWQV581vXRQaLHnH8ooj": {
+  "symbol": "PANIC",
+  "name": "Bitcoin Panic",
+  "token": "GooDD64rWH3XxGwfw5YH4gzDDjPfycqQh5MW2qdRe4kA",
+  "chain": "solana",
+  "ts": 1797228418.138528,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($0.9 pro Trade bei 1853 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -2.4
  }
 }
