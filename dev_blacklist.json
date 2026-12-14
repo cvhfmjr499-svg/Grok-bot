@@ -1351,5 +1351,14 @@
   "ts": 1797279283.9588041,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($2.5 pro Trade bei 2757 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -2.7
+ },
+ "BUNuv81QXJyqSKEwpJKtrtqarNbb9qDg6kcCdAqtKiUK": {
+  "symbol": "GEMINI",
+  "name": "Gemini-chan Companion",
+  "token": "G2kUuJX7Nv23ZmWyMHDaytc6FPzVdt4a6c9XRooFpump",
+  "chain": "solana",
+  "ts": 1797279878.2816477,
+  "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $Gemini (Rug-Gefahr)",
+  "pnl_pct": 42.2
  }
 }
