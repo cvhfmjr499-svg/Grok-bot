@@ -856,5 +856,14 @@
   "ts": 1797242543.1632261,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.1 pro Trade bei 2270 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -5.5
+ },
+ "8MGseoAKwmFcdXpP4ozT7JU4mvTVdnCwiSEtumgQrPJH": {
+  "symbol": "TWENIGHT",
+  "name": "TWENIGHT",
+  "token": "paWNXM4iKgHcTKf7NaWy5Bzt8B1TAhVJUF9hnDdpump",
+  "chain": "solana",
+  "ts": 1797243107.462469,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($3.9 pro Trade bei 3861 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -2.0
  }
 }
