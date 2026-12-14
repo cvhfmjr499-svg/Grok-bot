@@ -1521,5 +1521,14 @@
   "ts": 1797290802.1477244,
   "reason": "Stop-Loss -41.2%",
   "pnl_pct": -42.7
+ },
+ "9TpHNxgY4kuaAbMJXhanwk4gKxKgEHvBTDGpdCNmPx2X": {
+  "symbol": "Samsung",
+  "name": "SAMSUNG",
+  "token": "7szBEdbqGPhGDyXhS1AhQY3bNt2uPWnTeufKCpHTBPz5",
+  "chain": "solana",
+  "ts": 1797290991.0398273,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.0 pro Trade bei 2238 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -5.2
  }
 }
