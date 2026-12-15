@@ -2,6 +2,13 @@
 
 Ein 5-Agenten-Bot wie in den TikTok-Videos, aber **ehrlich**: Er nutzt echte Live-Kurse von DexScreener und echte Rug-Checks von RugCheck. Gehandelt wird nur mit **Spielgeld**. Er braucht keine Wallet, keinen API-Key und kein echtes Geld.
 
+## Gelernt aus der Runde 13.–15.12. (549 Trades, −511 $)
+- **Frisch-Labor** (392 Trades, −422 $): Coins unter 5k $ Marktwert verlieren auch mit Modell (−14 % pro Pick), 5k–50k bringen +21 bis +28 %. → Labor kauft nur noch bei 5k–50k $ Marktwert und ab 30 % Chance. Frische Coins zucken in Sekunden um 15 %, darum Stop −25 % für Labor-Käufe.
+- **Seitwärts-Coins später kaufen** brachte im Schnitt −3 % → wird nur noch beobachtet, nicht gekauft.
+- **FOMO** (69 Trades, −72 $, 30 % Gewinner) → aus. Quellen mit Verlustserie werden wieder pausiert.
+- **Marktwert unter 20k $** (272 Trades, −439 $) → normale Käufe erst ab 20k $.
+- Was funktioniert: Trailing-Stop (+97 $), Labor-Zeitlimit (+125 $), Break-even-Stop (+82 $). Trades mit 15–60 min Haltezeit: +193 $.
+
 ## Copy-Trading nebenher
 - Der Bot handelt selbst (Scout, FOMO, Frisch-Labor) und macht **zusätzlich** die Trades der beobachteten Wallet nach (`watch_wallets`, gerade redemptionarccc).
 - Kauft die Wallet, kauft der Bot mit; diese Coins verkauft er **nur**, wenn die Wallet verkauft (`mirror_exits`). Für die eigenen Trades gelten die normalen Regeln (Stop −15 % usw.).

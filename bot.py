@@ -1236,7 +1236,7 @@ class Bot:
                         if pos.get("runner_trims", 0) >= run.get("max_trims", 2):
                             trail_dist = run.get("moonbag_trailing_pct", 50)  # letzter Rest (Moonbag) mit viel Luft
                     stop_now = r.get("grace", {}).get("stop_loss_pct", r["stop_loss_pct"]) if held_min < r.get("grace", {}).get("minutes", 0) else r["stop_loss_pct"]
-                    if pnl > -stop_now:
+                    if pnl > -(pos.get("stop_pct") or stop_now):
                         pos.pop("below_stop_since", None)  # wieder ueber dem Stop -> Bestaetigungs-Uhr zuruecksetzen
                     reason = None
                     dev = self.creators.get(token)
@@ -1249,8 +1249,8 @@ class Bot:
                     elif r.get("breakeven", {}).get("activate_pct") and peak_pnl >= r["breakeven"]["activate_pct"] and pnl <= r["breakeven"].get("lock_pct", 2):
                         # war schon deutlich im Plus -> nicht mehr ins Minus laufen lassen
                         reason = f"Break-even-Stop (Hoch {peak_pnl:+.0f}%, jetzt {pnl:+.0f}%)"
-                    elif pnl <= -(r.get("grace", {}).get("stop_loss_pct", r["stop_loss_pct"])
-                                  if held_min < r.get("grace", {}).get("minutes", 0) else r["stop_loss_pct"]):
+                    elif pnl <= -(pos.get("stop_pct") or (r.get("grace", {}).get("stop_loss_pct", r["stop_loss_pct"])
+                                  if held_min < r.get("grace", {}).get("minutes", 0) else r["stop_loss_pct"])):
                         # Schonfrist: frische Kaeufe schwanken in den ersten Minuten stark -> weiterer Stop
                         reason = f"Stop-Loss {pnl:+.1f}%" + (" (Schonfrist)" if held_min < r.get("grace", {}).get("minutes", 0) else "")
                         # Pool noch voll da (keine Liquiditaet abgezogen) -> erst nach stop_confirm_s unter dem Stop verkaufen,
@@ -1951,7 +1951,9 @@ class Bot:
                     s["p"] = round(prob, 3)
                     if prob >= c.get("min_prob", 0.3) and prob >= self.lab_model["base"] * c.get("min_lift", 2):
                         s["pick"] = True
-                        to_buy.append((m, p, f, prob, "frisch"))
+                        # gelernt (13.-15.12.): Coins unter 5k $ Marktwert verlieren auch mit Modell, ueber 50k bringt es nichts
+                        if c.get("buy_min_mcap", 0) <= f[0] <= c.get("buy_max_mcap", 1e12):
+                            to_buy.append((m, p, f, prob, "frisch"))
                 self.lab_pending[m] = s
             # Stufe 1 abschliessen (nach 30 min)
             for m, s in list(self.lab_pending.items()):
@@ -1981,7 +1983,8 @@ class Bot:
                         ls["p"] = round(lp, 3)
                         if lp >= c.get("late_min_prob", 0.3) and lp >= self.late_model["base"] * c.get("min_lift", 2):
                             ls["pick"] = True
-                            to_buy.append((m, p, f30, lp, "spaet"))
+                            if c.get("late_buy", True):  # gelernt: spaete Picks brachten im Schnitt -3 %
+                                to_buy.append((m, p, f30, lp, "spaet"))
                     self.late_pending[m] = ls
             # Stufe 2 abschliessen (nach 6 h oder sobald +50 % / Stop erreicht ist)
             for m, s in list(self.late_pending.items()):
@@ -2029,6 +2032,8 @@ class Bot:
             with self.lock:
                 if m in self.positions:
                     self.positions[m]["max_hold_min"] = c.get("hold_min", c.get("horizon_min", 30)) if kind == "frisch" else c.get("late_horizon_h", 6) * 60
+                    if c.get("stop_pct"):
+                        self.positions[m]["stop_pct"] = c["stop_pct"]  # frische Coins zucken in Sekunden um 15 % -> weiterer Stop
                     lab_open += 1
 
     def lab_insights(self, m):

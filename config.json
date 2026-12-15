@@ -13,7 +13,7 @@
     "min_age_minutes": 5,
     "max_age_hours": 72,
     "min_volume_h1_usd": 500,
-    "min_mcap_usd": 5000,
+    "min_mcap_usd": 20000,
     "max_mcap_usd": 50000000.0,
     "min_buys_h1": 3,
     "min_buy_sell_ratio_h1": 1.0,
@@ -93,7 +93,7 @@
       "reserve_pct": 15
     },
     "learn_sources": {
-      "enabled": false,
+      "enabled": true,
       "window": 15,
       "min_trades": 6,
       "min_win_rate": 0.4
@@ -174,7 +174,7 @@
     "stop_confirm_s": 0
   },
   "fomo": {
-    "enabled": true,
+    "enabled": false,
     "min_wallets": 2,
     "window_minutes": 10,
     "poll_interval_s": 15,
@@ -230,19 +230,23 @@
     "min_ups": 8,
     "train_window": 3000,
     "keep_samples": 4000,
-    "min_prob": 0.2,
-    "min_lift": 1.5,
+    "min_prob": 0.3,
+    "min_lift": 2,
     "pick_window": 30,
     "min_picks": 0,
     "min_pick_avg_ret": -100,
     "buy": true,
-    "max_open": 8,
+    "max_open": 5,
     "late_enabled": true,
     "late_horizon_h": 6,
     "late_up_pct": 50,
     "late_min_samples": 60,
     "late_min_ups": 6,
     "late_min_prob": 0.2,
-    "hold_min": 60
+    "hold_min": 60,
+    "buy_min_mcap": 5000,
+    "buy_max_mcap": 50000,
+    "stop_pct": 25,
+    "late_buy": false
   }
 }
