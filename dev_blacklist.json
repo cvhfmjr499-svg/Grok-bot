@@ -2151,5 +2151,14 @@
   "ts": 1797372676.6383927,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -50% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -4.3
+ },
+ "6vFdHR5nxtaveWWN35ER7vkwMMXtUEnfzWGtE71Gsmis": {
+  "symbol": "wifmas",
+  "name": "wifmas",
+  "token": "8FL7YmzAjy25AbsF4Nw9S3dqpBF8F8hVmVC5H15cpump",
+  "chain": "solana",
+  "ts": 1797373044.6548145,
+  "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $wifmas (Rug-Gefahr)",
+  "pnl_pct": 0.6
  }
 }
