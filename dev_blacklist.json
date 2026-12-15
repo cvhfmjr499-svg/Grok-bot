@@ -1998,5 +1998,23 @@
   "ts": 1797316989.3509858,
   "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $STEVE (Rug-Gefahr)",
   "pnl_pct": -37.2
+ },
+ "Bayrmi4JzBqc1iKHKKzcMBKNCbc6aCe781tRPr86tkSw": {
+  "symbol": "song",
+  "name": "song coin",
+  "token": "Fz96W32Phgb4YsFfsmrsHSBmFrxfjzoBJgpAKuqQpump",
+  "chain": "solana",
+  "ts": 1797317444.4864197,
+  "reason": "Stop-Loss -51.2%",
+  "pnl_pct": -80.0
+ },
+ "3TvALmE6F5k2TYLV364WsKAaQpu5mgvtmfRDqaDRzVag": {
+  "symbol": "fg",
+  "name": "falling guy",
+  "token": "4d7KaAYbZ7KjJHzR3sHESsN5NsLn456XmFJPj5Wapump",
+  "chain": "solana",
+  "ts": 1797317444.5233505,
+  "reason": "Stop-Loss -51.0%",
+  "pnl_pct": -84.1
  }
 }
