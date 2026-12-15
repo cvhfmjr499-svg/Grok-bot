@@ -2061,5 +2061,14 @@
   "ts": 1797367301.0986998,
   "reason": "Stop-Loss -76.8%",
   "pnl_pct": -77.3
+ },
+ "7REsZJ3qpXVp9egsUchouWhkP8xss5Mi4z7bH9DQCVkk": {
+  "symbol": "DMR",
+  "name": "DeadManRolln",
+  "token": "BPLLPBPEkoK8JVMYhaAUubHABPcwRYWRqGaWyWmYpump",
+  "chain": "solana",
+  "ts": 1797367520.9241114,
+  "reason": "Soft-Rug-Alarm: Insider halten jetzt 70% (Rug-Gefahr)",
+  "pnl_pct": -2.3
  }
 }
