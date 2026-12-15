@@ -1989,5 +1989,14 @@
   "ts": 1797316634.5128238,
   "reason": "Stop-Loss -77.1%",
   "pnl_pct": -98.4
+ },
+ "FVU8RhXBAomyj2vp1pFVTTPQjVEbD4vqEEpDhbRUcbcx": {
+  "symbol": "STEVE",
+  "name": "Steve Coin",
+  "token": "5RHVXvvK6epapCBK6mK9F8iX3a57WqS5xzArxziLdewB",
+  "chain": "solana",
+  "ts": 1797316989.3509858,
+  "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $STEVE (Rug-Gefahr)",
+  "pnl_pct": -37.2
  }
 }
