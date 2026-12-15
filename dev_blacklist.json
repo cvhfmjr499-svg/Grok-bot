@@ -1638,5 +1638,23 @@
   "ts": 1797296949.2570894,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($3.5 pro Trade bei 2218 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -1.2
+ },
+ "ExTu46AoBFM9ss4sTH7uvWBiKWNJunrYn7icDcRB4F8J": {
+  "symbol": "FATIGUE",
+  "name": "Chud Fatigue",
+  "token": "65v9WH7JSF5TTYFKcMaQsZ1URzrKixuCfPfVz75wpump",
+  "chain": "solana",
+  "ts": 1797298216.6592805,
+  "reason": "Soft-Rug-Alarm: Insider halten jetzt 31% (Rug-Gefahr)",
+  "pnl_pct": 39.5
+ },
+ "g6ADYjtNN1xNa2DQNPUfkgQjWvJSRak9oPWaMuCSAVt": {
+  "symbol": "FRENS",
+  "name": "We are all frens",
+  "token": "8ic8zDRqvwYhArYqg2CqDmWZN6vqqCL27BCYPZPzpump",
+  "chain": "solana",
+  "ts": 1797298248.0297246,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -28% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -97.6
  }
 }
