@@ -2025,5 +2025,14 @@
   "ts": 1797317613.6887186,
   "reason": "Stop-Loss -42.9%",
   "pnl_pct": -45.1
+ },
+ "9EyRMVoKcYXHxYkCNuomL3StztPhQ37C8cwab4Dhe6wR": {
+  "symbol": "Anthropic",
+  "name": "Anthropic | Official Team",
+  "token": "3LJiqpbKVjXWipC8Hy89GuqRRwT8CiSQM3hT8PnvsLvn",
+  "chain": "solana",
+  "ts": 1797366327.1493585,
+  "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $Anthropic (Rug-Gefahr)",
+  "pnl_pct": -2.7
  }
 }
