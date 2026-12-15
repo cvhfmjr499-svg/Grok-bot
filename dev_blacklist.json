@@ -1872,5 +1872,14 @@
   "ts": 1797310818.5764203,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.1 pro Trade bei 1473 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -6.5
+ },
+ "AYzpeszUb8FgfGkUM63eqN5dY4tw3KQjufjLnCrNdnXM": {
+  "symbol": "1b",
+  "name": "Speedrun to 1b",
+  "token": "3wF8RoQYjwx7Qi9aMZxhEnjHZ8uqzgVGF9UXfq7Bpump",
+  "chain": "solana",
+  "ts": 1797310947.4076762,
+  "reason": "Stop-Loss -23.8%",
+  "pnl_pct": -51.4
  }
 }
