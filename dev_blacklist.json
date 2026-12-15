@@ -2241,5 +2241,14 @@
   "ts": 1797375964.2084942,
   "reason": "Stop-Loss -52.7%",
   "pnl_pct": -53.7
+ },
+ "DmMtP521eDjSmcRJXFrasKtqiCUWfA3NPyzTWqsQTsh5": {
+  "symbol": "MM",
+  "name": "Marcat Maker",
+  "token": "5VEM89VrzM4w9hsv6ZNszbp99tZCDx7JzxQ5StQMpump",
+  "chain": "solana",
+  "ts": 1797376442.1245675,
+  "reason": "Stop-Loss -54.0%",
+  "pnl_pct": -54.7
  }
 }
