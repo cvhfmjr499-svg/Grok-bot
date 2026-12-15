@@ -2034,5 +2034,14 @@
   "ts": 1797366327.1493585,
   "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $Anthropic (Rug-Gefahr)",
   "pnl_pct": -2.7
+ },
+ "HGQqXMkiKbTTGi5ebYbefWnyudYXDSvR9oj5hpy7rwfC": {
+  "symbol": "AVENGERS",
+  "name": "Avengers: Doomsday",
+  "token": "9WRvVaABygQEqGAfnMzfrMkvYtDTBuRA5EUinrU8pump",
+  "chain": "solana",
+  "ts": 1797366883.736022,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($2.8 pro Trade bei 1779 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": 34.2
  }
 }
