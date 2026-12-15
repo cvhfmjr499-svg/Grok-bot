@@ -1953,5 +1953,14 @@
   "ts": 1797314715.343816,
   "reason": "Stop-Loss -90.9%",
   "pnl_pct": -91.9
+ },
+ "B8oWghPAvnjhHLsMcapN2f4gXf1rucWr3ygr6P5V84S1": {
+  "symbol": "ORDILINK",
+  "name": "OrdiLink",
+  "token": "AVU3uRFVGapnuXECandnehUV1mC7T6fu6BUZSsMqpump",
+  "chain": "solana",
+  "ts": 1797315250.5831137,
+  "reason": "Soft-Rug-Alarm: Insider halten jetzt 35% (Rug-Gefahr)",
+  "pnl_pct": -4.0
  }
 }
