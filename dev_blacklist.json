@@ -2016,5 +2016,14 @@
   "ts": 1797317444.5233505,
   "reason": "Stop-Loss -51.0%",
   "pnl_pct": -84.1
+ },
+ "5iVeJ65wAwK6qMeDQLM9srPG1RVhFDwYGXxVUDyhbfDX": {
+  "symbol": "raccoon",
+  "name": "low quality raccoon",
+  "token": "2CxkuemEbymNkYPssNwxPi1MijzcdRFEKJcymPvWpump",
+  "chain": "solana",
+  "ts": 1797317613.6887186,
+  "reason": "Stop-Loss -42.9%",
+  "pnl_pct": -45.1
  }
 }
