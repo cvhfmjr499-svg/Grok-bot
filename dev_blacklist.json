@@ -2052,5 +2052,14 @@
   "ts": 1797367238.4087305,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($2.6 pro Trade bei 2582 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -8.6
+ },
+ "3fuWqQXJ9qwSupftv8yKHitBTwdLK1dmCppgL4swzCw6": {
+  "symbol": "Runescope",
+  "name": "Runescope",
+  "token": "DxEzjCyLkwj3QskjjNFSZyREFtRzAn4B8c5TFctjpump",
+  "chain": "solana",
+  "ts": 1797367301.0986998,
+  "reason": "Stop-Loss -76.8%",
+  "pnl_pct": -77.3
  }
 }
