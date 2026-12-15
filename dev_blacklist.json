@@ -1728,5 +1728,14 @@
   "ts": 1797301520.8969603,
   "reason": "Stop-Loss -64.5%",
   "pnl_pct": -65.8
+ },
+ "YxKhDtioPPsxqud4Pz4iNnBj2YJoZfkC9KuWJX1qg4w": {
+  "symbol": "TESLA SI",
+  "name": "Tesla Super Intelligence",
+  "token": "E7C6p2EQ4jSQ2ax7HTk7QW9GnZ8qoX3ctnypkEaATzYM",
+  "chain": "solana",
+  "ts": 1797302167.3776164,
+  "reason": "Stop-Loss -75.3%",
+  "pnl_pct": -76.4
  }
 }
