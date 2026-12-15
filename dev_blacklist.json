@@ -1611,5 +1611,23 @@
   "ts": 1797296431.85626,
   "reason": "Soft-Rug-Alarm: Insider halten jetzt 21% (Rug-Gefahr)",
   "pnl_pct": 22.5
+ },
+ "8hUuD8uojpsCGaVuPk48A65cKQ53HwygRwaGed7c5RzA": {
+  "symbol": "pppps",
+  "name": "penis poopity poopy poopyhead st",
+  "token": "7uqxWNRc6j5Ybiao9it86kzHhGfmKgDAJn2yNy2Jpump",
+  "chain": "solana",
+  "ts": 1797296625.5811417,
+  "reason": "Soft-Rug-Alarm: Insider halten jetzt 20% (Rug-Gefahr)",
+  "pnl_pct": -3.0
+ },
+ "48e1wCWTVtUMFpqnFfXvnoFA68hJvSQHN5t8M5A9ZcPo": {
+  "symbol": "Rein",
+  "name": "Rein",
+  "token": "4C4s45Vo6JQXYiCwxD9S5gKwqUwzHnqA6ZGeea4KPimN",
+  "chain": "solana",
+  "ts": 1797296625.6219804,
+  "reason": "Soft-Rug-Alarm: Insider halten jetzt 51% (Rug-Gefahr)",
+  "pnl_pct": -3.0
  }
 }
