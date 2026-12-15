@@ -1917,5 +1917,14 @@
   "ts": 1797312851.1263454,
   "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $Elon (Rug-Gefahr)",
   "pnl_pct": -3.7
+ },
+ "8gCB58ixGwpmnUNHMkX6NzKtxmMLEL8Cik6TmaohaKMR": {
+  "symbol": "Anthropic",
+  "name": "Anthropic | Official Team",
+  "token": "2xEo4iBb2457TYKdQ1P1kfN1TMUsniQVJF6RpX2gwmdc",
+  "chain": "solana",
+  "ts": 1797313483.1153803,
+  "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $Anthropic (Rug-Gefahr)",
+  "pnl_pct": -3.6
  }
 }
