@@ -65,7 +65,7 @@
     "rebuy_block_hours": 1
   },
   "sniper": {
-    "position_pct_of_equity": 3,
+    "position_pct_of_equity": 6,
     "max_position_usd": 500,
     "min_position_usd": 5,
     "max_open_positions": 0,
