@@ -96,7 +96,14 @@
       "enabled": true,
       "window": 15,
       "min_trades": 6,
-      "min_win_rate": 0.4
+      "min_win_rate": 0.4,
+      "per_source": {
+        "Labor-Regel": {
+          "window": 40,
+          "min_trades": 30,
+          "min_win_rate": 0.15
+        }
+      }
     },
     "copy_only": false
   },
@@ -236,7 +243,7 @@
     "min_picks": 0,
     "min_pick_avg_ret": -100,
     "buy": true,
-    "max_open": 5,
+    "max_open": 8,
     "late_enabled": true,
     "late_horizon_h": 6,
     "late_up_pct": 50,
@@ -247,6 +254,15 @@
     "buy_min_mcap": 5000,
     "buy_max_mcap": 50000,
     "stop_pct": 25,
-    "late_buy": false
+    "late_buy": false,
+    "rule": {
+      "enabled": true,
+      "min_vol5": 500,
+      "min_buyers_per_seller": 1.5,
+      "min_ch5": -25,
+      "min_mcap": 3000,
+      "max_mcap": 50000,
+      "note": "gelernt 15.12. aus 4.000 Labor-Coins: Volumen 5 min >= 500 $, Kaeufer/Verkaeufer 1 h >= 1,5, Kurs 5 min >= -25 %"
+    }
   }
 }

@@ -1055,12 +1055,14 @@ class Bot:
             ls = s.get("learn_sources", {})
             src = self.source.get(token, "?")
             if ls.get("enabled") and not is_copy:
-                full = [c for c in self.closed if c.get("source") == src and not c.get("partial")][-ls.get("window", 15):]
-                if len(full) >= ls.get("min_trades", 6):
+                # Lotterie-Quellen (Labor-Regel: wenige grosse Gewinner) mit eigenem, laengerem Fenster bewerten
+                ov = (ls.get("per_source") or {}).get(src, {})
+                full = [c for c in self.closed if c.get("source") == src and not c.get("partial")][-ov.get("window", ls.get("window", 15)):]
+                if len(full) >= ov.get("min_trades", ls.get("min_trades", 6)):
                     keys = {(c["token"], c["opened_at"]) for c in full}
                     pnl = sum(c["pnl_usd"] for c in self.closed if (c["token"], c["opened_at"]) in keys)
                     wins = sum(1 for c in full if c["pnl_usd"] > 0)
-                    if pnl < 0 and wins / len(full) < ls.get("min_win_rate", 0.4):
+                    if pnl < 0 and wins / len(full) < ov.get("min_win_rate", ls.get("min_win_rate", 0.4)):
                         self.log("sniper", f"${sym} uebersprungen - Quelle {src} pausiert (letzte {len(full)} Trades: {pnl:+.2f} $, {wins} Gewinner)", "warn")
                         return
             size = min(self.equity() * s["position_pct_of_equity"] / 100, s["max_position_usd"], self.cash - 1)
@@ -1947,12 +1949,19 @@ class Bot:
                 prob = self.lab_predict(f)
                 s = {"m": m, "sym": p["baseToken"].get("symbol", "?"), "ts": t, "price": price, "f": f,
                      "hi": 0.0, "lo": 0.0, "last": 0.0, "seen": t}
+                # Labor-Regel (gelernt aus 4.000 frischen Coins, 15.12.): Volumen in den ersten 5 min, mehr Kaeufer als
+                # Verkaeufer und kein Absturz -> im Schnitt +56 % je Trade (75 % verlieren, wenige laufen 3-15x)
+                rl = c.get("rule") or {}
+                if rl.get("enabled") and f[1] >= rl.get("min_vol5", 500) and f[8] >= rl.get("min_buyers_per_seller", 1.5) \
+                        and f[5] >= rl.get("min_ch5", -25) and rl.get("min_mcap", 0) <= f[0] <= rl.get("max_mcap", 1e12):
+                    s["rule"] = True
+                    to_buy.append((m, p, f, prob or 0, "regel"))
                 if prob is not None:
                     s["p"] = round(prob, 3)
                     if prob >= c.get("min_prob", 0.3) and prob >= self.lab_model["base"] * c.get("min_lift", 2):
                         s["pick"] = True
                         # gelernt (13.-15.12.): Coins unter 5k $ Marktwert verlieren auch mit Modell, ueber 50k bringt es nichts
-                        if c.get("buy_min_mcap", 0) <= f[0] <= c.get("buy_max_mcap", 1e12):
+                        if c.get("buy_min_mcap", 0) <= f[0] <= c.get("buy_max_mcap", 1e12) and not s.get("rule"):
                             to_buy.append((m, p, f, prob, "frisch"))
                 self.lab_pending[m] = s
             # Stufe 1 abschliessen (nach 30 min)
@@ -2011,11 +2020,11 @@ class Bot:
             if t - self.lab_last_save >= 120:
                 self.lab_save()
             proven = {"frisch": self.lab_proven(self.lab_samples), "spaet": self.lab_proven(self.late_samples)}
-            lab_open = sum(1 for pos in self.positions.values() if pos.get("source") in ("Frisch-Labor", "Spaet-Labor"))
+            lab_open = sum(1 for pos in self.positions.values() if pos.get("source") in ("Frisch-Labor", "Spaet-Labor", "Labor-Regel"))
         for m, p, f, prob, kind in to_buy:
             sym = p["baseToken"].get("symbol", "?")
-            what = "frisch" if kind == "frisch" else "seitwaerts, spaeter hoch"
-            if not (c.get("buy") and proven[kind]):
+            what = {"frisch": "frisch", "regel": "Labor-Regel"}.get(kind, "seitwaerts, spaeter hoch")
+            if not (c.get("buy") and (kind == "regel" or proven[kind])):
                 self.log("analyst", f"Labor-Probe-Pick ${sym} ({what}, {prob:.0%} Chance) - noch kein Kauf, Modell muss sich erst beweisen")
                 continue
             if lab_open >= c.get("max_open", 3) or m in self.positions:
@@ -2026,12 +2035,15 @@ class Bot:
             mcap = f[0]
             info = {"liq": max(fnum((p.get("liquidity") or {}).get("usd")), mcap * 0.8), "mcap": mcap,
                     "age_min": (t - self.first_seen.get(m, t)) / 60, "ch_h1": 0, "lab_prob": round(prob, 3)}
-            self.source[m] = "Frisch-Labor" if kind == "frisch" else "Spaet-Labor"
-            self.log("analyst", f"Labor-Pick ${sym} ({what}): {prob:.0%} Chance", "pass")
+            self.source[m] = {"frisch": "Frisch-Labor", "regel": "Labor-Regel"}.get(kind, "Spaet-Labor")
+            if kind == "regel":
+                self.log("analyst", f"Labor-Regel ${sym}: {f[1]:,.0f} $ Volumen 5 min, {f[8]:.1f} Kaeufer je Verkaeufer, Kurs {f[5]:+.0f}%", "pass")
+            else:
+                self.log("analyst", f"Labor-Pick ${sym} ({what}): {prob:.0%} Chance", "pass")
             self.buy(p, info)
             with self.lock:
                 if m in self.positions:
-                    self.positions[m]["max_hold_min"] = c.get("hold_min", c.get("horizon_min", 30)) if kind == "frisch" else c.get("late_horizon_h", 6) * 60
+                    self.positions[m]["max_hold_min"] = c.get("hold_min", c.get("horizon_min", 30)) if kind in ("frisch", "regel") else c.get("late_horizon_h", 6) * 60
                     if c.get("stop_pct"):
                         self.positions[m]["stop_pct"] = c["stop_pct"]  # frische Coins zucken in Sekunden um 15 % -> weiterer Stop
                     lab_open += 1

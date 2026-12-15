@@ -9,6 +9,15 @@ Ein 5-Agenten-Bot wie in den TikTok-Videos, aber **ehrlich**: Er nutzt echte Liv
 - **Marktwert unter 20k $** (272 Trades, −439 $) → normale Käufe erst ab 20k $.
 - Was funktioniert: Trailing-Stop (+97 $), Labor-Zeitlimit (+125 $), Break-even-Stop (+82 $). Trades mit 15–60 min Haltezeit: +193 $.
 
+## Labor-Regel (gelernt am 15.12. aus 4.000 frischen Coins)
+Der Bot kauft einen frischen Coin 5–8 Minuten nach dem Start, wenn alles davon passt:
+- mindestens 500 $ Volumen in den letzten 5 Minuten
+- mindestens 1,5 Käufer pro Verkäufer
+- Kurs nicht mehr als 25 % gefallen
+- Marktwert zwischen 3k und 50k $
+
+Im Labor brachte das im Schnitt +56 % je Trade. Drei von vier Trades verlieren (Stop −25 %), einzelne laufen 3- bis 15-fach. Die Regel war in allen drei Zeitabschnitten im Plus. Sie wird erst pausiert, wenn sie über 40 Trades Geld verliert.
+
 ## Copy-Trading nebenher
 - Der Bot handelt selbst (Scout, FOMO, Frisch-Labor) und macht **zusätzlich** die Trades der beobachteten Wallet nach (`watch_wallets`, gerade redemptionarccc).
 - Kauft die Wallet, kauft der Bot mit; diese Coins verkauft er **nur**, wenn die Wallet verkauft (`mirror_exits`). Für die eigenen Trades gelten die normalen Regeln (Stop −15 % usw.).
