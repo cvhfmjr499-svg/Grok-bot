@@ -2115,5 +2115,14 @@
   "ts": 1797370729.2794967,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -65% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -97.9
+ },
+ "GNY6HvhWcsTkaGz7TL4DAFxS5EHJoqYzt73LAC75kjtH": {
+  "symbol": "NARNIA",
+  "name": "Narnia Legacy",
+  "token": "2HPf6ac9it9brdcav2xHmdBqrrXnesaomes6Ta9gpump",
+  "chain": "solana",
+  "ts": 1797371973.3057115,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.2 pro Trade bei 2135 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -2.6
  }
 }
