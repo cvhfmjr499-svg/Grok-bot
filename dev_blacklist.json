@@ -2106,5 +2106,14 @@
   "ts": 1797369092.1564407,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($2.2 pro Trade bei 1356 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -2.5
+ },
+ "2Gap8g48wPkeih93mKLLiXAchEHyafGhGLoW8Bjk9qcU": {
+  "symbol": "VIBESCHOOL",
+  "name": "Vibeschooling",
+  "token": "Gp6dJKKFk6a811i5UTcKC2BERhRM8YrLoBT8S3afpump",
+  "chain": "solana",
+  "ts": 1797370729.2794967,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -65% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -97.9
  }
 }
