@@ -1214,7 +1214,7 @@ class Bot:
                     if p and dip.get("enabled"):
                         self.dip_add(token, pos, dip, (p.get("txns") or {}).get("m5") or {})
                     run = r.get("runner", {})
-                    if p and run.get("enabled") and run.get("dip_buy", True):
+                    if p and run.get("enabled") and run.get("dip_buy", True) and not pos.get("no_runner"):
                         self.runner_dip_add(token, pos, run, (p.get("txns") or {}).get("m5") or {})
                     ptp = r.get("partial_tp", {})
                     if p and ptp.get("enabled"):
@@ -1232,7 +1232,7 @@ class Bot:
                     if r.get("trailing_distance_after_tp_pct") and (pos.get("partial_level", 0) >= 1 or pos.get("partial_done")):
                         trail_dist = r["trailing_distance_after_tp_pct"]
                     run = r.get("runner", {})
-                    is_runner = run.get("enabled") and pos.get("partial_level", 0) >= run.get("after_tp_level", 2)
+                    is_runner = run.get("enabled") and not pos.get("no_runner") and pos.get("partial_level", 0) >= run.get("after_tp_level", 2)
                     if is_runner:
                         trail_dist = run.get("trailing_pct", 30)  # Laeufer (z. B. $DUBBLE): mehr Luft lassen, laufen lassen
                         if pos.get("runner_trims", 0) >= run.get("max_trims", 2):
@@ -2032,6 +2032,10 @@ class Bot:
             dev = self.creators.get(m)
             if dev and dev in self.blacklist:
                 continue
+            why = self.lab_unsafe(m, p, f)
+            if why:
+                self.log("analyst", f"Labor ${sym} nicht gekauft: {why}")
+                continue
             mcap = f[0]
             info = {"liq": max(fnum((p.get("liquidity") or {}).get("usd")), mcap * 0.8), "mcap": mcap,
                     "age_min": (t - self.first_seen.get(m, t)) / 60, "ch_h1": 0, "lab_prob": round(prob, 3)}
@@ -2044,9 +2048,35 @@ class Bot:
             with self.lock:
                 if m in self.positions:
                     self.positions[m]["max_hold_min"] = c.get("hold_min", c.get("horizon_min", 30)) if kind in ("frisch", "regel") else c.get("late_horizon_h", 6) * 60
+                    if c.get("no_runner", True):
+                        self.positions[m]["no_runner"] = True  # frische Coins: Rest nicht als Laeufer liegen lassen (VIBESCHOOL/Doggie gerugged)
                     if c.get("stop_pct"):
                         self.positions[m]["stop_pct"] = c["stop_pct"]  # frische Coins zucken in Sekunden um 15 % -> weiterer Stop
                     lab_open += 1
+
+    def lab_unsafe(self, m, p, f):
+        """Gelernt 15.-16.12.: dieselben Rug-Pruefungen, die nach dem Kauf Alarm schlagen, schon VOR dem Labor-Kauf machen.
+        Ausserdem: auf der Pump.fun-Kurve faellt der Kurs beim Abverkauf in einem Ruck (Stop -25 % -> verkauft bei -77 %)."""
+        c = self.cfg.get("fresh_lab", {})
+        if f[10] and not c.get("allow_bonding_curve", True):
+            return "noch auf der Pump.fun-Kurve (Kurs faellt dort in einem Ruck, Stop greift nicht)"
+        cc = self.copycat_of(p)
+        if cc:
+            return f"Nachahmer von gemeldetem Rug ${cc}"
+        avg_t, n_t = self.avg_trade_usd(p)
+        min_avg = self.cfg["analyst"].get("min_avg_trade_usd")
+        if min_avg and n_t >= 300 and avg_t < min_avg:
+            return f"Fake-Handel (${avg_t:.1f} pro Trade bei {n_t:.0f} Trades/1h)"
+        if c.get("rugcheck_before_buy", True):
+            rc = self.rugcheck(m) or {}
+            supply = fnum((rc.get("token") or {}).get("supply"))
+            insider = 100 * sum(fnum(n.get("currentHolding")) for n in rc.get("insiderNetworks") or []) / supply if supply else 0
+            if rc.get("rugged"):
+                return "RugCheck meldet Rug"
+            lim = self.cfg["risk"].get("rugwatch", {}).get("max_insider_pct", 15)
+            if insider > lim:
+                return f"Insider halten {insider:.0f}%"
+        return None
 
     def lab_insights(self, m):
         out = []

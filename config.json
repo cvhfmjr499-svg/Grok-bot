@@ -263,6 +263,9 @@
       "min_mcap": 3000,
       "max_mcap": 50000,
       "note": "gelernt 15.12. aus 4.000 Labor-Coins: Volumen 5 min >= 500 $, Kaeufer/Verkaeufer 1 h >= 1,5, Kurs 5 min >= -25 %"
-    }
+    },
+    "allow_bonding_curve": false,
+    "rugcheck_before_buy": true,
+    "no_runner": true
   }
 }

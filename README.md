@@ -9,6 +9,11 @@ Ein 5-Agenten-Bot wie in den TikTok-Videos, aber **ehrlich**: Er nutzt echte Liv
 - **Marktwert unter 20k $** (272 Trades, −439 $) → normale Käufe erst ab 20k $.
 - Was funktioniert: Trailing-Stop (+97 $), Labor-Zeitlimit (+125 $), Break-even-Stop (+82 $). Trades mit 15–60 min Haltezeit: +193 $.
 
+## Gelernt aus der Runde 15.–16.12. (110 Trades, −293 $)
+- **Pump.fun-Kurve:** Die Labor-Regel hat auf Coins, die noch auf der Bonding-Kurve sind, −188 $ verloren (24 Coins). Der Kurs fällt dort in einem Ruck: Der Stop lag bei −25 %, verkauft wurde bei −54 bis −77 %. → Das Labor kauft nur noch Coins, die schon in einem echten Pool sind (PumpSwap usw.).
+- **Rug nach dem Hoch:** VIBESCHOOL und Doggie liefen erst auf +190 %. Den Rest als „Läufer“ liegen zu lassen hat ihn an den Rug verloren (−10 $ und −17 $). → Labor-Coins bekommen keinen Läufer und keine Nachkäufe mehr, der Trailing-Stop verkauft den ganzen Rest.
+- **Rug-Alarm direkt nach dem Kauf:** Etwa 15 Labor-Käufe wurden sofort wieder verkauft (Nachahmer, Insider, Fake-Handel). → Diese Prüfungen samt RugCheck laufen jetzt schon vor dem Kauf.
+
 ## Labor-Regel (gelernt am 15.12. aus 4.000 frischen Coins)
 Der Bot kauft einen frischen Coin 5–8 Minuten nach dem Start, wenn alles davon passt:
 - mindestens 500 $ Volumen in den letzten 5 Minuten
