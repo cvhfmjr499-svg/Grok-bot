@@ -1845,5 +1845,14 @@
   "ts": 1797309799.9578156,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($0.3 pro Trade bei 339 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -100.0
+ },
+ "GKJerCPWfa6kmiTVRxcsqkRNvgMKTnwTDbwAgLNBEis8": {
+  "symbol": "Credibly",
+  "name": "Credibly360",
+  "token": "CpKmaX9WdKqJFVZC25XDTxwRkkkfjcHxtdg2ZyxSpump",
+  "chain": "solana",
+  "ts": 1797309927.3941412,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($2.4 pro Trade bei 523 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -1.8
  }
 }
