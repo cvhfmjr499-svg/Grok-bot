@@ -2124,5 +2124,14 @@
   "ts": 1797371973.3057115,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.2 pro Trade bei 2135 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -2.6
+ },
+ "LVVsggz4B9r4XjY2FaLom9THZB14pUtYuQr4auZtz4b": {
+  "symbol": "Royal",
+  "name": "Royal",
+  "token": "3Maw9eBMZX4Y6X9kMzpuT9CacbYZ8YYG8Y7U27Jzu2qz",
+  "chain": "solana",
+  "ts": 1797372187.6100538,
+  "reason": "Soft-Rug-Alarm: Insider halten jetzt 51% (Rug-Gefahr)",
+  "pnl_pct": -1.6
  }
 }
