@@ -1962,5 +1962,14 @@
   "ts": 1797315250.5831137,
   "reason": "Soft-Rug-Alarm: Insider halten jetzt 35% (Rug-Gefahr)",
   "pnl_pct": -4.0
+ },
+ "Gr9cQoYnDbET5KhVkY12RPcQxd2RDBL3sE1ZpkFTPfWt": {
+  "symbol": "ORDYNALS",
+  "name": "ordynals",
+  "token": "GhVYkvmL3p4vc6ptqie73NuJ8RNwkSUc48Z5gToEpump",
+  "chain": "solana",
+  "ts": 1797316257.2776515,
+  "reason": "Soft-Rug-Alarm: Insider halten jetzt 32% (Rug-Gefahr)",
+  "pnl_pct": -3.3
  }
 }
