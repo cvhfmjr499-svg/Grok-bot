@@ -1746,5 +1746,14 @@
   "ts": 1797303390.0562873,
   "reason": "Soft-Rug-Alarm: Insider halten jetzt 17% (Rug-Gefahr)",
   "pnl_pct": -2.2
+ },
+ "9iaawVBEsFG35PSwd4PahwT8fYNQe9XYuRdWm872dUqY": {
+  "symbol": "meemkoin",
+  "name": "meem-koin",
+  "token": "BdLckj57p7xqhKCvuYmrYPzKuCBappQuiZBmUinFpump",
+  "chain": "solana",
+  "ts": 1797303486.3737667,
+  "reason": "Stop-Loss -38.7%",
+  "pnl_pct": -40.5
  }
 }
