@@ -1737,5 +1737,14 @@
   "ts": 1797302167.3776164,
   "reason": "Stop-Loss -75.3%",
   "pnl_pct": -76.4
+ },
+ "FUXNDpzKFCeouDdhjXkc4bLbZLYgjgpYXUiPUXMNgKFj": {
+  "symbol": "TWO",
+  "name": "TwoStrangers",
+  "token": "8tyK5caJANBZC4C8AxoQJU7ErRdyst2TQCbkhfWapump",
+  "chain": "solana",
+  "ts": 1797303390.0562873,
+  "reason": "Soft-Rug-Alarm: Insider halten jetzt 17% (Rug-Gefahr)",
+  "pnl_pct": -2.2
  }
 }
