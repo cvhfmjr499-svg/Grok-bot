@@ -1818,5 +1818,14 @@
   "ts": 1797308070.5384357,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.8 pro Trade bei 765 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -5.4
+ },
+ "CvTAHNWQftHSFXKUYyPNEckoiHeNC9ymqdtkWXY31sCY": {
+  "symbol": "mossling",
+  "name": "mossling world",
+  "token": "cTTTani3yVVVUPTofCWWTDeippUjaDm6KGSY2d5pump",
+  "chain": "solana",
+  "ts": 1797308641.9589548,
+  "reason": "Soft-Rug-Alarm: Absturz -53% in 2 min (Rug-Kerze) (Rug-Gefahr)",
+  "pnl_pct": -23.9
  }
 }
