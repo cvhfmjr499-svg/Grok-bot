@@ -1908,5 +1908,14 @@
   "ts": 1797312028.3937247,
   "reason": "Soft-Rug-Alarm: Insider halten jetzt 42% (Rug-Gefahr)",
   "pnl_pct": -3.2
+ },
+ "2wASfupDoXtaJecZi5sJxn9HqwBhkVURBCVTiZxykhJN": {
+  "symbol": "ELON",
+  "name": "ELON COIN",
+  "token": "aQRDgXfrCB1Mb1448soc4cGZBsjTKVz1xzHXznNpump",
+  "chain": "solana",
+  "ts": 1797312851.1263454,
+  "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $Elon (Rug-Gefahr)",
+  "pnl_pct": -3.7
  }
 }
