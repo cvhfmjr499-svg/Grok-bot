@@ -1809,5 +1809,14 @@
   "ts": 1797307878.9149806,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($4.3 pro Trade bei 2622 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -2.9
+ },
+ "4UnNeWUbV88dqdXius7WHkzf2VLxduyjZHspWZovPzab": {
+  "symbol": "Coca-Cola",
+  "name": "CocaCola | Offical",
+  "token": "3iiCZwLMamoyFnVdPX5S1DcY1Aoy5y1SrBf4g1xJs3EK",
+  "chain": "solana",
+  "ts": 1797308070.5384357,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.8 pro Trade bei 765 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -5.4
  }
 }
