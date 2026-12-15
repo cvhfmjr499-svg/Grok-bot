@@ -1701,5 +1701,14 @@
   "ts": 1797300674.4296966,
   "reason": "Soft-Rug-Alarm: Rug im Chart: Kerze mit -98% am 15.12. 02:05 (Rug-Gefahr)",
   "pnl_pct": -4.3
+ },
+ "Ees4CKuJagFVzGwfGyaNBBSgE3Hmagyi5Xe2t28hcbkF": {
+  "symbol": "FRENS",
+  "name": "We are all frens",
+  "token": "E1xPujss771TsCU8Fntvi1Ca9RGSWuaZtoJTYMbQpump",
+  "chain": "solana",
+  "ts": 1797300949.32152,
+  "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $FRENS (Rug-Gefahr)",
+  "pnl_pct": -11.0
  }
 }
