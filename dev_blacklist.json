@@ -1755,5 +1755,14 @@
   "ts": 1797303486.3737667,
   "reason": "Stop-Loss -38.7%",
   "pnl_pct": -40.5
+ },
+ "CxhzfcZEQEXfzETUv5UieSy49YeSRRne5LakkHDrCgHo": {
+  "symbol": "Anthropic",
+  "name": "Anthropic | Official Team",
+  "token": "CsJnJvyhR2XT3beYrcLQ95XWpLaCMzn5UZA4me4spump",
+  "chain": "solana",
+  "ts": 1797303726.4323783,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($0.5 pro Trade bei 3974 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -2.4
  }
 }
