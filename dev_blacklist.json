@@ -1566,5 +1566,14 @@
   "ts": 1797293991.536345,
   "reason": "Soft-Rug-Alarm: Insider halten jetzt 51% (Rug-Gefahr)",
   "pnl_pct": -13.6
+ },
+ "Dz9SQpTuCgEhnBkxqRsd52u2X3AZwp2XQkiPgGPsEb39": {
+  "symbol": "HOUSE",
+  "name": "HOUSE",
+  "token": "4P2LnH4cLAcp8fK1znNTJFRFQTyN62nTdYVB813tpump",
+  "chain": "solana",
+  "ts": 1797294372.4302285,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -65% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -100.0
  }
 }
