@@ -1881,5 +1881,14 @@
   "ts": 1797310947.4076762,
   "reason": "Stop-Loss -23.8%",
   "pnl_pct": -51.4
+ },
+ "A3dVUX4SHHib8fYStbHsQAR1mKZohQM8b84LPKQt5CzS": {
+  "symbol": "AMC",
+  "name": "A Merry Christmas",
+  "token": "EzL9Xaf1nD6i2oif5RVHJjXrdwA74x5izJwA58aV4WHb",
+  "chain": "solana",
+  "ts": 1797311773.3470135,
+  "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $AMC (Rug-Gefahr)",
+  "pnl_pct": -3.0
  }
 }
