@@ -1692,5 +1692,14 @@
   "ts": 1797299876.5980844,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($1.1 pro Trade bei 1887 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -1.5
+ },
+ "JDd3hy3gQn2V982mi1zqhNqUw1GfV2UL6g76STojCJPN": {
+  "symbol": "JUMP",
+  "name": "JUMP COIN",
+  "token": "BW6XnRjDktpHrDx3MFfhMBV1J4WMfNXaxRf54eBspump",
+  "chain": "solana",
+  "ts": 1797300674.4296966,
+  "reason": "Soft-Rug-Alarm: Rug im Chart: Kerze mit -98% am 15.12. 02:05 (Rug-Gefahr)",
+  "pnl_pct": -4.3
  }
 }
