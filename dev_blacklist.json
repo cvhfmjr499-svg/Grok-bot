@@ -1674,5 +1674,14 @@
   "ts": 1797299225.5603504,
   "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $FRENS (Rug-Gefahr)",
   "pnl_pct": -3.0
+ },
+ "ApudwTg8QLdxML7YxY5f7RdE1nSG6s5zWgxJZgvDercN": {
+  "symbol": "MetaMask",
+  "name": "MM Coin",
+  "token": "6SwXYoupRd7m9Qoa1GwpnG9FZ4t1WBJeTMLhGveSpump",
+  "chain": "solana",
+  "ts": 1797299811.350484,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($0.6 pro Trade bei 3784 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -2.6
  }
 }
