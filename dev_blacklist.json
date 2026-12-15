@@ -1935,5 +1935,14 @@
   "ts": 1797313546.2547956,
   "reason": "Stop-Loss -87.2%",
   "pnl_pct": -98.0
+ },
+ "3JRmkGrG8YnGz1ycBfKwLzqdMVAVeDviHHxdyWeeNk4Q": {
+  "symbol": "BL",
+  "name": "Breast Lovers",
+  "token": "HkrC4mrgzmTganHVijtsijFkRZTcUoq6CHB5Mymrpump",
+  "chain": "solana",
+  "ts": 1797313735.8419049,
+  "reason": "Stop-Loss -54.7%",
+  "pnl_pct": -80.5
  }
 }
