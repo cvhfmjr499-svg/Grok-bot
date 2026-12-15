@@ -1773,5 +1773,14 @@
   "ts": 1797305257.21759,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($2.1 pro Trade bei 2600 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -2.6
+ },
+ "FfcCb2C1jyo6TahrwwFrb2kyDBon6fPktWeE9CPruw3e": {
+  "symbol": "TikTok US",
+  "name": "TikTok | Official Team",
+  "token": "DUKLJewbdy93PhnjVpoFN47s2TsvJ3mmip6AuXJEbVj",
+  "chain": "solana",
+  "ts": 1797305396.0678458,
+  "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $TikTok US (Rug-Gefahr)",
+  "pnl_pct": 4.2
  }
 }
