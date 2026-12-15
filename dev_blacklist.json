@@ -1926,5 +1926,14 @@
   "ts": 1797313483.1153803,
   "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $Anthropic (Rug-Gefahr)",
   "pnl_pct": -3.6
+ },
+ "75MwRosRuxw5bqCvRSb92pFUHbVd1KL8ECHko2d8hezv": {
+  "symbol": "NAKABTC",
+  "name": "NAKAMOTO BTC",
+  "token": "4oKKC2MbML7g9kFJ9Tb8ArgKGetQuRzaSRjazvwepump",
+  "chain": "solana",
+  "ts": 1797313546.2547956,
+  "reason": "Stop-Loss -87.2%",
+  "pnl_pct": -98.0
  }
 }
