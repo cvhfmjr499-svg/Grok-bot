@@ -2070,5 +2070,23 @@
   "ts": 1797367520.9241114,
   "reason": "Soft-Rug-Alarm: Insider halten jetzt 70% (Rug-Gefahr)",
   "pnl_pct": -2.3
+ },
+ "AgkNZnauT6e9LterEBzSAX2Ckfbh2EsgwUJTPrbe97Wm": {
+  "symbol": "FIGHT",
+  "name": "FIGHT",
+  "token": "Ch51NtC3hV9Zd2LLUWJpXn5fqeT96wsmPsmQaW3VYuAY",
+  "chain": "solana",
+  "ts": 1797368092.6908169,
+  "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $FIGHT (Rug-Gefahr)",
+  "pnl_pct": -3.0
+ },
+ "98CB9SS3KWiwGKmx4pJ8DF8fVLET84eDDdVDY9AiJc61": {
+  "symbol": "POLL",
+  "name": "Poll Tax⁠",
+  "token": "uUtK3gr1w57hpADhbKLLbd5dEm1dpLyw4EWuAmLpump",
+  "chain": "solana",
+  "ts": 1797368092.7446835,
+  "reason": "Soft-Rug-Alarm: Insider halten jetzt 22% (Rug-Gefahr)",
+  "pnl_pct": -6.4
  }
 }
