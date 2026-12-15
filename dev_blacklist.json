@@ -1827,5 +1827,14 @@
   "ts": 1797308641.9589548,
   "reason": "Soft-Rug-Alarm: Absturz -53% in 2 min (Rug-Kerze) (Rug-Gefahr)",
   "pnl_pct": -23.9
+ },
+ "sswtXBNVXwZZFQM4A3FR4jC5W1aLGkkACqwAR3kjKA2": {
+  "symbol": "party",
+  "name": "party coin",
+  "token": "ECAJnUCQdZ7HBnjvKtcm1sQLQSJhTTmE6NUwh9aapump",
+  "chain": "solana",
+  "ts": 1797309545.1024313,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($3.2 pro Trade bei 400 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -26.2
  }
 }
