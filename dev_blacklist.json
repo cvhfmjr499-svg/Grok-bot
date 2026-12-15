@@ -1656,5 +1656,14 @@
   "ts": 1797298248.0297246,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -28% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -97.6
+ },
+ "4V6V1WKijFirmMME5XbZxRAHteVfzEqzhojqz93chtZR": {
+  "symbol": "FOLIO",
+  "name": "Folio",
+  "token": "3Pt17n6gHjYeAMKvDNVdU82nTh6JJ1Jo2bSg4EECpump",
+  "chain": "solana",
+  "ts": 1797298835.9257584,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($3.2 pro Trade bei 4162 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -2.9
  }
 }
