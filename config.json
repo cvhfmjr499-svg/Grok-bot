@@ -214,9 +214,9 @@
     "copy_buy": true,
     "copy_sell": true,
     "wallets": {
-      "redemptionarccc": "2ZFwwpLvpt6NkJ8y1BpncvrAfz6bStw67PE8fNrSZLuW"
+      "redemptionarccc": "3S6t8uJxnXr5bzNGkoEkeMrzJM34WLzzwsYWqRp7kwyd"
     },
-    "note": "Pump.fun-Profil redemptionarccc. Weitere Wallets hier eintragen: Name und Adresse.",
+    "note": "Pump.fun-Profil redemptionarccc (Profil-Adresse 2ZFww...uW handelt nicht selbst; Trades laufen ueber 3S6t8u...yd mit USDC). Weitere Wallets hier eintragen: Name und Adresse.",
     "mirror_exits": true
   },
   "fresh_lab": {
