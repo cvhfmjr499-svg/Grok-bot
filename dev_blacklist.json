@@ -1683,5 +1683,14 @@
   "ts": 1797299811.350484,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($0.6 pro Trade bei 3784 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -2.6
+ },
+ "GqwWM6ZpFpFvQqgLPWFPkBAV6SurC8qCr8pLL3wT1AaP": {
+  "symbol": "MetaMask",
+  "name": "MM Coin",
+  "token": "CKwk7UtUY53H7Pm2L26NSAHutyjFwHpoBeSdMySzoQ38",
+  "chain": "solana",
+  "ts": 1797299876.5980844,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($1.1 pro Trade bei 1887 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -1.5
  }
 }
