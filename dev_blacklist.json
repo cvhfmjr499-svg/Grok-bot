@@ -2169,5 +2169,14 @@
   "ts": 1797373330.7719762,
   "reason": "Soft-Rug-Alarm: Insider halten jetzt 47% (Rug-Gefahr)",
   "pnl_pct": -5.5
+ },
+ "39nfUNZLieQ5rVCvSUgkG7fnvydsnEYF1narK3wvhNyN": {
+  "symbol": "2027",
+  "name": "Happy New Year 2027",
+  "token": "D7nibbNzKeyuTAUSuGkzB4sG89age3uLRXyvbA9Ppump",
+  "chain": "solana",
+  "ts": 1797373737.3965192,
+  "reason": "Stop-Loss -77.3%",
+  "pnl_pct": -77.7
  }
 }
