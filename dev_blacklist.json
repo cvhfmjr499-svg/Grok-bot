@@ -1710,5 +1710,14 @@
   "ts": 1797300949.32152,
   "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $FRENS (Rug-Gefahr)",
   "pnl_pct": -11.0
+ },
+ "7x8MZjUpk5z55SaPME68ZebDw73so6UuqNNFpNBVkL6u": {
+  "symbol": "Anthropic",
+  "name": "Anthropic | Official Team",
+  "token": "DekEh4FYCsjuXRm7St6CsR6PhYgeRXCL8VyE5hG4pump",
+  "chain": "solana",
+  "ts": 1797301290.491548,
+  "reason": "Soft-Rug-Alarm: Insider halten jetzt 40% (Rug-Gefahr)",
+  "pnl_pct": -6.0
  }
 }
