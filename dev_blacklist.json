@@ -1764,5 +1764,14 @@
   "ts": 1797303726.4323783,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($0.5 pro Trade bei 3974 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -2.4
+ },
+ "7qVFSw66scSgG6bvYAhd7tWVAwAgfXKxxa9F1jehEmib": {
+  "symbol": "NBR",
+  "name": "National Bitcoin Reserve",
+  "token": "bXrzEo3pRqvPJV3SVcZetkNnYUyZeKxeYXN2GJ6pump",
+  "chain": "solana",
+  "ts": 1797305257.21759,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($2.1 pro Trade bei 2600 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -2.6
  }
 }
