@@ -1584,5 +1584,14 @@
   "ts": 1797294900.9584043,
   "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $SKYDIVE (Rug-Gefahr)",
   "pnl_pct": -3.9
+ },
+ "5Wtss9s6QiHSCktfqmhvM597A7ypfScTSHka6jzRizjC": {
+  "symbol": "Fairgate",
+  "name": "Fairgate",
+  "token": "4pyDHfEmKj2oGbQHryKTynjoGxn6SJiepE4e4ryQFN3U",
+  "chain": "solana",
+  "ts": 1797295292.8073044,
+  "reason": "Soft-Rug-Alarm: Insider halten jetzt 50% (Rug-Gefahr)",
+  "pnl_pct": -9.5
  }
 }
