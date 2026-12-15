@@ -1575,5 +1575,14 @@
   "ts": 1797294372.4302285,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -65% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -100.0
+ },
+ "DRGcU4uNMmW3DahriuiZt1Zv375sq5p1JtGkFJERYiqB": {
+  "symbol": "SKYDIVE",
+  "name": "OpenAI Skydive",
+  "token": "4kGz2ECEkEWLnEFzmuBJT6q9jCee7FTGzJ8w6TD3pump",
+  "chain": "solana",
+  "ts": 1797294900.9584043,
+  "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $SKYDIVE (Rug-Gefahr)",
+  "pnl_pct": -3.9
  }
 }
