@@ -1782,5 +1782,14 @@
   "ts": 1797305396.0678458,
   "reason": "Soft-Rug-Alarm: Nachahmer von gemeldetem Rug $TikTok US (Rug-Gefahr)",
   "pnl_pct": 4.2
+ },
+ "3hegVZjBvXD71x9aWpKTEasX4gpvECFKFntVGmYMJ7CT": {
+  "symbol": "DOF",
+  "name": "Digital Oil Fund",
+  "token": "7oBUgS2eVijbjDwsuzkPnRtPotBc1R4AycPh1dTpump",
+  "chain": "solana",
+  "ts": 1797306257.9184322,
+  "reason": "Soft-Rug-Alarm: Insider halten jetzt 122% (Rug-Gefahr)",
+  "pnl_pct": -3.0
  }
 }
