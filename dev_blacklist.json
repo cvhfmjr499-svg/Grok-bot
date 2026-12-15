@@ -2097,5 +2097,14 @@
   "ts": 1797368186.1880767,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -69% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -96.6
+ },
+ "E535zLmMxavXf1b3QFZoQzPWK91Bsm1iKqJcRiCSo2Ue": {
+  "symbol": "G20 DINNER",
+  "name": "G20 Summit Dinner",
+  "token": "HH8HjvgnpNda2qUVHZTN3ZPA2ez8akSR2zZ5di6Gpump",
+  "chain": "solana",
+  "ts": 1797369092.1564407,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($2.2 pro Trade bei 1356 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -2.5
  }
 }
