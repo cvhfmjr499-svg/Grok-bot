@@ -123,6 +123,11 @@
   .pos .top { justify-content: flex-start; } .pos .top .pnl { margin-left: auto; }
   .rugbtn { border: 1px solid var(--red); color: var(--red); background: var(--red-bg); border-radius: 10px; padding: 4px 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
   .rugbtn:disabled { opacity: .5; }
+  .sellbtn { border: 1px solid rgba(128,128,128,.6); color: inherit; background: transparent; border-radius: 10px; padding: 4px 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .buyrow { display: flex; gap: 6px; margin-top: 4px; }
+  .buyrow input { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(128,128,128,.4); background: transparent; color: inherit; font: inherit; font-size: 13px; }
+  .buyrow input.amt { flex: 0 0 76px; }
+  .buybtn { border: 1px solid var(--green, #2a2); color: var(--green, #2a2); background: transparent; border-radius: 10px; padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -144,6 +149,12 @@
       <div class="ranges" id="ranges"><button data-r="1h">1h</button><button data-r="24h" class="on">24h</button><button data-r="7d">7d</button><button data-r="30d">30d</button><button data-r="all">All</button></div>
       <div class="goal-track" id="goal"></div>
       <div class="pnlrow"><span id="goaltxt">Goal</span><span id="cash">Cash</span></div>
+    </div>
+
+    <div class="card" id="buy-card" style="display:none">
+      <h2>Kaufen von Hand</h2>
+      <div class="sub" style="margin:-6px 0 6px">Coin-Adresse einfügen und Betrag wählen, dann auf GitHub „Create“ tippen. Der Bot kauft in ca. 10 s und hält den Coin ohne Stop-Loss, bis du auf „Verkaufen“ tippst.</div>
+      <div class="buyrow"><input id="buyaddr" placeholder="Coin-Adresse (CA)" autocomplete="off" autocapitalize="off" spellcheck="false"><input id="buyamt" class="amt" type="number" min="5" step="50" value="500"><button class="buybtn" id="buybtn">Kaufen</button></div>
     </div>
 
     <div class="card">
@@ -380,7 +391,7 @@ function cardInfo(p) {
     <div class="meta"><span>Entry <b style="color:#f5b301">${fmtPrice(p.entry_price)}</b>${p.adds ? " (Ø nach " + p.adds + " Nachkauf" + (p.adds > 1 ? "en" : "") + (p.dip_adds ? ", davon " + p.dip_adds + " Dip" : "") + ")" : ""}</span><span>Hoch ${pct(p.peak_pct)} · ${ago(p.held_min)}</span></div>
     <div class="meta"><span>${usd(p.cost_usd)} → ${usd(p.value_usd)}</span><span>${p.partial_done ? p.partial_level + "× Gewinn gesichert (" + usd(p.realized_usd) + ")" : ""}</span></div>
     ${p.chart ? `<div class="meta chk"><span>Chart-Check ✓ ${p.chart.hours.toFixed(0)} h: Hoch ${pct(p.chart.from_ath_pct)} · schlimmste Kerze ${pct(p.chart.worst_candle_pct)} · Vol ${p.chart.vol_vs_max_pct.toFixed(0)}%</span></div>` : ""}
-    <div class="meta"><a class="tv" href="${esc(p.url)}" target="_blank" rel="noopener">Chart auf DexScreener ↗</a><button class="rugbtn" data-token="${esc(p.token)}" data-sym="${esc(p.symbol)}">🚩 Rug melden</button></div>`;
+    <div class="meta"><a class="tv" href="${esc(p.url)}" target="_blank" rel="noopener">Chart auf DexScreener ↗</a><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="rugbtn" data-token="${esc(p.token)}" data-sym="${esc(p.symbol)}">🚩 Rug melden</button>${window.GROKBOT_REPO ? `<button class="sellbtn" data-token="${esc(p.token)}" data-sym="${esc(p.symbol)}">💰 Verkaufen</button>` : ""}</span></div>`;
 }
 function renderPositions(s) {
   const box = $("positions");
@@ -623,6 +634,28 @@ tick(); setInterval(tick, 1000);  // Sekundentakt (live), gespeicherter Stand nu
 })();
 </script>
 <script>
+// Kaufen/Verkaufen von Hand (Handy-Seite auf GitHub): vorausgefuelltes Issue "KAUF <Adresse> <Dollar>" / "VERKAUF <Adresse>".
+// Der Bot prueft alle 8 s und antwortet im Issue. Kein Schluessel im Browser noetig, nur der eigene GitHub-Login.
+(function () {
+  if (!window.GROKBOT_REPO) return;
+  const issue = (title, body) => window.open(`https://github.com/${window.GROKBOT_REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`, "_blank");
+  document.getElementById("buy-card").style.display = "";
+  document.getElementById("buybtn").onclick = () => {
+    const ca = document.getElementById("buyaddr").value.trim(), amt = Math.round(+document.getElementById("buyamt").value || 0);
+    if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(ca)) { alert("Das ist keine gültige Solana-Adresse."); return; }
+    if (amt < 5) { alert("Mindestens 5 $."); return; }
+    issue(`KAUF ${ca} ${amt}`, `Kauf von Hand über die Handy-Seite: ${amt} $ Spielgeld.\n\nEinfach auf "Create" tippen. Der Bot kauft in ca. 10 Sekunden und antwortet hier.`);
+    document.getElementById("buyaddr").value = "";
+  };
+  document.getElementById("positions").addEventListener("click", ev => {
+    const btn = ev.target.closest(".sellbtn");
+    if (!btn) return;
+    if (!confirm(`$${btn.dataset.sym} jetzt verkaufen?\n\nDanach 24 h keine neuen Käufe dieses Coins.`)) return;
+    issue(`VERKAUF ${btn.dataset.token}`, `Verkauf von Hand über die Handy-Seite: $${btn.dataset.sym}.\n\nEinfach auf "Create" tippen. Der Bot verkauft in ca. 10 Sekunden und antwortet hier.`);
+  });
+})();
+</script>
+<script>
 // Rug melden: lokal direkt an den Bot, auf GitHub Pages ueber ein vorausgefuelltes GitHub-Issue (der Bot liest es in ~30 s)
 document.getElementById("positions").addEventListener("click", async ev => {
   const btn = ev.target.closest(".rugbtn");
@@ -630,7 +663,7 @@ document.getElementById("positions").addEventListener("click", async ev => {
   const token = btn.dataset.token, sym = btn.dataset.sym;
   if (!confirm(`$${sym} als Rug melden?\n\nDer Bot verkauft die Position sofort und sperrt die Dev-Wallet für immer.`)) return;
   if (window.GROKBOT_REPO) {
-    const body = `Rug gemeldet über die Handy-Seite.\n\nCoin: $${sym}\nAdresse: ${token}\n\nEinfach auf "Create" / "Submit new issue" tippen. Der Bot verkauft innerhalb von ca. 30 Sekunden und antwortet hier.`;
+    const body = `Rug gemeldet über die Handy-Seite.\n\nCoin: $${sym}\nAdresse: ${token}\n\nEinfach auf "Create" / "Submit new issue" tippen. Der Bot verkauft innerhalb von ca. 10 Sekunden und antwortet hier.`;
     window.open(`https://github.com/${window.GROKBOT_REPO}/issues/new?title=${encodeURIComponent("RUG " + token)}&body=${encodeURIComponent(body)}`, "_blank");
     return;
   }

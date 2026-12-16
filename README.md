@@ -9,6 +9,12 @@ Ein 5-Agenten-Bot wie in den TikTok-Videos, aber **ehrlich**: Er nutzt echte Liv
 - **Marktwert unter 20k $** (272 Trades, −439 $) → normale Käufe erst ab 20k $.
 - Was funktioniert: Trailing-Stop (+97 $), Labor-Zeitlimit (+125 $), Break-even-Stop (+82 $). Trades mit 15–60 min Haltezeit: +193 $.
 
+## Regeln vorher durchrechnen
+`python scripts/backtest.py` rechnet die Labor-Regel aus `config.json` auf den beobachteten frischen Coins (`lab.json`) nach. Gezeigt werden: Trades, Ø pro Trade, Gewinner-Quote, Ergebnis je Zeitdrittel und das Ergebnis bei 500 $ pro Trade. Varianten lassen sich mit `--set` testen, zum Beispiel `--set min_vol5=800 --compare` oder `--stop 20`. Die Rechnung ist absichtlich vorsichtig: Der Stop wird mit 8 Prozentpunkten Aufschlag gerechnet, weil der Kurs live oft durch den Stop fällt.
+
+## Kaufen und Verkaufen auf der Handy-Seite
+Karte „Kaufen von Hand“ (Adresse und Betrag) und der Button „💰 Verkaufen“ bei jeder Position. Beide öffnen ein vorausgefülltes GitHub-Issue, das man nur noch mit „Create“ abschickt. Der Bot führt es in ca. 10 Sekunden aus. Coins, die von Hand gekauft wurden, werden ohne Stop-Loss gehalten.
+
 ## Runde mit 10.000 $ (ab 16.12.)
 - **Kauf von Hand:** Issue `KAUF <Adresse> <Dollar>`. Die Position wird gehalten, ohne Stop-Loss und Take-Profit. Verkauft wird nur per Issue `VERKAUF <Adresse>`.
 - Einsatz: 8 % vom Kontostand je Trade (bis 2.000 $), aber höchstens 4 % der Pool-Liquidität, sonst frisst die Slippage den Gewinn.
