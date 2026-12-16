@@ -361,6 +361,7 @@ class Bot:
         self.chart_cache = {}  # Pool -> (Zeit, chart_stats)
         self.chart_exit = {}  # Token -> Verkaufsgrund aus dem Chart-Check gehaltener Coins
         self.early = {}  # Mint -> (Zeit, Sniper/Bundler/Dev-Anteile) aus der Solana-RPC
+        self.sig_cursor = {}  # Mint -> aelteste schon gelesene Signatur (Suche nach dem Start ueber mehrere Checks)
         self.create_sig = {}  # Pump.fun-Mint -> [Signatur der Erstellung, Zeit] aus dem Live-Stream
         self.manual_chains = []  # weitere Chains nur fuer Kaeufe von Hand (z. B. base, ethereum), werden beim Start wieder angelegt
         self.load_state()
@@ -1087,7 +1088,8 @@ class Bot:
                 with self.lock:
                     key = why.split(" (")[0].split(" halt")[0] + " zu viel"
                     self.stats["kills"][key] = self.stats["kills"].get(key, 0) + 1
-                    self.next_check[token] = now() + 600
+                    # Start noch nicht gefunden: schon in 1 min weitersuchen, sonst 10 min Pause
+                    self.next_check[token] = now() + (60 if "moeglich" in why and token in self.sig_cursor else 600)
                 return
         with self.lock:
             add = token in self.positions  # Kauf von Hand auf einen offenen Coin: nachkaufen statt ignorieren
@@ -1856,22 +1858,26 @@ class Bot:
                     s0 = tx.get("slot")
                     keys = ((tx.get("transaction") or {}).get("message") or {}).get("accountKeys") or []
                     dev = keys[0].get("pubkey") if keys and isinstance(keys[0], dict) else None
-            if s0 is None:  # sonst bis zur aeltesten Transaktion zurueckblaettern (nur bei wenig Handel moeglich)
-                sigs, before = [], None
-                for _ in range(hr.get("max_pages", 5)):
+            if s0 is None:  # sonst bis zur aeltesten Transaktion zurueckblaettern; bei viel Handel ueber mehrere Checks hinweg
+                cur = self.sig_cursor.get(mint)  # wo der letzte Check aufgehoert hat (aeltere Signaturen kommen nicht dazu)
+                before, last = (cur["signature"], cur) if cur else (None, None)
+                for _ in range(hr.get("max_pages", 10)):
                     opt = {"limit": 1000}
                     if before:
                         opt["before"] = before
                     page = call("getSignaturesForAddress", [mint, opt]) or []
-                    sigs += page
+                    if page:
+                        last = page[-1]
                     if len(page) < 1000:
+                        self.sig_cursor.pop(mint, None)
                         break
                     before = page[-1]["signature"]
                 else:
-                    raise RuntimeError("Start nicht gefunden (zu viel Handel, Erstellung nicht live gesehen)")
-                if not sigs:
+                    self.sig_cursor[mint] = {"signature": last["signature"], "slot": last["slot"], "ts": now()}
+                    raise RuntimeError("Start noch nicht gefunden (viel Handel) - suche beim naechsten Check weiter")
+                if not last:
                     raise RuntimeError("keine Transaktionen")
-                first = min(sigs, key=lambda x: x["slot"])
+                first = last
                 s0 = first["slot"]
                 tx = call("getTransaction", [first["signature"], tx_opt]) or {}
                 keys = ((tx.get("transaction") or {}).get("message") or {}).get("accountKeys") or []
@@ -1913,7 +1919,8 @@ class Bot:
                    "n_bund": sum(1 for k in kind.values() if k == "b"), "n_snip": sum(1 for k in kind.values() if k == "s")}
         except Exception as e:
             self.log("analyst", f"Sniper/Bundler-Check {mint[:6]}...: {e}", "warn")
-        self.early[mint] = (now(), res)
+        if res is not None or mint not in self.sig_cursor:  # Suche noch im Gange -> nicht merken, beim naechsten Check weiter
+            self.early[mint] = (now(), res)
         return res
 
     def holder_risk(self, token):
@@ -1934,6 +1941,13 @@ class Bot:
             dev = max(dev or 0, fnum(cb) / sup * 100)
         if dev is not None and dev > hr.get("max_dev_pct", 3):
             return f"Dev haelt {dev:.1f}% (max {hr.get('max_dev_pct', 3)}%)"
+        if not e and hr.get("rugcheck_fallback", True) and sup > 0 and "insiderNetworks" in rc:
+            # Start nicht findbar (alter Coin, sehr viel Handel): RugCheck-Insider-Netzwerke (gebuendelte Wallets) als Ersatz
+            ins = sum(fnum(n.get("currentHolding")) for n in rc.get("insiderNetworks") or []) / sup * 100
+            lim = min(hr.get("max_bundler_pct", 1), hr.get("max_sniper_pct", 1))
+            if ins > lim:
+                return f"Bundler/Insider halten {ins:.1f}% laut RugCheck (max {lim}%)"
+            return None
         if not e and hr.get("require_known"):
             return "Sniper/Bundler-Check nicht moeglich"
         return None

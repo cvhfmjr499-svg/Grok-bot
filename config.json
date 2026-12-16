@@ -299,7 +299,7 @@
     "max_dev_pct": 3,
     "require_known": true,
     "sniper_slots": 10,
-    "max_pages": 5,
+    "max_pages": 10, "rugcheck_fallback": true,
     "max_wallets": 40,
     "rpc_delay_s": 0.15,
     "note": "16.12. auf Wunsch: nicht kaufen, wenn Sniper > 1 %, Bundler > 1 % oder Dev > 3 % halten (aktueller Bestand). Bundler = Kauf im Start-Block, Sniper = Kauf in den naechsten 10 Bloecken (~4 s). Kaeufe von Hand sind ausgenommen."
