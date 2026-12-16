@@ -2294,5 +2294,14 @@
   "ts": 1797382554.3998184,
   "reason": "Verkauf von Hand (dir)",
   "pnl_pct": -51.7
+ },
+ "BGpHUxJ5FLBfKZDVLKGVMVwgmHx2rXvx3r22BRTzwjQS": {
+  "symbol": "q-chain",
+  "name": "quantum chain",
+  "token": "9iWMtkTUXtD7y8gCU9A93vfNM4LYWjpt9YGF8XFMpump",
+  "chain": "solana",
+  "ts": 1797385826.763644,
+  "reason": "Verkauf von Hand (dir)",
+  "pnl_pct": -49.4
  }
 }
