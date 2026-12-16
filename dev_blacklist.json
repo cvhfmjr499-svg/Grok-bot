@@ -2312,5 +2312,23 @@
   "ts": 1797385867.1257014,
   "reason": "Verkauf von Hand (dir)",
   "pnl_pct": -50.2
+ },
+ "5S1gVPaBpkX4GM9SY1LKKUxtiKAouP2sRuyaMQyXh772": {
+  "symbol": "ANIMAKER",
+  "name": "AnimeMaker",
+  "token": "9HvgCPxXawes335xDyrHeR6BMPggcciXBEazAM81pump",
+  "chain": "solana",
+  "ts": 1797387296.4557896,
+  "reason": "Stop-Loss eigener Kauf -74% (Grenze -50%)",
+  "pnl_pct": -74.8
+ },
+ "JUKLX15iQJExJUe1b1KnAngsfpq8WYGxwwVavAJLcEe": {
+  "symbol": "RANKD",
+  "name": "Rankd",
+  "token": "9FCspz9xbKrW43YDL9ubKD1mweiLV8ToZWUvPDszpump",
+  "chain": "solana",
+  "ts": 1797387296.5028803,
+  "reason": "Stop-Loss eigener Kauf -97% (Grenze -50%)",
+  "pnl_pct": -97.5
  }
 }
