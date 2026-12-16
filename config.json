@@ -287,7 +287,7 @@
       "FOMO"
     ]
   },
-  "manual_exit": {"enabled": true, "min_pnl_pct": 20, "piece_min_pct": 5, "piece_max_pct": 15, "piece_max_at_pct": 100, "every_s": 150, "note": "Eigene Kaeufe: ab +20 % alle 2,5 min ein Stueck verkaufen (5 % bei +20 %, bis 15 % ab +100 %), im Minus nie (kein Stop-Loss)"},
+  "manual_exit": {"enabled": true, "min_pnl_pct": 20, "piece_min_pct": 15, "piece_max_pct": 30, "piece_max_at_pct": 100, "every_s": 150, "note": "Eigene Kaeufe: ab +20 % alle 2,5 min ein Stueck verkaufen (15 % bei +20 %, bis 30 % ab +100 %), im Minus nie (kein Stop-Loss)"},
   "vault": {"back_to_cash_pct": 20, 
     "enabled": true,
     "note": "Gewinn jedes Verkaufs kommt in den Tresor und wird nie wieder zum Traden benutzt (16.12. auf Wunsch)."

@@ -2666,7 +2666,7 @@ class Bot:
             return False, f"${sym}: Kauf nicht ausgefuehrt (siehe Log)."
         with self.lock:
             pos["hold"] = True  # von Hand gekauft -> halten, kein Stop-Loss/Take-Profit
-        return True, f"${sym} fuer {pos['cost_usd']:,.2f} $ gekauft bei {mcap:,.0f} $ Marktwert. Wird gehalten (kein Stop-Loss). Ab +20 % wird alle 2,5 min ein kleines Stueck (5-15 %) verkauft, im Minus nie, oder per Issue \"VERKAUF <Adresse>\"."
+        return True, f"${sym} fuer {pos['cost_usd']:,.2f} $ gekauft bei {mcap:,.0f} $ Marktwert. Wird gehalten (kein Stop-Loss). Ab +20 % wird alle 2,5 min ein Stueck (15-30 %) verkauft, im Minus nie, oder per Issue \"VERKAUF <Adresse>\"."
 
     def add_manual_chain(self, chain, start=True):
         """Weitere Chain nur fuer Kaeufe von Hand anlegen (gleiche Kasse). Wird gespeichert und beim Start wieder angelegt."""
@@ -2687,12 +2687,28 @@ class Bot:
                     return b, k
         return self, token
 
-    def manual_sell(self, token, who="dir"):
-        """Verkauf von Hand (Issue "VERKAUF <Adresse>"): Position sofort verkaufen und 24 h nicht wieder kaufen."""
+    def manual_sell(self, token, who="dir", usd=None):
+        """Verkauf von Hand (Issue "VERKAUF <Adresse> [Dollar]"): ganze Position, oder nur fuer <Dollar> verkaufen."""
         token = (token or "").strip()
         b, token = self.owner_of(token)
         if b is not self:
-            return b.manual_sell(token, who)
+            return b.manual_sell(token, who, usd)
+        if usd:
+            with self.lock:
+                pos = self.positions.get(token)
+                if not pos:
+                    return False, "Keine offene Position mit dieser Adresse."
+                value = pos["qty"] * pos["last_price"]
+                if usd < value * 0.97:
+                    pnl = self.sell_part(token, pos, usd / value, f"Teilverkauf von Hand ({usd:,.0f} $)", f"{usd:,.0f} $ verkauft")
+                    so = pos.get("scale_out") or {}
+                    if so.get("qty0"):
+                        so["sold_pct"] = round((1 - pos["qty"] / so["qty0"]) * 100)
+                    sym, rest = pos["symbol"], pos["qty"] * pos["last_price"]
+            if usd < value * 0.97:
+                self.log("banker", f"TEILVERKAUF VON HAND ${sym}: {usd:,.0f} $ ({pnl:+,.2f} $ Gewinn), Rest {rest:,.0f} $", "win" if pnl >= 0 else "loss")
+                self.save_state()
+                return True, f"${sym}: fuer {usd:,.0f} $ verkauft ({pnl:+,.2f} $ Gewinn). Noch {rest:,.0f} $ drin, der Rest bleibt."
         with self.lock:
             pos = self.positions.get(token)
             self.cooldown[token] = now() + 24 * 3600
@@ -2752,7 +2768,9 @@ class Bot:
                         nums = [float(x) for x in re.findall(r"\b(\d+)\b", rest)]
                         ok, msg = self.manual_scale_out(m.group(0) if m else "", *(nums[:2] or [10, 10]))
                     elif kind in ("VERKAUF", "SELL"):
-                        ok, msg = self.manual_sell(m.group(0) if m else "")
+                        amt = re.search(r"\b(\d+(?:[.,]\d+)?)\s*(k)?\s*(?:\$|usd|dollar)?\s*$", rest.strip(), re.I)
+                        usd = float(amt.group(1).replace(",", ".")) * (1000 if amt.group(2) else 1) if amt else None
+                        ok, msg = self.manual_sell(m.group(0) if m else "", usd=usd)
                     else:
                         amt = re.search(r"\b(\d+(?:[.,]\d+)?)\s*(?:\$|usd|dollar)?\s*$", rest.strip(), re.I)
                         usd = float(amt.group(1).replace(",", ".")) if amt else 500.0

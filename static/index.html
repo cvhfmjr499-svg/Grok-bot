@@ -259,7 +259,7 @@
 
     <div class="card" id="buy-card" style="display:none">
       <h2>Kaufen von Hand</h2>
-      <div class="sub" style="margin:-6px 0 6px">Coin-Adresse einfügen und Betrag wählen, dann auf GitHub „Create“ tippen. Der Bot kauft in ca. 10 s und hält den Coin ohne Stop-Loss. Ab +20 % verkauft er ihn Teil für Teil (alle 2,5 min 5–15 %, im Minus nie), oder du tippst auf „Verkaufen“.</div>
+      <div class="sub" style="margin:-6px 0 6px">Coin-Adresse einfügen und Betrag wählen, dann auf GitHub „Create“ tippen. Der Bot kauft in ca. 10 s und hält den Coin ohne Stop-Loss. Ab +20 % verkauft er ihn Teil für Teil (alle 2,5 min 15–30 %, im Minus nie), oder du tippst auf „Verkaufen“.</div>
       <div class="buyrow"><input id="buyaddr" placeholder="Coin-Adresse (Solana oder 0x…)" autocomplete="off" autocapitalize="off" spellcheck="false"><input id="buyamt" class="amt" type="number" min="5" step="50" value="500"><button class="buybtn" id="buybtn">Kaufen</button></div>
     </div>
 
@@ -1175,7 +1175,10 @@ tick(); setInterval(tick, 1000);  // Sekundentakt (live), gespeicherter Stand nu
       issue(`LANGSAM ${btn.dataset.token} ${n} 10`, `Langsam verkaufen über die Handy-Seite: $${btn.dataset.sym} in ${n} Stücken, alle 10 min eins.\n\nEinfach auf "Create" tippen. Der Bot fängt in ca. 10 Sekunden an und antwortet hier.`);
       return;
     }
-    if (!confirm(`$${btn.dataset.sym} jetzt verkaufen?\n\nDanach 24 h keine neuen Käufe dieses Coins.`)) return;
+    const amt = prompt(`$${btn.dataset.sym} verkaufen.\n\nWie viel $? Leer lassen = alles verkaufen (danach 24 h keine neuen Käufe dieses Coins).`, "");
+    if (amt === null) return;
+    const n = Math.round(+String(amt).replace(",", ".").replace(/k$/i, "e3") || 0);
+    if (n > 0) { issue(`VERKAUF ${btn.dataset.token} ${n}`, `Teilverkauf von Hand über die Handy-Seite: $${btn.dataset.sym} für ${n} $.\n\nEinfach auf "Create" tippen. Der Bot verkauft in ca. 10 Sekunden und antwortet hier.`); return; }
     issue(`VERKAUF ${btn.dataset.token}`, `Verkauf von Hand über die Handy-Seite: $${btn.dataset.sym}.\n\nEinfach auf "Create" tippen. Der Bot verkauft in ca. 10 Sekunden und antwortet hier.`);
   };
   document.getElementById("positions").addEventListener("click", onSell);
