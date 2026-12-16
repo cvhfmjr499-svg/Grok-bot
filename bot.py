@@ -1149,7 +1149,7 @@ class Bot:
                 o["cost_usd"] += size
                 o["adds"] = o.get("adds", 0) + 1
                 o.setdefault("entry_hist", []).append([now(), fill])
-                o.setdefault("events", []).append([now(), "Nachkauf", fill])
+                o.setdefault("events", []).append([now(), "Nachkauf", fill, size, qty])
                 so = o.get("scale_out")
                 if so and so.get("qty0"):
                     so["qty0"] += qty
@@ -1165,7 +1165,7 @@ class Bot:
                     "entry_mcap": info.get("mcap"), "last_mcap": info.get("mcap"), "hist": [[now(), price]],
                     "entry_depth": pool_depth(pair) or None, "ladder2": True,
                     "first_entry_price": fill, "first_cost": size, "adds": 0,
-                    "entry_hist": [[now(), fill]], "events": [[now(), "Kauf", fill]],
+                    "entry_hist": [[now(), fill]], "events": [[now(), "Kauf", fill, size, qty]],
                     "info": info, "source": self.source.get(token, "?"),
                     "launchpad": launchpad_of(token, pair.get("dexId")),
                 }
@@ -1526,7 +1526,7 @@ class Bot:
         pos["adds"] = adds + 1
         pos["peak_price"] = max(pos["peak_price"], pos["last_price"])
         pos.setdefault("entry_hist", [[pos["opened_at"], first_price]]).append([now(), pos["entry_price"]])
-        pos.setdefault("events", []).append([now(), f"Nachkauf {adds + 1}", fill])
+        pos.setdefault("events", []).append([now(), f"Nachkauf {adds + 1}", fill, size, qty])
         self.log("sniper", f"NACHKAUF ${pos['symbol']} fuer ${size:,.2f} bei +{gain:.0f}% (Nachkauf {adds + 1}, MCap ${pos.get('last_mcap') or 0:,.0f})", "buy")
 
     def dip_add(self, token, pos, dip, m5):
@@ -1566,7 +1566,7 @@ class Bot:
         pos["dip_adds"] = n + 1
         pos["last_dip_at"] = now()
         pos.setdefault("entry_hist", [[pos["opened_at"], pos.get("first_entry_price") or old]]).append([now(), pos["entry_price"]])
-        pos.setdefault("events", []).append([now(), f"Dip {n + 1}", fill])
+        pos.setdefault("events", []).append([now(), f"Dip {n + 1}", fill, size, qty])
         self.log("sniper", f"DIP-KAUF ${pos['symbol']} fuer ${size:,.2f} nach roter Kerze (-{drop:.0f}%), "
                            f"Entry {old:.8g} -> {pos['entry_price']:.8g}", "buy")
 
@@ -1607,7 +1607,7 @@ class Bot:
         pos["adds"] = pos.get("adds", 0) + 1
         pos["last_runner_add"] = now()
         pos.setdefault("entry_hist", [[pos["opened_at"], pos.get("first_entry_price") or old]]).append([now(), pos["entry_price"]])
-        pos.setdefault("events", []).append([now(), f"Dip-Nachkauf {n + 1}", fill])
+        pos.setdefault("events", []).append([now(), f"Dip-Nachkauf {n + 1}", fill, size, qty])
         self.log("sniper", f"LAEUFER-NACHKAUF ${pos['symbol']} fuer ${size:,.2f} in roter Kerze (-{drop:.0f}%, Coin {(price / old - 1) * 100:+.0f}%), "
                            f"Entry {old:.8g} -> {pos['entry_price']:.8g}", "buy")
 
@@ -1648,7 +1648,7 @@ class Bot:
         pos["qty"] -= qty
         pos["cost_usd"] -= cost
         pos["realized_usd"] = pos.get("realized_usd", 0) + proceeds - cost
-        pos.setdefault("events", []).append([now(), label, pos["last_price"]])
+        pos.setdefault("events", []).append([now(), label, pos["last_price"], -proceeds, qty])  # Betrag negativ = Verkauf
         pnl = proceeds - cost
         self.stash(pnl, pos, token)
         self.closed.append({
@@ -2715,6 +2715,22 @@ class Bot:
                     return b, k
         return self, token
 
+    def trade_events(self, p):
+        """Kaeufe/Verkaeufe einer Position fuer die Seite: [Zeit, Name, Preis, Dollar (+Kauf/-Verkauf), Menge].
+        Aeltere Eintraege ohne Betrag werden aus den geschlossenen Teilverkaeufen ergaenzt."""
+        ev = p.get("events") or [[p["opened_at"], "Kauf", p.get("first_entry_price") or p["entry_price"], p.get("first_cost")]]
+        out = []
+        for e in ev:
+            e = list(e) + [None] * (5 - len(e))
+            if e[3] is None and not re.match(r"(Kauf|Nachkauf|Dip)", str(e[1])):
+                c = next((c for c in reversed(self.closed[-400:]) if c.get("partial") and c["token"] == p.get("token")
+                          and abs(c["closed_at"] - e[0]) < 3), None)
+                if c:
+                    e[3] = -c["proceeds_usd"]
+                    e[4] = c["cost_usd"] / p["entry_price"] if p.get("entry_price") else None
+            out.append(e[:5])
+        return sorted(out, key=lambda e: e[0])[-200:]
+
     def manual_sell(self, token, who="dir", usd=None):
         """Verkauf von Hand (Issue "VERKAUF <Adresse> [Dollar]"): ganze Position, oder nur fuer <Dollar> verkaufen."""
         token = (token or "").strip()
@@ -2858,7 +2874,7 @@ class Bot:
                     "sold_pct": p["scale_out"].get("sold_pct", 0) if (p.get("scale_out") or {}).get("min_pnl") is not None else None,
                     "hist": downsample(p.get("hist") or [], 900),
                     "entry_hist": p.get("entry_hist") or [[p["opened_at"], p.get("first_entry_price") or p["entry_price"]]],
-                    "events": p.get("events") or [[p["opened_at"], "Kauf", p.get("first_entry_price") or p["entry_price"]]],
+                    "events": self.trade_events(p),
                     "token": p["token"], "pair": p.get("pair"), "chart": (p.get("info") or {}).get("chart"), "chain": self.chain,
                 })
             hist = self.equity_history[-600:]

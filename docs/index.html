@@ -126,6 +126,11 @@
   .wspark i { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(34,197,94,.25); display: none; }
   .wspark i.down { background: var(--red); box-shadow: 0 0 0 4px rgba(239,68,68,.25); }
   .coincard { scroll-margin-top: 10px; }
+  .ctrades { margin-top: 12px; }
+  .cth { font-weight: 700; font-size: 15px; margin: 4px 0 2px; } .cth small { color: var(--muted); font-weight: 600; }
+  .ctr { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .ctr b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; } .ctr span { color: var(--muted); font-size: 13px; }
+  .ctr .r { text-align: right; } .ctr b.sold { color: #f97316; font-weight: 700; }
   .csort { display: flex; justify-content: flex-end; margin: 2px 0 4px; }
   .csbtn { border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px 2px; }
   .csbtn span { font-size: 12px; margin-left: 3px; }
@@ -213,7 +218,7 @@
   .cdet { color: var(--muted); font-size: 12.5px; line-height: 1.45; padding: 0 0 10px 56px; margin-top: -4px; }
   .cdet b { color: var(--text); font-weight: 600; } .cdet a { color: var(--text); }
   .clist .crow .wright span { color: var(--muted); font-weight: 600; } .clist .crow .wright span i { font-style: normal; font-size: 10px; margin-right: 3px; }
-  .clist .more { display: block; width: 100%; margin-top: 6px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-weight: 700; font-size: 13px; padding: 9px; border-radius: 12px; cursor: pointer; }
+  .clist .more, .ctrades .more { display: block; width: 100%; margin-top: 6px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-weight: 700; font-size: 13px; padding: 9px; border-radius: 12px; cursor: pointer; }
   .wtag { font-size: 10px; font-weight: 700; border: 1px solid var(--line); border-radius: 6px; padding: 0 5px; margin-left: 4px; color: var(--muted); vertical-align: middle; }
   .poslist { grid-template-columns: 1fr !important; }
   .tabs { display: none; }
@@ -843,6 +848,7 @@ function coinCard(p) {
       <div class="r2"><span class="k-qty"></span><span class="pp k-pp"></span></div>
       <div class="r3"><span>Eingesetzt <b class="k-inv"></b></span><span>Ø Einstieg <b class="k-entry"></b></span></div></div>
     <div class="cmeta"><span class="k-held"></span><span class="k-tag"></span></div>
+    <div class="ctrades k-trades"></div>
     ${window.GROKBOT_REPO ? `<div class="cact"><button class="sellbtn slow" data-token="${esc(p.token)}" data-sym="${esc(p.symbol)}">🐢 Langsam</button><button class="sellbtn go" data-token="${esc(p.token)}" data-sym="${esc(p.symbol)}">💰 Verkaufen</button></div>` : ""}`;
   const c = { el, chart: null };
   if (window.LightweightCharts) {
@@ -877,6 +883,20 @@ function fillCoin(c, p) {
   q("entry").textContent = mc(ratio ? p.entry_price * ratio : p.entry_mcap) + " MC";
   q("held").textContent = `gehalten seit ${p.held_min < 60 ? Math.round(p.held_min) + " min" : (p.held_min / 60).toFixed(1) + " h"} · Hoch ${pct(p.peak_pct)}`;
   q("link").href = p.url || "#";
+  // Kaeufe und Verkaeufe dieses Coins wie in der App (neueste oben)
+  const ev = (p.events || []).filter(e => e[3] != null).slice().reverse(), trK = ev.length + ":" + (ev[0] ? ev[0][0] : 0) + ":" + (c.allTr ? 1 : 0) + ":" + (CUR.eur ? 1 : 0);
+  if (c.trK !== trK) {
+    c.trK = trK;
+    const shown = c.allTr ? ev : ev.slice(0, 5);
+    q("trades").innerHTML = !ev.length ? "" : `<div class="cth">Trades <small>${ev.length}</small></div>` + shown.map(([ts, label, px, amt, qy]) => {
+      const buy = amt > 0, d = new Date(ts * 1000);
+      const when = d.toLocaleDateString("de-DE", { day: "numeric", month: "short" }) + ", " + d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+      return `<div class="ctr"><div><b class="${buy ? "up" : "sold"}">${buy ? "Gekauft" : "Verkauft"}</b><span>${when}</span></div>
+        <div class="r"><b>${buy ? "+" : "−"}${usd(Math.abs(amt))}</b><span>${qy ? fmtQty(qy) + " bei " : ""}${ratio ? mc(px * ratio) + " MC" : ""}</span></div></div>`;
+    }).join("") + (ev.length > 5 ? `<button class="more trmore">${c.allTr ? "Weniger anzeigen" : "Alle anzeigen (" + ev.length + ")"}</button>` : "");
+    const mb = q("trades").querySelector(".trmore");
+    if (mb) mb.onclick = () => { c.allTr = !c.allTr; c.trK = ""; fillCoin(c, p); };
+  }
   q("tag").textContent = p.sold_pct ? `💰 ${p.sold_pct}% verkauft` : p.sold_pct === 0 ? "ab +20% Teilverkauf" : "";
   let hist = cleanHist((p.hist || []).filter(x => x[1] > 0));
   if (!hist.length) return;
