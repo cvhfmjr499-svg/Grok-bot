@@ -126,7 +126,23 @@
   .wspark i { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(34,197,94,.25); display: none; }
   .wspark i.down { background: var(--red); box-shadow: 0 0 0 4px rgba(239,68,68,.25); }
   .coincard { scroll-margin-top: 10px; }
-  .coinbar { position: sticky; top: 0; z-index: 2; padding-bottom: 6px; } .coinbar .cranges { margin-bottom: 0; }
+  .coinbar { padding-bottom: 4px; } .coinbar h2 { margin: 0; }
+  .ctop { display: flex; align-items: center; gap: 10px; }
+  .ctop .wimg { width: 36px; height: 36px; flex-basis: 36px; font-size: 11px; }
+  .ctop h3 { margin: 0; font-size: 17px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ctop a { color: var(--muted); font-size: 12px; text-decoration: none; }
+  .cprice { display: flex; justify-content: space-between; align-items: flex-start; margin: 10px 0 0; }
+  .cprice .px { font-size: 30px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; transition: color .25s; }
+  .cprice .px sub { font-size: .5em; vertical-align: -.15em; }
+  .cprice .chg { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; } .cprice .chg .lbl { color: var(--muted); font-weight: 500; }
+  .cprice .mcap { text-align: right; } .cprice .mcap b { display: block; font-size: 17px; font-variant-numeric: tabular-nums; transition: color .25s; } .cprice .mcap span { color: var(--muted); font-size: 12px; }
+  .flash-up { color: var(--green) !important; } .flash-down { color: var(--red) !important; }
+  .cctl { display: flex; align-items: center; justify-content: center; gap: 2px; margin: 2px 0 12px; }
+  .cctl button { border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 700; font-size: 12px; padding: 5px 10px; border-radius: 9px; cursor: pointer; }
+  .cctl button.on { background: var(--line); color: var(--text); }
+  .cctl button[data-r="live"].on::after { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--green); margin-left: 5px; vertical-align: 1px; animation: pulse 1.4s infinite; }
+  .cctl .sep { width: 1px; height: 16px; background: var(--line); margin: 0 6px; }
+  @keyframes pulse { 50% { opacity: .3; } }
   .wtot { display: flex; align-items: center; gap: 12px; margin: 2px 0 10px; }
   .wtot .ico { width: 44px; height: 44px; border-radius: 50%; background: var(--line); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; }
   .wtot b { display: block; font-size: 24px; }
@@ -290,7 +306,7 @@
     </div>
     <div class="col coin">
       <div class="card coinbar"><h2>Alle Coins <small id="c-count"></small></h2>
-        <div class="cranges" id="c-ranges"><button data-r="live" class="on">LIVE</button><button data-r="300">5M</button><button data-r="3600">1H</button><button data-r="14400">4H</button><button data-r="all">ALL</button></div></div>
+</div>
       <div id="coins"><div class="card empty" id="c-empty">Keine offene Position.</div></div>
     </div>
   </div>
@@ -446,6 +462,25 @@ function posChart(p) {
 
 const CH = {};  // token -> { el, chart, candles, entry }
 const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+// Ein Look fuer alle Kerzen-Charts: kein Rahmen, kaum Gitter, gestrichelte Linie am aktuellen Kurs, Wert als Pille rechts
+function cleanChart(box, height, fmt) {
+  const faint = "rgba(128,128,128,.13)";
+  return LightweightCharts.createChart(box, {
+    height, width: box.clientWidth || 320,
+    layout: { background: { type: "solid", color: "transparent" }, textColor: cssVar("--muted"), fontSize: 10, fontFamily: "inherit" },
+    grid: { vertLines: { visible: false }, horzLines: { color: faint, style: 1 } },
+    rightPriceScale: { borderVisible: false, scaleMargins: { top: .12, bottom: .08 } },
+    timeScale: { borderVisible: false, timeVisible: true, secondsVisible: false, rightOffset: 3, lockVisibleTimeRangeOnResize: true },
+    localization: { priceFormatter: fmt, timeFormatter: t => new Date(t * 1000).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) },
+    crosshair: { mode: 1, vertLine: { color: "rgba(128,128,128,.45)", style: 2, width: 1, labelBackgroundColor: "#6b7280" },
+                 horzLine: { color: "rgba(128,128,128,.45)", style: 2, width: 1, labelBackgroundColor: "#6b7280" } },
+    handleScroll: false, handleScale: false,
+  });
+}
+function cleanCandles(chart, fmt, minMove) {
+  return chart.addCandlestickSeries({ upColor: "#22c55e", downColor: "#ef4444", borderVisible: false, wickUpColor: "#22c55e", wickDownColor: "#ef4444",
+    priceLineVisible: true, priceLineStyle: 2, priceLineWidth: 1, lastValueVisible: true, priceFormat: { type: "custom", formatter: fmt, minMove } });
+}
 const fmtPrice = v => { const a = Math.abs(v); return a === 0 ? "0" : a >= 1 ? v.toFixed(4) : Number(v).toPrecision(4); };
 function bucketOf(hist) {
   const span = hist.length > 1 ? hist[hist.length - 1][0] - hist[0][0] : 60;
@@ -489,19 +524,11 @@ function renderPositions(s) {
       c = CH[id] = { el };
       if (window.LightweightCharts) {
         const box2 = el.querySelector(".lw");
-        c.chart = LightweightCharts.createChart(box2, {
-          height: 180, width: box2.clientWidth || 300,
-          layout: { background: { type: "solid", color: "transparent" }, textColor: cssVar("--muted"), fontSize: 10 },
-          grid: { vertLines: { visible: false }, horzLines: { color: cssVar("--line") } },
-          rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, timeVisible: true, secondsVisible: true },
-          localization: { priceFormatter: fmtPrice, timeFormatter: t => new Date(t * 1000).toLocaleTimeString("de-DE") },
-          handleScroll: false, handleScale: false, crosshair: { mode: 0 },
-        });
-        c.candles = c.chart.addCandlestickSeries({ upColor: "#22c55e", downColor: "#ef4444", borderVisible: false,
-          wickUpColor: "#22c55e", wickDownColor: "#ef4444", priceFormat: { type: "custom", formatter: fmtPrice, minMove: 1e-12 } });
-        c.entry = c.chart.addLineSeries({ color: "#f5b301", lineWidth: 2, lineType: 1, priceLineVisible: false,
+        c.chart = cleanChart(box2, 190, fmtPrice);
+        c.candles = cleanCandles(c.chart, fmtPrice, 1e-12);
+        c.entry = c.chart.addLineSeries({ color: "#f5b301", lineWidth: 1, lineStyle: 2, lineType: 1, priceLineVisible: false,
           lastValueVisible: true, title: "Entry", crosshairMarkerVisible: false, priceFormat: { type: "custom", formatter: fmtPrice, minMove: 1e-12 } });
-        if (window.ResizeObserver) new ResizeObserver(() => c.chart.applyOptions({ width: box2.clientWidth })).observe(box2);
+        if (window.ResizeObserver) new ResizeObserver(() => { if (box2.clientWidth) c.chart.applyOptions({ width: box2.clientWidth }); }).observe(box2);
       }
     }
     if (list.children[idx] !== c.el) list.insertBefore(c.el, list.children[idx] || null);
@@ -560,6 +587,8 @@ function drawWal() {
   if (!pts.length) return;
   const ref = pts[0][1], k = WAL.scrub == null ? pts.length - 1 : Math.min(WAL.scrub, pts.length - 1);
   const v = pts[k][1], ch = v - ref;
+  if (WAL.scrub == null && WAL.shown != null && Math.abs(v - WAL.shown) >= 0.005) flash($("w-total"), v - WAL.shown);
+  if (WAL.scrub == null) WAL.shown = v;
   const [wh, wc] = usd(v).split(CUR.eur ? "," : ".");
   $("w-total").innerHTML = `${esc(wh)}<span class="cents">${CUR.eur ? "," : "."}${esc(wc)}</span>`;
   $("w-chg").textContent = sgn(ch) + usd(ch); $("w-chg").className = ch >= 0 ? "up" : "down";
@@ -648,44 +677,59 @@ function renderWallet(s) {
     sp.className = p.pnl_pct >= 0 ? "up" : "down";
   }
 }
-const COIN = { sel: null, range: "live", cards: {}, order: "" };
+const COIN = { sel: null, cards: {}, order: "", opt: {} };
+try { COIN.opt = JSON.parse(localStorage.getItem("grok_copt") || "{}"); } catch (e) {}
 function coinImg(p) {
   const ini = esc((p.symbol || "?").slice(0, 4).toUpperCase());
   return `<img src="https://dd.dexscreener.com/ds-data/tokens/${esc(p.chain || "solana")}/${esc(p.token)}.png" alt="" onerror="this.parentNode.textContent='${ini}'">`;
 }
+// Kurs wie in der App: $0.0₅3075 statt $0.000003075
+function pxHtml(v) {
+  if (!(v > 0)) return "–";
+  if (v >= 1) return "$" + v.toLocaleString("en-US", { maximumFractionDigits: 4 });
+  if (v >= 0.001) return "$" + v.toPrecision(3);
+  const z = Math.floor(-Math.log10(v)) - 1, dig = Math.round(v * 10 ** (z + 4)).toString().slice(0, 4);
+  return `$0.0<sub>${z}</sub>${dig}`;
+}
+function flash(el, dir) {
+  if (!dir) return;
+  el.classList.remove("flash-up", "flash-down"); void el.offsetWidth;
+  el.classList.add(dir > 0 ? "flash-up" : "flash-down");
+  clearTimeout(el._ft); el._ft = setTimeout(() => el.classList.remove("flash-up", "flash-down"), 700);
+}
+const RANGES = [["live", "LIVE"], ["3600", "1H"], ["14400", "4H"], ["all", "ALL"]];
 function coinCard(p) {
-  const el = document.createElement("div");
+  const el = document.createElement("div"), o = COIN.opt[p.token] || (COIN.opt[p.token] = { r: "live", m: "c" });
   el.className = "card coincard"; el.dataset.t = p.token;
-  el.innerHTML = `<div class="chead"><div class="wimg">${coinImg(p)}</div><h3></h3><div class="cmc"><b class="k-mc">–</b><span>Marktwert</span></div></div>
+  el.innerHTML = `<div class="ctop"><div class="wimg">${coinImg(p)}</div><h3></h3><a class="k-link" target="_blank" rel="noopener">DexScreener ↗</a></div>
+    <div class="cprice"><div><div class="px k-px">–</div><div class="chg k-chg"></div></div><div class="mcap"><b class="k-mc">–</b><span>Marktwert</span></div></div>
     <div class="cchart"></div>
+    <div class="cctl">${RANGES.map(([r, l]) => `<button data-r="${r}" class="${o.r === r ? "on" : ""}">${l}</button>`).join("")}<span class="sep"></span><button data-m="l" class="${o.m === "l" ? "on" : ""}" title="Linie">〰</button><button data-m="c" class="${o.m !== "l" ? "on" : ""}" title="Kerzen">▮▯</button></div>
     <div class="cbox"><div class="r1"><b class="k-val"></b><span class="pl k-pl"></span></div>
       <div class="r2"><span class="k-qty"></span><span class="pp k-pp"></span></div>
       <div class="r3"><span>Eingesetzt <b class="k-inv"></b></span><span>Ø Einstieg <b class="k-entry"></b></span></div></div>
-    <div class="cmeta"><span class="k-held"></span><span><a class="k-link" target="_blank" rel="noopener">DexScreener ↗</a></span></div>`;
+    <div class="cmeta"><span class="k-held"></span></div>`;
   const c = { el, chart: null };
   if (window.LightweightCharts) {
     const box = el.querySelector(".cchart");
-    c.chart = LightweightCharts.createChart(box, {
-      height: 220, width: box.clientWidth || 320,
-      layout: { background: { type: "solid", color: "transparent" }, textColor: cssVar("--muted"), fontSize: 11 },
-      grid: { vertLines: { visible: false }, horzLines: { color: cssVar("--line") } },
-      rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, timeVisible: true, secondsVisible: true },
-      localization: { priceFormatter: v => mc(v), timeFormatter: t => new Date(t * 1000).toLocaleTimeString("de-DE") },
-      handleScroll: false, handleScale: false, crosshair: { mode: 0 },
-    });
-    c.candles = c.chart.addCandlestickSeries({ upColor: "#22c55e", downColor: "#ef4444", borderVisible: false, wickUpColor: "#22c55e", wickDownColor: "#ef4444",
-      priceFormat: { type: "custom", formatter: v => mc(v), minMove: 1 } });
-    c.entry = c.chart.addLineSeries({ color: "#9ca3af", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: true, title: "Ø Einstieg",
+    c.chart = cleanChart(box, 230, v => mc(v));
+    c.candles = cleanCandles(c.chart, v => mc(v), 1);
+    c.line = c.chart.addAreaSeries({ lineColor: "#22c55e", topColor: "rgba(34,197,94,.25)", bottomColor: "rgba(34,197,94,0)", lineWidth: 2,
+      priceLineVisible: true, priceLineStyle: 2, priceLineWidth: 1, visible: false, priceFormat: { type: "custom", formatter: v => mc(v), minMove: 1 } });
+    c.entry = c.chart.addLineSeries({ color: "rgba(156,163,175,.8)", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: true, title: "Ø Einstieg",
       crosshairMarkerVisible: false, priceFormat: { type: "custom", formatter: v => mc(v), minMove: 1 } });
     if (window.ResizeObserver) new ResizeObserver(() => { if (box.clientWidth) c.chart.applyOptions({ width: box.clientWidth }); }).observe(box);
   }
   return c;
 }
 function fillCoin(c, p) {
-  const q = k => c.el.querySelector(".k-" + k);
+  const q = k => c.el.querySelector(".k-" + k), o = COIN.opt[p.token] || { r: "live", m: "c" };
   const ratio = p.entry_price > 0 ? (p.entry_mcap || 0) / p.entry_price : 0;  // Preis -> Marktwert
   const price = p.entry_price * (1 + p.pnl_pct / 100), qty = price > 0 ? p.value_usd / price : 0;
   c.el.querySelector("h3").textContent = p.symbol;
+  if (c.lastPx != null && price !== c.lastPx) { flash(q("px"), price - c.lastPx); flash(q("mc"), price - c.lastPx); }
+  c.lastPx = price;
+  q("px").innerHTML = pxHtml(price);
   q("mc").textContent = mc(ratio ? price * ratio : p.last_mcap);
   q("val").textContent = usd(p.value_usd);
   const pl = p.value_usd + (p.realized_usd || 0) - p.cost_usd;
@@ -696,20 +740,32 @@ function fillCoin(c, p) {
   q("entry").textContent = mc(p.entry_mcap) + " MC";
   q("held").textContent = `gehalten seit ${p.held_min < 60 ? Math.round(p.held_min) + " min" : (p.held_min / 60).toFixed(1) + " h"} · Hoch ${pct(p.peak_pct)}`;
   q("link").href = p.url || "#";
-  if (!c.chart) return;
   let hist = (p.hist || []).filter(x => x[1] > 0);
-  if (!hist.length || !ratio) return;
+  if (!hist.length) return;
   const tEnd = hist[hist.length - 1][0];
-  const span = COIN.range === "live" ? 120 : COIN.range === "all" ? Infinity : +COIN.range;
-  const cut = hist.filter(x => x[0] >= tEnd - span);
-  if (cut.length >= 2) hist = cut;
-  const b = COIN.range === "live" ? 1 : bucketOf(hist);
+  const span = o.r === "live" ? 600 : o.r === "all" ? Infinity : +o.r;
+  const cutH = hist.filter(x => x[0] >= tEnd - span);
+  if (cutH.length >= 2) hist = cutH;
+  const first = hist[0][1], chg = price - first, chp = first ? chg / first * 100 : 0;
+  q("chg").innerHTML = `<span class="${chg >= 0 ? "up" : "down"}">${chg >= 0 ? "▲" : "▼"} ${Math.abs(chp).toFixed(2)}%</span> <span class="lbl">${{ live: "10 min", 3600: "1h", 14400: "4h", all: "seit Kauf" }[o.r] || ""}</span>`;
+  if (!c.chart || !ratio) return;
+  const b = o.r === "live" ? 5 : bucketOf(hist);
   const candles = buildCandles(hist.map(([t, v]) => [t, v * ratio]), b);
   if (!candles.length) return;
-  c.candles.setData(candles);
+  const up = chg >= 0, col = up ? "#22c55e" : "#ef4444";
+  if (o.m === "l") {
+    c.candles.applyOptions({ visible: false });
+    c.line.applyOptions({ visible: true, lineColor: col, topColor: up ? "rgba(34,197,94,.25)" : "rgba(239,68,68,.25)", bottomColor: "rgba(0,0,0,0)", priceLineColor: col });
+    c.line.setData(candles.map(k => ({ time: k.time, value: k.close })));
+  } else {
+    c.line.applyOptions({ visible: false });
+    c.candles.applyOptions({ visible: true });
+    c.candles.setData(candles);
+  }
   const em = p.entry_mcap || p.entry_price * ratio;
   c.entry.setData([{ time: candles[0].time, value: em }, ...(candles.length > 1 ? [{ time: candles[candles.length - 1].time, value: em }] : [])]);
-  if (COIN.range === "live" || c.fit !== COIN.range) { c.chart.timeScale().fitContent(); c.fit = COIN.range; }
+  const key = o.r + o.m;
+  if (o.r === "live" || c.fit !== key) { c.chart.timeScale().fitContent(); c.fit = key; }
 }
 function renderCoin(s) {
   const pos = (s.positions || []).slice().sort((a, b) => b.value_usd - a.value_usd);
@@ -909,11 +965,12 @@ $("w-list").addEventListener("click", ev => {
   const c = COIN.cards[COIN.sel];
   if (c) setTimeout(() => c.el.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
 });
-$("c-ranges").addEventListener("click", ev => {
-  const bt = ev.target.closest("button");
-  if (!bt) return;
-  COIN.range = bt.dataset.r;
-  $("c-ranges").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === bt));
+$("coins").addEventListener("click", ev => {
+  const bt = ev.target.closest(".cctl button"); if (!bt) return;
+  const card = bt.closest(".coincard"), t = card.dataset.t, o = COIN.opt[t] || (COIN.opt[t] = { r: "live", m: "c" });
+  if (bt.dataset.r) o.r = bt.dataset.r; else o.m = bt.dataset.m;
+  card.querySelectorAll(".cctl button").forEach(x => x.classList.toggle("on", x.dataset.r ? x.dataset.r === o.r : x.dataset.m === o.m));
+  try { localStorage.setItem("grok_copt", JSON.stringify(COIN.opt)); } catch (e) {}
   if (COIN.lastPos) renderCoin({ positions: COIN.lastPos });
 });
 $("w-dust").onchange = () => { $("w-list").dataset.ids = ""; lastStatic = 0; tick(); };
