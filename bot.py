@@ -2421,7 +2421,7 @@ class Bot:
                     call(f"{api}/{issue['number']}", {"state": "closed"}, "PATCH")
             except Exception as e:
                 self.log("system", f"Rug-Meldungen von GitHub nicht lesbar: {e}", "error")
-            self.stop_event.wait(30)
+            self.stop_event.wait(self.cfg.get("issue_poll_s", 8))  # KAUF/VERKAUF schnell ausfuehren
 
     # ---------- Dashboard-Daten ----------
     def snapshot(self):
