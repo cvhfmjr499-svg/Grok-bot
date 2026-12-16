@@ -59,8 +59,27 @@ jobs:
             echo "Push fehlgeschlagen, naechster Versuch beim naechsten Speichern"
           }
           # ein Lauf dauert ca. 5 h 40 min (GitHub erlaubt hoechstens 6 h), danach startet sofort der naechste
-          python bot.py --headless --minutes 340 --export docs/data/state.json --export-every 20 &
+          python bot.py --headless --minutes 340 --export docs/data/state.json --export-every 20 --serve-port 8080 &
           BOT=$!
+          # Live-Stand fuer die Handy-Seite: Cloudflare-Tunnel ohne Konto (Adresse wechselt mit jedem Lauf -> docs/data/live.json).
+          # Der Bot bietet darueber nur /api/state zum Lesen an.
+          ( curl -sfL -o /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 \
+              && chmod +x /tmp/cloudflared \
+              && /tmp/cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8080 > /tmp/tunnel.log 2>&1 ) &
+          URL=""
+          for i in $(seq 45); do
+            URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' /tmp/tunnel.log 2>/dev/null | head -1)
+            [ -n "$URL" ] && break
+            sleep 2
+          done
+          if [ -n "$URL" ]; then
+            echo "{\"url\": \"$URL\", \"run_id\": \"$GITHUB_RUN_ID\", \"started\": $(date +%s)}" > docs/data/live.json
+            echo "Live-Stand: $URL/api/state"
+          else
+            echo '{"url": null}' > docs/data/live.json
+            echo "Tunnel nicht gestartet, Handy-Seite nutzt den gespeicherten Stand"
+          fi
+          save force
           n=0
           while kill -0 $BOT 2>/dev/null; do
             sleep 60

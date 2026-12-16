@@ -2545,6 +2545,12 @@ def run_headless(cfg, state_path, args):
     """Laeuft ohne Tastatur und Webserver eine feste Zeit, schreibt regelmaessig Stand und Dashboard-Daten."""
     bot = build_bot(cfg, state_path)
     start_all(bot)
+    if args.serve_port:
+        # Live-Stand fuer die Handy-Seite (ueber einen Tunnel nach aussen, siehe Workflow): nur lesen
+        Handler.bot, Handler.read_only = bot, True
+        srv = ThreadingHTTPServer(("127.0.0.1", args.serve_port), Handler)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        print(f"  Live-Stand auf http://127.0.0.1:{args.serve_port}/api/state", flush=True)
     end = now() + args.minutes * 60
     print(f"  Grok Bot (PAPER) laeuft ohne Bildschirm fuer {args.minutes:.0f} Minuten", flush=True)
     try:
@@ -2581,6 +2587,7 @@ def setup_currency(cfg):
 
 class Handler(BaseHTTPRequestHandler):
     bot = None
+    read_only = False  # GitHub Actions: oeffentlich ueber einen Tunnel erreichbar -> nur Stand lesen, nichts ausloesen
 
     def log_message(self, *a):
         pass
@@ -2590,6 +2597,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(code)
             self.send_header("Content-Type", ctype)
             self.send_header("Cache-Control", "no-store")
+            self.send_header("Access-Control-Allow-Origin", "*")  # Handy-Seite auf GitHub Pages liest den Live-Stand
             self.end_headers()
             self.wfile.write(body)
         except (BrokenPipeError, ConnectionResetError):
@@ -2606,7 +2614,9 @@ class Handler(BaseHTTPRequestHandler):
 
 
     def do_POST(self):
-        if self.path.startswith("/api/rug"):
+        if self.read_only:
+            self.send(403, b"read only", "text/plain")
+        elif self.path.startswith("/api/rug"):
             try:
                 n = int(self.headers.get("Content-Length") or 0)
                 token = json.loads(self.rfile.read(min(n, 4096)) or b"{}").get("token", "")
@@ -2629,6 +2639,7 @@ def main():
     ap.add_argument("--minutes", type=float, default=55, help="mit --headless: so viele Minuten laufen, dann speichern und beenden")
     ap.add_argument("--export", metavar="DATEI", help="Dashboard-Daten regelmaessig als JSON schreiben (z. B. docs/data/state.json)")
     ap.add_argument("--export-every", type=float, default=20, help="Sekunden zwischen zwei Exporten")
+    ap.add_argument("--serve-port", type=int, default=0, help="mit --headless: Live-Stand (nur lesen) auf diesem Port anbieten")
     args = ap.parse_args()
     cfg_path = args.config if os.path.isabs(args.config) else os.path.join(HERE, args.config)
     state_path = STATE_PATH if cfg_path == CONFIG_PATH else os.path.splitext(cfg_path)[0] + "_state.json"

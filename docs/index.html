@@ -568,18 +568,52 @@ function render(s) {
     : `<div class="empty">Noch keine abgeschlossenen Trades.</div>`;
 }
 
-let lastNow = 0;
-async function tick() {
+let lastNow = 0, lastStatic = 0, liveBase = null, liveFails = 0, liveLookup = 0, busy = false;
+// Handy-Seite auf GitHub Pages: der laufende Bot ist ueber einen Tunnel live erreichbar (Adresse in docs/data/live.json,
+// direkt ueber die GitHub-API gelesen, ohne auf Pages zu warten). Geht das nicht, gilt der gespeicherte Stand.
+async function findLive() {
+  if (!window.GROKBOT_REPO || Date.now() - liveLookup < 60000) return;
+  liveLookup = Date.now();
   try {
-    const r = await fetch(window.GROKBOT_API || "/api/state", { cache: "no-store" });
-    const st = await r.json(); lastNow = st.now; render(st);
-    $("dot").className = "dot"; $("livetxt").textContent = window.GROKBOT_API ? "Stand " + new Date(lastNow * 1000).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "Live";
+    const r = await fetch(`https://api.github.com/repos/${window.GROKBOT_REPO}/contents/docs/data/live.json?ref=main`,
+      { headers: { Accept: "application/vnd.github.raw+json" }, cache: "no-store" });
+    const j = await r.json();
+    if (j.url) { liveBase = j.url.replace(/\/$/, ""); liveFails = 0; }
+  } catch (e) {}
+}
+async function getState() {
+  if (!window.GROKBOT_API) return [await (await fetch("/api/state", { cache: "no-store" })).json(), true];
+  if (!liveBase) await findLive();
+  if (liveBase) {
+    try {
+      const c = new AbortController(), to = setTimeout(() => c.abort(), 4000);
+      const r = await fetch(liveBase + "/api/state", { cache: "no-store", signal: c.signal });
+      clearTimeout(to);
+      if (r.ok) { liveFails = 0; return [await r.json(), true]; }
+    } catch (e) {}
+    if (++liveFails >= 3) liveBase = null;  // Lauf vorbei/neu gestartet -> neue Adresse holen
+  }
+  if (Date.now() - lastStatic < (window.GROKBOT_REFRESH_MS || 15000)) return [null, false];
+  lastStatic = Date.now();
+  return [await (await fetch(window.GROKBOT_API, { cache: "no-store" })).json(), false];
+}
+async function tick() {
+  if (busy) return;
+  busy = true;
+  try {
+    const [st, live] = await getState();
+    if (st) {
+      lastNow = st.now; render(st);
+      $("dot").className = "dot";
+      $("livetxt").textContent = live ? "Live" : "Stand " + new Date(lastNow * 1000).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    }
   } catch (e) {
     $("dot").className = "dot off"; $("livetxt").textContent = "Offline";
   }
+  busy = false;
 }
-$("hideRej").onchange = tick;
-tick(); setInterval(tick, window.GROKBOT_REFRESH_MS || 1000);  // Sekundentakt (Handy-Seite auf GitHub: seltener)
+$("hideRej").onchange = () => { lastStatic = 0; tick(); };
+tick(); setInterval(tick, 1000);  // Sekundentakt (live), gespeicherter Stand nur alle 15 s
 </script>
 <script>
 // Tabs fuer das Handy: Uebersicht (links) / Positionen (rechts), auch per Wischen
