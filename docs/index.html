@@ -898,11 +898,11 @@ function fillCoin(c, p) {
     c.candles.applyOptions({ visible: true });
     c.candles.setData(candles);
   }
-  // Kauf/Verkauf als Punkte im Chart wie in der App: gruenes B unter der Kerze, rotes S darueber
+  // Kauf/Verkauf als Punkte im Chart wie in der App: gruen unter der Kerze, rot darueber (ohne Buchstaben)
   const t0 = candles[0].time, t1 = candles[candles.length - 1].time;
   const marks = (p.events || []).filter(([ts]) => ts >= t0 && ts < t1 + b).map(([ts, label]) => {
     const buy = /^(Kauf|Nachkauf|Dip)/.test(label);
-    return { time: Math.floor(ts / b) * b, position: buy ? "belowBar" : "aboveBar", color: buy ? "#22c55e" : "#ef4444", shape: "circle", text: buy ? "B" : "S", size: 1 };
+    return { time: Math.floor(ts / b) * b, position: buy ? "belowBar" : "aboveBar", color: buy ? "#22c55e" : "#ef4444", shape: "circle", size: 1 };
   }).sort((x, y) => x.time - y.time);
   const mk = JSON.stringify(marks) + o.m;
   if (c.mk !== mk) { c.mk = mk; (o.m === "l" ? c.line : c.candles).setMarkers(marks); (o.m === "l" ? c.candles : c.line).setMarkers([]); }
