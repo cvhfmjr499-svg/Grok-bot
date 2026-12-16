@@ -41,8 +41,9 @@ DEX = "https://api.dexscreener.com"
 GECKO_BASE = "https://api.geckoterminal.com/api/v2/networks/"
 GOPLUS = "https://api.gopluslabs.io/api/v1/token_security/{}?contract_addresses={}"
 # DexScreener-chainId -> GoPlus-Chain-ID (EVM); Solana nutzt RugCheck
-CHAIN_NAMES = {"solana": "Solana", "bsc": "BNB Chain", "base": "Base", "robinhood": "Robinhood"}
-GOPLUS_CHAIN = {"bsc": "56", "base": "8453", "robinhood": "4663"}
+CHAIN_NAMES = {"solana": "Solana", "bsc": "BNB Chain", "base": "Base", "robinhood": "Robinhood", "ethereum": "Ethereum",
+               "monad": "Monad", "hyperevm": "Hyperliquid", "arbitrum": "Arbitrum", "polygon": "Polygon", "avalanche": "Avalanche"}
+GOPLUS_CHAIN = {"bsc": "56", "base": "8453", "robinhood": "4663", "ethereum": "1", "arbitrum": "42161", "polygon": "137", "avalanche": "43114"}
 QUOTE_SYMBOLS = {"WETH", "ETH", "WBNB", "BNB", "USDC", "USDT", "DAI", "USD1", "CBBTC", "WBTC", "SOL", "WSOL", "USDE"}
 JUP = "https://lite-api.jup.ag/tokens/v2"
 # Jupiter-Listen: (Pfad, Abfrage alle x Sekunden, Quellen-Name)
@@ -75,9 +76,13 @@ FOMO_SIGNER = "AgmLJBMDCqWynYnQiPCuj9ewsNNsBJXyzoUhD9LJzN51"
 
 def rpc_call(url, method, params, timeout=20):
     body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
-    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", "User-Agent": "grokbot-paper/1.0"})
+    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", "User-Agent": "grokbot-paper/1.0",
+                                                         "Accept-Encoding": "gzip"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read().decode())
+        raw = r.read()
+        if r.headers.get("Content-Encoding") == "gzip":
+            raw = gzip.decompress(raw)
+        return json.loads(raw.decode())
 
 
 class MiniWebSocket:
@@ -355,6 +360,9 @@ class Bot:
         self.learned = {}  # Lehren aus Neustarts: gesperrte Quellen, Runden
         self.chart_cache = {}  # Pool -> (Zeit, chart_stats)
         self.chart_exit = {}  # Token -> Verkaufsgrund aus dem Chart-Check gehaltener Coins
+        self.early = {}  # Mint -> (Zeit, Sniper/Bundler/Dev-Anteile) aus der Solana-RPC
+        self.create_sig = {}  # Pump.fun-Mint -> [Signatur der Erstellung, Zeit] aus dem Live-Stream
+        self.manual_chains = []  # weitere Chains nur fuer Kaeufe von Hand (z. B. base, ethereum), werden beim Start wieder angelegt
         self.load_state()
         if not self.learned and cfg.get("auto_restart", {}).get("initial_blocked"):
             # Lehren aus frueheren Runden (von Hand eingetragen) fuer den ersten Lauf uebernehmen
@@ -392,6 +400,8 @@ class Bot:
             self.token_losses = s.get("token_losses", {})
             self.started_at = s.get("started_at", self.started_at)
             self.learned = s.get("learned") or {}
+            self.manual_chains = s.get("manual_chains") or []
+            self.create_sig = {m: v for m, v in (s.get("create_sig") or {}).items() if now() - v[1] < 8 * 3600}
             self.cfg["start_balance_usd"] = s.get("start_balance_usd", self.cfg["start_balance_usd"])
             self.log("system", f"Stand geladen: {len(self.positions)} offen, {len(self.closed)} Trades")
         except Exception as e:
@@ -408,6 +418,8 @@ class Bot:
                 "token_losses": self.token_losses,
                 "started_at": self.started_at, "start_balance_usd": self.cfg["start_balance_usd"],
                 "learned": self.learned,
+                "create_sig": {m: v for m, v in self.create_sig.items() if now() - v[1] < 8 * 3600},
+                "manual_chains": [b.chain for b in self.family if b.cfg.get("manual_only")] if self is self.family[0] else [],
             }
         # mehrere Threads speichern -> eigene Zwischendatei je Thread und nacheinander ersetzen (sonst FileNotFoundError)
         with self.save_lock:
@@ -1066,6 +1078,16 @@ class Bot:
             with self.lock:
                 self.next_check[token] = now() + 300
             return
+        src0 = str(self.source.get(token, ""))
+        if not info.get("size_usd") and src0 != "Von Hand" and not src0.startswith("Wallet "):
+            why = self.holder_risk(token)  # Sniper/Bundler/Dev-Anteil (ausserhalb des Locks: RugCheck kann dauern)
+            if why:
+                self.log("analyst", f"${sym} nicht gekauft - {why}", "warn")
+                with self.lock:
+                    key = why.split(" (")[0].split(" halt")[0] + " zu viel"
+                    self.stats["kills"][key] = self.stats["kills"].get(key, 0) + 1
+                    self.next_check[token] = now() + 600
+                return
         with self.lock:
             if token in self.positions:
                 return
@@ -1564,6 +1586,7 @@ class Bot:
             "pnl_usd": pnl, "pnl_pct": pnl / cost * 100 if cost else 0, "reason": reason,
             "source": pos.get("source", "?"), "entry_mcap": pos.get("entry_mcap"), "exit_mcap": pos.get("last_mcap"),
             "peak_pct": (pos["peak_price"] / pos["entry_price"] - 1) * 100, "held_min": (now() - pos["opened_at"]) / 60,
+            "chain": self.chain,
         })
         return pnl
 
@@ -1708,6 +1731,8 @@ class Bot:
                             self.next_check[mint] = 0
                         else:
                             self.stats["stream_new"] += 1
+                            if m.get("signature"):
+                                self.create_sig[mint] = [m["signature"], t, m.get("bondingCurveKey")]  # fuer den Sniper/Bundler-Check
                             if m.get("traderPublicKey"):
                                 self.creators[mint] = m["traderPublicKey"]
                             self.source.setdefault(mint, "PP-Neu")
@@ -1725,6 +1750,122 @@ class Bot:
                     ws.close()
             self.stop_event.wait(backoff)
             backoff = min(backoff * 2, 120)
+
+    def early_rpc(self, mint):
+        """Erste Kaeufer eines Coins ueber die Solana-RPC: Kaeufe im Start-Block = Bundler, in den naechsten Bloecken = Sniper.
+        Dazu ihr AKTUELLER Bestand. -> {"bund": %, "snip": %, "dev": %} oder None (unbekannt). 5 min zwischengespeichert."""
+        hr = self.cfg.get("holder_rules", {})
+        hit = self.early.get(mint)
+        if hit and now() - hit[0] < 300:
+            return hit[1]
+        url = hr.get("rpc_url") or self.cfg.get("fomo", {}).get("rpc_url", "https://api.mainnet-beta.solana.com")
+
+        def call(method, params):
+            for attempt in range(3):
+                try:
+                    d = rpc_call(url, method, params, timeout=20)
+                except Exception:
+                    d = {}
+                if "result" in d:
+                    time.sleep(hr.get("rpc_delay_s", 0.15))
+                    return d["result"]
+                if (d.get("error") or {}).get("code") in (-32007, -32009, -32004):
+                    raise RuntimeError("Block uebersprungen")  # kein Fehler: in diesem Slot gab es keinen Block
+                time.sleep(1.5 * (attempt + 1))  # Rate-Limit der oeffentlichen RPC
+            raise RuntimeError(f"RPC {method} fehlgeschlagen")
+
+        res = None
+        try:
+            tx_opt = {"encoding": "jsonParsed", "maxSupportedTransactionVersion": 1}
+            dev, s0 = None, None
+            cs = self.create_sig.get(mint)
+            if cs:  # Erstellung live gesehen: Start-Block direkt aus der Signatur
+                tx = call("getTransaction", [cs[0], tx_opt])
+                if tx:
+                    s0 = tx.get("slot")
+                    keys = ((tx.get("transaction") or {}).get("message") or {}).get("accountKeys") or []
+                    dev = keys[0].get("pubkey") if keys and isinstance(keys[0], dict) else None
+            if s0 is None:  # sonst bis zur aeltesten Transaktion zurueckblaettern (nur bei wenig Handel moeglich)
+                sigs, before = [], None
+                for _ in range(hr.get("max_pages", 5)):
+                    opt = {"limit": 1000}
+                    if before:
+                        opt["before"] = before
+                    page = call("getSignaturesForAddress", [mint, opt]) or []
+                    sigs += page
+                    if len(page) < 1000:
+                        break
+                    before = page[-1]["signature"]
+                else:
+                    raise RuntimeError("Start nicht gefunden (zu viel Handel, Erstellung nicht live gesehen)")
+                if not sigs:
+                    raise RuntimeError("keine Transaktionen")
+                first = min(sigs, key=lambda x: x["slot"])
+                s0 = first["slot"]
+                tx = call("getTransaction", [first["signature"], tx_opt]) or {}
+                keys = ((tx.get("transaction") or {}).get("message") or {}).get("accountKeys") or []
+                dev = keys[0].get("pubkey") if keys and isinstance(keys[0], dict) else None
+            # Bonding-Kurve/Pool bekommt beim Start fast alle Tokens: das sind keine Kaeufer
+            skip = {cs[2]} if cs and len(cs) > 2 and cs[2] else set()
+            kind = {}
+            for slot in range(s0, s0 + hr.get("sniper_slots", 10) + 1):  # Start-Block + die naechsten ~4 Sekunden
+                try:
+                    blk = call("getBlock", [slot, {"encoding": "jsonParsed", "transactionDetails": "accounts", "rewards": False,
+                                                   "maxSupportedTransactionVersion": 1}])
+                except RuntimeError:
+                    continue  # uebersprungener Block
+                for txb in (blk or {}).get("transactions") or []:
+                    meta = txb.get("meta") or {}
+                    if meta.get("err"):
+                        continue
+                    bal = {}
+                    for side, sign in (("preTokenBalances", -1), ("postTokenBalances", 1)):
+                        for b in meta.get(side) or []:
+                            if b.get("mint") == mint and b.get("owner"):
+                                bal[b["owner"]] = bal.get(b["owner"], 0) + sign * fnum((b.get("uiTokenAmount") or {}).get("uiAmount"))
+                    for owner, delta in bal.items():
+                        if delta >= 5e8:  # >= halbe Menge auf einmal = Bonding-Kurve/Pool, kein Kaeufer
+                            skip.add(owner)
+                        elif delta > 0 and owner != dev and owner not in kind and owner not in skip:
+                            kind[owner] = "b" if slot == s0 else "s"
+            supply = fnum((call("getTokenSupply", [mint]) or {}).get("value", {}).get("uiAmount"))
+            if supply <= 0:
+                raise RuntimeError("Menge unbekannt")
+            hold = {}
+            kind = {w: k for w, k in kind.items() if w not in skip}
+            for w in [w for w in kind][:hr.get("max_wallets", 40)] + ([dev] if dev else []):
+                accs = (call("getTokenAccountsByOwner", [w, {"mint": mint}, {"encoding": "jsonParsed"}]) or {}).get("value") or []
+                hold[w] = sum(fnum(((((a.get("account") or {}).get("data") or {}).get("parsed") or {}).get("info") or {})
+                                   .get("tokenAmount", {}).get("uiAmount")) for a in accs)
+            pct = lambda k: sum(v for w, v in hold.items() if kind.get(w) == k) / supply * 100
+            res = {"bund": pct("b"), "snip": pct("s"), "dev": hold.get(dev, 0) / supply * 100 if dev else None,
+                   "n_bund": sum(1 for k in kind.values() if k == "b"), "n_snip": sum(1 for k in kind.values() if k == "s")}
+        except Exception as e:
+            self.log("analyst", f"Sniper/Bundler-Check {mint[:6]}...: {e}", "warn")
+        self.early[mint] = (now(), res)
+        return res
+
+    def holder_risk(self, token):
+        """Regel (16.12.): nicht kaufen, wenn Sniper > 1 %, Bundler > 1 % oder der Dev > 3 % halten. -> Grund oder None"""
+        hr = self.cfg.get("holder_rules", {})
+        if not hr.get("enabled", True) or self.chain != "solana":
+            return None
+        dev, e = None, self.early_rpc(token)
+        if e:
+            if e["bund"] > hr.get("max_bundler_pct", 1):
+                return f"Bundler halten {e['bund']:.1f}% (max {hr.get('max_bundler_pct', 1)}%)"
+            if e["snip"] > hr.get("max_sniper_pct", 1):
+                return f"Sniper halten {e['snip']:.1f}% (max {hr.get('max_sniper_pct', 1)}%)"
+            dev = e.get("dev")
+        rc = self.rugcheck(token) or {}
+        sup, cb = fnum((rc.get("token") or {}).get("supply")), rc.get("creatorBalance")
+        if sup > 0 and cb is not None:
+            dev = max(dev or 0, fnum(cb) / sup * 100)
+        if dev is not None and dev > hr.get("max_dev_pct", 3):
+            return f"Dev haelt {dev:.1f}% (max {hr.get('max_dev_pct', 3)}%)"
+        if not e and hr.get("require_known"):
+            return "Sniper/Bundler-Check nicht moeglich"
+        return None
 
     def wallet_watch_loop(self):
         """Wallets bestimmter Trader beobachten (z. B. Numerooo0 laut Kolscan) bis zu einem Enddatum.
@@ -2403,6 +2544,9 @@ class Bot:
             self.stop_event.wait(self.cfg["risk_interval_s"])
 
     def start(self):
+        if self.cfg.get("manual_only"):  # Chain nur fuer Kaeufe von Hand: kein Scout, nur Kurse/Verkaeufe der gehaltenen Coins
+            threading.Thread(target=self.risk_loop, daemon=True).start()
+            return
         for fn in (self.scout_loop, self.risk_loop, self.fomo_loop, self.stream_loop, self.chart_watch_loop, self.hot_loop, self.after_exit_loop,
                    self.wallet_watch_loop, self.live_price_loop):
             threading.Thread(target=fn, daemon=True).start()
@@ -2438,8 +2582,21 @@ class Bot:
     def manual_buy(self, token, usd, who="dir"):
         """Kauf von Hand (Issue "KAUF <Adresse> <Dollar>"): fester Betrag, normale Ausstiegsregeln danach."""
         token = (token or "").strip()
-        if not re.fullmatch(r"[1-9A-HJ-NP-Za-km-z]{32,44}", token):
+        if not re.fullmatch(r"[1-9A-HJ-NP-Za-km-z]{32,44}|0x[0-9a-fA-F]{40}", token):
             return False, "Das ist keine gueltige Coin-Adresse."
+        if self is self.family[0] and token.startswith("0x"):
+            # EVM-Adresse (Base, Ethereum, BNB, Monad, Robinhood, Hyperliquid ...): Chain ueber DexScreener finden
+            try:
+                pairs = (http_json(f"{DEX}/latest/dex/tokens/{token}") or {}).get("pairs") or []
+            except Exception as e:
+                return False, f"DexScreener nicht erreichbar ({e})."
+            pairs = [x for x in pairs if (x.get("baseToken") or {}).get("address", "").lower() == token.lower()]
+            if not pairs:
+                return False, "Coin auf DexScreener nicht gefunden."
+            best = max(pairs, key=lambda x: fnum((x.get("liquidity") or {}).get("usd")))
+            ch = best.get("chainId")
+            other = next((b for b in self.family if b.chain == ch), None) or self.add_manual_chain(ch)
+            return other.manual_buy(best["baseToken"]["address"], usd, who)
         p = self.fetch_pairs([token]).get(token)
         if not p:
             return False, "Coin auf DexScreener nicht gefunden."
@@ -2461,9 +2618,31 @@ class Bot:
             pos["hold"] = True  # von Hand gekauft -> halten, kein Stop-Loss/Take-Profit
         return True, f"${sym} fuer {pos['cost_usd']:,.2f} $ gekauft bei {mcap:,.0f} $ Marktwert. Wird gehalten (kein Stop-Loss), Verkauf nur per Issue \"VERKAUF <Adresse>\"."
 
+    def add_manual_chain(self, chain, start=True):
+        """Weitere Chain nur fuer Kaeufe von Hand anlegen (gleiche Kasse). Wird gespeichert und beim Start wieder angelegt."""
+        sub_cfg = json.loads(json.dumps(self.cfg))
+        sub_cfg.update(chain=chain, extra_chains=[], manual_only=True)
+        sub = Bot(sub_cfg, chain_state_path(self.state_path, chain), CHAIN_NAMES.get(chain, chain))
+        self.join_chain(sub)
+        if start:
+            sub.start()
+            self.log("system", f"Neue Chain fuer Kaeufe von Hand: {CHAIN_NAMES.get(chain, chain)}")
+        return sub
+
+    def owner_of(self, token):
+        """(Bot, Adresse) der Familie, der die Position haelt (EVM-Adressen ohne Gross/Klein). Sonst (self, token)."""
+        for b in self.family:
+            for k in list(b.positions):
+                if k == token or (token.startswith("0x") and k.lower() == token.lower()):
+                    return b, k
+        return self, token
+
     def manual_sell(self, token, who="dir"):
         """Verkauf von Hand (Issue "VERKAUF <Adresse>"): Position sofort verkaufen und 24 h nicht wieder kaufen."""
         token = (token or "").strip()
+        b, token = self.owner_of(token)
+        if b is not self:
+            return b.manual_sell(token, who)
         with self.lock:
             pos = self.positions.get(token)
             self.cooldown[token] = now() + 24 * 3600
@@ -2476,6 +2655,9 @@ class Bot:
     def manual_scale_out(self, token, steps=10, minutes=10):
         """Langsam verkaufen (Issue "LANGSAM <Adresse> [Stuecke] [Minuten]"): alle x Minuten ein gleich grosses Stueck."""
         token = (token or "").strip()
+        b, token = self.owner_of(token)
+        if b is not self:
+            return b.manual_scale_out(token, steps, minutes)
         steps, minutes = int(min(max(steps, 2), 50)), float(min(max(minutes, 1), 240))
         with self.lock:
             pos = self.positions.get(token)
@@ -2512,16 +2694,17 @@ class Bot:
                     if (issue.get("user") or {}).get("login", "").lower() != owner:
                         continue  # fremde Meldungen ignorieren (oeffentliches Repo)
                     text = title + " " + (issue.get("body") or "")
-                    m = re.search(r"[1-9A-HJ-NP-Za-km-z]{32,44}|0x[0-9a-fA-F]{40}", text)
+                    m = re.search(r"0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44}", text)
+                    rest = title.replace(m.group(0), " ") if m else title  # Zahlen (Betrag, Stuecke) ohne die Adresse lesen
                     if kind == "RUG":
                         ok, msg = self.report_rug(m.group(0) if m else "", "dir (Handy)")
                     elif kind == "LANGSAM":
-                        nums = [float(x) for x in re.findall(r"(?<![1-9A-HJ-NP-Za-km-z])(\d+)(?![1-9A-HJ-NP-Za-km-z])", title)]
+                        nums = [float(x) for x in re.findall(r"\b(\d+)\b", rest)]
                         ok, msg = self.manual_scale_out(m.group(0) if m else "", *(nums[:2] or [10, 10]))
                     elif kind in ("VERKAUF", "SELL"):
                         ok, msg = self.manual_sell(m.group(0) if m else "")
                     else:
-                        amt = re.search(r"(?<![1-9A-HJ-NP-Za-km-z])(\d+(?:[.,]\d+)?)\s*(?:\$|usd|dollar)?\s*$", title.strip(), re.I)
+                        amt = re.search(r"\b(\d+(?:[.,]\d+)?)\s*(?:\$|usd|dollar)?\s*$", rest.strip(), re.I)
                         usd = float(amt.group(1).replace(",", ".")) if amt else 500.0
                         ok, msg = self.manual_buy(m.group(0) if m else "", usd)
                     call(f"{api}/{issue['number']}/comments", {"body": ("✅ " if ok else "⚠️ ") + msg}, "POST")
@@ -2637,6 +2820,9 @@ def build_bot(cfg, state_path):
         sub_cfg["extra_chains"] = []
         sub = Bot(sub_cfg, chain_state_path(state_path, chain), CHAIN_NAMES.get(chain, chain))
         bot.join_chain(sub)
+    for chain in bot.manual_chains:  # Chains, auf denen von Hand gekauft wurde (z. B. Base)
+        if chain not in [b.chain for b in bot.family]:
+            bot.add_manual_chain(chain, start=False)
     return bot
 
 

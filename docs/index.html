@@ -256,7 +256,7 @@
     <div class="card" id="buy-card" style="display:none">
       <h2>Kaufen von Hand</h2>
       <div class="sub" style="margin:-6px 0 6px">Coin-Adresse einfügen und Betrag wählen, dann auf GitHub „Create“ tippen. Der Bot kauft in ca. 10 s und hält den Coin ohne Stop-Loss, bis du auf „Verkaufen“ tippst.</div>
-      <div class="buyrow"><input id="buyaddr" placeholder="Coin-Adresse (CA)" autocomplete="off" autocapitalize="off" spellcheck="false"><input id="buyamt" class="amt" type="number" min="5" step="50" value="500"><button class="buybtn" id="buybtn">Kaufen</button></div>
+      <div class="buyrow"><input id="buyaddr" placeholder="Coin-Adresse (Solana oder 0x…)" autocomplete="off" autocapitalize="off" spellcheck="false"><input id="buyamt" class="amt" type="number" min="5" step="50" value="500"><button class="buybtn" id="buybtn">Kaufen</button></div>
     </div>
 
     <div class="card">
@@ -590,7 +590,7 @@ function renderPositions(s) {
     if (list.children[idx] !== c.el) list.insertBefore(c.el, list.children[idx] || null);
     const a = c.el.querySelector(".top a"); a.href = p.url || "#"; a.textContent = "$" + p.symbol;
     if (p.chain && p.chain !== "solana" && !a.nextElementSibling?.classList.contains("chaintag"))
-      a.insertAdjacentHTML("afterend", `<span class="chaintag">${esc({ robinhood: "Robinhood", bsc: "BNB", base: "Base" }[p.chain] || p.chain)}</span>`);
+      a.insertAdjacentHTML("afterend", `<span class="chaintag">${esc({ robinhood: "Robinhood", bsc: "BNB", base: "Base", ethereum: "Ethereum", monad: "Monad", hyperevm: "Hyperliquid", arbitrum: "Arbitrum" }[p.chain] || p.chain)}</span>`);
     const pn = c.el.querySelector(".pnl"); pn.textContent = pct(p.pnl_pct); pn.className = "pnl " + (p.pnl_pct >= 0 ? "up" : "down");
     c.el.querySelector(".info").innerHTML = cardInfo(p);
     if (!c.chart) { c.el.querySelector(".lw").innerHTML = posChart(p); return; }
@@ -1147,7 +1147,7 @@ tick(); setInterval(tick, 1000);  // Sekundentakt (live), gespeicherter Stand nu
   document.getElementById("buy-card").style.display = "";
   document.getElementById("buybtn").onclick = () => {
     const ca = document.getElementById("buyaddr").value.trim(), amt = Math.round(+document.getElementById("buyamt").value || 0);
-    if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(ca)) { alert("Das ist keine gültige Solana-Adresse."); return; }
+    if (!/^([1-9A-HJ-NP-Za-km-z]{32,44}|0x[0-9a-fA-F]{40})$/.test(ca)) { alert("Das ist keine gültige Coin-Adresse (Solana oder 0x… für Base, Ethereum, BNB, Monad, Robinhood, Hyperliquid …)."); return; }
     if (amt < 5) { alert("Mindestens 5 $."); return; }
     issue(`KAUF ${ca} ${amt}`, `Kauf von Hand über die Handy-Seite: ${amt} $ Spielgeld.\n\nEinfach auf "Create" tippen. Der Bot kauft in ca. 10 Sekunden und antwortet hier.`);
     document.getElementById("buyaddr").value = "";

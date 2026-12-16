@@ -290,5 +290,17 @@
   "vault": {
     "enabled": true,
     "note": "Gewinn jedes Verkaufs kommt in den Tresor und wird nie wieder zum Traden benutzt (16.12. auf Wunsch)."
+  },
+  "holder_rules": {
+    "enabled": true,
+    "max_sniper_pct": 1,
+    "max_bundler_pct": 1,
+    "max_dev_pct": 3,
+    "require_known": true,
+    "sniper_slots": 10,
+    "max_pages": 5,
+    "max_wallets": 40,
+    "rpc_delay_s": 0.15,
+    "note": "16.12. auf Wunsch: nicht kaufen, wenn Sniper > 1 %, Bundler > 1 % oder Dev > 3 % halten (aktueller Bestand). Bundler = Kauf im Start-Block, Sniper = Kauf in den naechsten 10 Bloecken (~4 s). Kaeufe von Hand sind ausgenommen."
   }
 }
