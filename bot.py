@@ -2363,6 +2363,18 @@ class Bot:
             return False, f"${sym}: Kauf nicht ausgefuehrt (siehe Log)."
         return True, f"${sym} fuer {pos['cost_usd']:,.2f} $ gekauft bei {mcap:,.0f} $ Marktwert."
 
+    def manual_sell(self, token, who="dir"):
+        """Verkauf von Hand (Issue "VERKAUF <Adresse>"): Position sofort verkaufen und 24 h nicht wieder kaufen."""
+        token = (token or "").strip()
+        with self.lock:
+            pos = self.positions.get(token)
+            self.cooldown[token] = now() + 24 * 3600
+        if not pos:
+            return False, "Keine offene Position mit dieser Adresse (24 h Kaufsperre gesetzt)."
+        self.sell(token, f"Verkauf von Hand ({who})")
+        last = next((c for c in reversed(self.closed) if c["token"] == token), None)
+        return True, f"${pos['symbol']} verkauft" + (f": {last['pnl_usd']:+.2f} $ ({last['pnl_pct']:+.1f}%)" if last else "") + ", 24 h Kaufsperre."
+
     def github_reports_loop(self):
         """Auf GitHub (Actions): Rug-Meldungen von der Handy-Seite kommen als Issue "RUG <Adresse>".
         Nur Meldungen des Repo-Besitzers zaehlen; danach antwortet der Bot im Issue und schliesst es."""
@@ -2382,7 +2394,7 @@ class Bot:
                 for issue in call(api + "?state=open&per_page=30"):
                     title = (issue.get("title") or "").strip()
                     kind = title.upper().split(" ")[0]
-                    if issue.get("pull_request") or kind not in ("RUG", "KAUF", "BUY"):
+                    if issue.get("pull_request") or kind not in ("RUG", "KAUF", "BUY", "VERKAUF", "SELL"):
                         continue
                     if (issue.get("user") or {}).get("login", "").lower() != owner:
                         continue  # fremde Meldungen ignorieren (oeffentliches Repo)
@@ -2390,6 +2402,8 @@ class Bot:
                     m = re.search(r"[1-9A-HJ-NP-Za-km-z]{32,44}|0x[0-9a-fA-F]{40}", text)
                     if kind == "RUG":
                         ok, msg = self.report_rug(m.group(0) if m else "", "dir (Handy)")
+                    elif kind in ("VERKAUF", "SELL"):
+                        ok, msg = self.manual_sell(m.group(0) if m else "")
                     else:
                         amt = re.search(r"(?<![1-9A-HJ-NP-Za-km-z])(\d+(?:[.,]\d+)?)\s*(?:\$|usd|dollar)?\s*$", title.strip(), re.I)
                         usd = float(amt.group(1).replace(",", ".")) if amt else 500.0
