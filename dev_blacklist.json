@@ -2258,5 +2258,14 @@
   "chain": "solana",
   "ts": 1797379058.9094543,
   "reason": "von dir als Rug gemeldet"
+ },
+ "HgvWP5qrpMH9gr5cCNj58h9uN3sAw5EwNQfNGCFcbMzH": {
+  "symbol": "6-7",
+  "name": "Model 6-7",
+  "token": "AW2Ns75v81HqH7QWTJXWDbsgbVBtrcjLdvEPXhs2pump",
+  "chain": "solana",
+  "ts": 1797380852.2571244,
+  "reason": "Soft-Rug-Alarm: Insider halten jetzt 50% (Rug-Gefahr)",
+  "pnl_pct": -83.8
  }
 }
