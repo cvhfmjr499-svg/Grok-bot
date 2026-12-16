@@ -859,7 +859,7 @@ function coinCard(p) {
 }
 function fillCoin(c, p) {
   const q = k => c.el.querySelector(".k-" + k), o = COIN.opt[p.token] || { r: "live", m: "c" };
-  const ratio = p.entry_price > 0 ? (p.entry_mcap || 0) / p.entry_price : 0;  // Preis -> Marktwert
+  const ratio = p.mc_ratio || (p.entry_price > 0 ? (p.entry_mcap || 0) / p.entry_price : 0);  // Preis -> Marktwert (echte Umlaufmenge)
   const price = p.entry_price * (1 + p.pnl_pct / 100), qty = price > 0 ? p.value_usd / price : 0;
   c.el.querySelector("h3").textContent = p.symbol;
   if (c.lastPx != null && price !== c.lastPx) { flash(q("px"), price - c.lastPx); flash(q("mc"), price - c.lastPx); }
@@ -872,7 +872,7 @@ function fillCoin(c, p) {
   q("qty").textContent = `${fmtQty(qty)} ${p.symbol}`;
   q("pp").textContent = (p.pnl_pct >= 0 ? "▲ " : "▼ ") + Math.abs(p.pnl_pct).toFixed(2) + "%"; q("pp").className = "pp k-pp " + (p.pnl_pct >= 0 ? "up" : "down");
   q("inv").textContent = usd(p.cost_usd);
-  q("entry").textContent = mc(p.entry_mcap) + " MC";
+  q("entry").textContent = mc(ratio ? p.entry_price * ratio : p.entry_mcap) + " MC";
   q("held").textContent = `gehalten seit ${p.held_min < 60 ? Math.round(p.held_min) + " min" : (p.held_min / 60).toFixed(1) + " h"} · Hoch ${pct(p.peak_pct)}`;
   q("link").href = p.url || "#";
   q("tag").textContent = p.sold_pct ? `💰 ${p.sold_pct}% verkauft` : p.sold_pct === 0 ? "ab +20% Teilverkauf" : "";
@@ -898,7 +898,7 @@ function fillCoin(c, p) {
     c.candles.applyOptions({ visible: true });
     c.candles.setData(candles);
   }
-  const em = p.entry_mcap || p.entry_price * ratio;
+  const em = p.entry_price * ratio;  // Durchschnitts-Einstieg (nach Nachkaeufen) als Marktwert
   c.entry.setData([{ time: candles[0].time, value: em }, ...(candles.length > 1 ? [{ time: candles[candles.length - 1].time, value: em }] : [])]);
   const key = o.r + o.m;
   if (o.r === "live" || c.fit !== key) {  // mind. 40 Kerzen breit: wenige Kerzen werden sonst riesig

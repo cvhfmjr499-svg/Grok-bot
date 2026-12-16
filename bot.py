@@ -1233,6 +1233,8 @@ class Bot:
                             pos.setdefault("entry_depth", dep)
                         pos["peak_price"] = max(pos["peak_price"], pos["last_price"])
                         pos["last_mcap"] = fnum(p.get("marketCap") or p.get("fdv"), pos.get("last_mcap") or 0)
+                        if pos["last_mcap"] > 0 and dex_price > 0:
+                            pos["mc_ratio"] = pos["last_mcap"] / dex_price  # Preis -> Marktwert (Umlaufmenge), fuer Live-Marktwert jede Sekunde
                         m5 = (p.get("txns") or {}).get("m5") or {}
                         b5, s5 = fnum(m5.get("buys")), fnum(m5.get("sells"))
                         rw = r.get("rugwatch", {})
@@ -1303,7 +1305,7 @@ class Bot:
                         g = (pos["last_price"] / pos["entry_price"] - 1) * 100 if pos["entry_price"] else -100
                         if mo.get("mc_steps") and pos.get("entry_mcap") and pos.get("first_entry_price") and pos["qty"] > 0:
                             # Marktwert-Marken (z. B. Freefall 200k/300k/400k/500k): je Marke 35 % vom Gewinn verkaufen
-                            mc_now = pos["entry_mcap"] * pos["last_price"] / pos["first_entry_price"]
+                            mc_now = pos["last_price"] * pos["mc_ratio"] if pos.get("mc_ratio") else pos["entry_mcap"] * pos["last_price"] / pos["first_entry_price"]
                             done_mc = pos.setdefault("mc_done", [])
                             hit = [m for m in sorted(mo["mc_steps"]) if mc_now >= m and m not in done_mc]
                             if hit:
@@ -2846,7 +2848,8 @@ class Bot:
                     "peak_pct": (p["peak_price"] / p["entry_price"] - 1) * 100,
                     "held_min": (now() - p["opened_at"]) / 60,
                     "entry_mcap": p.get("entry_mcap") or (p.get("info") or {}).get("mcap"),
-                    "last_mcap": p.get("last_mcap") or (p.get("entry_mcap") or (p.get("info") or {}).get("mcap") or 0) * p["last_price"] / p["entry_price"],
+                    "last_mcap": p["last_price"] * p["mc_ratio"] if p.get("mc_ratio") else p.get("last_mcap") or (p.get("entry_mcap") or (p.get("info") or {}).get("mcap") or 0) * p["last_price"] / p["entry_price"],
+                    "mc_ratio": p.get("mc_ratio"),
                     "entry_price": p["entry_price"], "adds": p.get("adds", 0) + p.get("dip_adds", 0), "dip_adds": p.get("dip_adds", 0), "partial_done": p.get("partial_done", False),
                     "partial_level": p.get("partial_level", 1 if p.get("partial_done") else 0), "realized_usd": p.get("realized_usd", 0), "hold": bool(p.get("hold")),
                     "scale": [p["scale_out"].get("done", 0), p["scale_out"]["steps"], p["scale_out"].get("next", 0)] if p.get("scale_out") else None,
