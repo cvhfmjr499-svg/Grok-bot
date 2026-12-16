@@ -1301,6 +1301,21 @@ class Bot:
                         pos["hold"] = True
                     if so and so.get("min_pnl") is not None:
                         g = (pos["last_price"] / pos["entry_price"] - 1) * 100 if pos["entry_price"] else -100
+                        if mo.get("mc_steps") and pos.get("entry_mcap") and pos.get("first_entry_price") and pos["qty"] > 0:
+                            # Marktwert-Marken (z. B. Freefall 200k/300k/400k/500k): je Marke 35 % vom Gewinn verkaufen
+                            mc_now = pos["entry_mcap"] * pos["last_price"] / pos["first_entry_price"]
+                            done_mc = pos.setdefault("mc_done", [])
+                            hit = [m for m in sorted(mo["mc_steps"]) if mc_now >= m and m not in done_mc]
+                            if hit:
+                                done_mc.append(hit[0])  # eine Marke pro Durchlauf, die naechste im naechsten
+                                value = pos["qty"] * pos["last_price"]
+                                profit = value - pos["cost_usd"]
+                                if profit > 0:
+                                    usd = profit * mo.get("mc_sell_profit_pct", 35) / 100
+                                    pnl = self.sell_part(token, pos, min(usd / value, 1), f"Marktwert {hit[0] / 1000:,.0f}k erreicht: {mo.get('mc_sell_profit_pct', 35)}% vom Gewinn verkauft", f"{hit[0] / 1000:,.0f}k")
+                                    if so.get("qty0"):
+                                        so["sold_pct"] = round((1 - pos["qty"] / so["qty0"]) * 100)
+                                    self.log("banker", f"MARKE ${pos['symbol']}: {hit[0] / 1000:,.0f}k Marktwert - fuer {usd:,.0f} $ verkauft ({pnl:+,.2f} $ Gewinn)", "win")
                         if g >= so["min_pnl"] - 1e-6 and now() >= so.get("next", 0) and pos["qty"] > 0:
                             lo_, hi_ = mo.get("piece_min_pct", 5), mo.get("piece_max_pct", 15)
                             f = min(max(lo_ + (g - so["min_pnl"]) * (hi_ - lo_) / max(mo.get("piece_max_at_pct", 100) - so["min_pnl"], 1), lo_), hi_) / 100
