@@ -2357,5 +2357,14 @@
   "ts": 1797441577.4178314,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($8.0 pro Trade bei 7029 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": 2.9
+ },
+ "0x28d15A7238B814f5b04E7a5F87aC498ba511f199": {
+  "symbol": "RH",
+  "name": "RH",
+  "token": "0x56b91693a0eF62bdbE0c64F60091b30650c000dC",
+  "chain": "robinhood",
+  "ts": 1797445079.7209623,
+  "reason": "Stop-Loss eigener Kauf -55% (Grenze -50%)",
+  "pnl_pct": -56.6
  }
 }
