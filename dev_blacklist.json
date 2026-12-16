@@ -2303,5 +2303,14 @@
   "ts": 1797385826.763644,
   "reason": "Verkauf von Hand (dir)",
   "pnl_pct": -49.4
+ },
+ "B8pduZVmajjJckn7D14wCGo1rDk6UkoKow9zrSmXtUNk": {
+  "symbol": "OMNI",
+  "name": "Omnibus",
+  "token": "3VHH1zAvjLKDpZ9andwPx8Dq7xXbe8TfrfEu7ZeBpump",
+  "chain": "solana",
+  "ts": 1797385867.1257014,
+  "reason": "Verkauf von Hand (dir)",
+  "pnl_pct": -50.2
  }
 }
