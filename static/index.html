@@ -111,6 +111,15 @@
   .split { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, .8fr) minmax(0, .9fr); gap: 14px; align-items: start; }
   .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .col.right, .col.wallet, .col.coin { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow-y: auto; border-radius: 20px; }
+  .wbal { font-size: 40px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .wbal .cents { color: var(--muted); }
+  .wchg { font-size: 15px; margin: 2px 0 6px; } .wchg span { color: var(--muted); }
+  .wspark { position: relative; height: 90px; margin: 4px 0 10px; }
+  .wspark svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .wspark i { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(34,197,94,.25); display: none; }
+  .wspark i.down { background: var(--red); box-shadow: 0 0 0 4px rgba(239,68,68,.25); }
+  .coincard { scroll-margin-top: 10px; }
+  .coinbar { position: sticky; top: 0; z-index: 2; padding-bottom: 6px; } .coinbar .cranges { margin-bottom: 0; }
   .wtot { display: flex; align-items: center; gap: 12px; margin: 2px 0 10px; }
   .wtot .ico { width: 44px; height: 44px; border-radius: 50%; background: var(--line); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; }
   .wtot b { display: block; font-size: 24px; }
@@ -263,25 +272,18 @@
     </div>
     <div class="col wallet">
       <div class="card">
-        <div class="wtot"><div class="ico">$</div><div><span>Kontostand</span><b id="w-total">$0</b></div></div>
+        <div class="wbal" id="w-total">$0<span class="cents">.00</span></div>
+        <div class="wchg"><b id="w-chg">+$0</b> <span id="w-chgl">24h</span></div>
+        <div class="wspark"><svg id="w-spark" viewBox="0 0 400 90" preserveAspectRatio="none"></svg><i id="w-dot"></i></div>
         <div class="wsum"><span>Cash <b id="w-cash">$0</b></span><span>In Coins <b id="w-inv">$0</b></span><span>Offen <b id="w-open">+$0</b></span></div>
         <h2 style="margin-top:10px">Positionen <small id="w-count"></small> <label class="toggle"><input type="checkbox" id="w-dust" checked> Staub ausblenden</label></h2>
         <div id="w-list"></div>
       </div>
     </div>
     <div class="col coin">
-      <div class="card" id="coin-card">
-        <div class="chead"><div class="wimg" id="c-img"></div><h3 id="c-name">–</h3><div class="cmc"><b id="c-mc">–</b><span>Marktwert</span></div></div>
-        <div class="cchart" id="c-chart"></div>
-        <div class="cranges" id="c-ranges"><button data-r="live" class="on">LIVE</button><button data-r="300">5M</button><button data-r="3600">1H</button><button data-r="14400">4H</button><button data-r="all">ALL</button></div>
-        <div class="cbox">
-          <div class="r1"><b id="c-val">$0</b><span class="pl" id="c-pl">+$0</span></div>
-          <div class="r2"><span id="c-qty">–</span><span class="pp" id="c-pp">–</span></div>
-          <div class="r3"><span>Eingesetzt <b id="c-inv">$0</b></span><span>Ø Einstieg <b id="c-entry">–</b></span></div>
-        </div>
-        <div class="cmeta"><span id="c-held">–</span><span><a id="c-link" target="_blank" rel="noopener">DexScreener ↗</a></span></div>
-        <div class="empty" id="c-empty" style="display:none">Keine offene Position. Tippe in „Wallet“ auf einen Coin.</div>
-      </div>
+      <div class="card coinbar"><h2>Alle Coins <small id="c-count"></small></h2>
+        <div class="cranges" id="c-ranges"><button data-r="live" class="on">LIVE</button><button data-r="300">5M</button><button data-r="3600">1H</button><button data-r="14400">4H</button><button data-r="all">ALL</button></div></div>
+      <div id="coins"><div class="card empty" id="c-empty">Keine offene Position.</div></div>
     </div>
   </div>
   <div class="note">Paper-Trading mit Spielgeld auf echten DexScreener-Kursen. Slippage und Gebühren sind simuliert, echte Ergebnisse können schlechter ausfallen.</div>
@@ -540,7 +542,24 @@ function fmtQty(q) {
 function renderWallet(s) {
   const pos = (s.positions || []).slice().sort((a, b) => b.value_usd - a.value_usd);
   const inv = pos.reduce((t, p) => t + p.value_usd, 0), cost = pos.reduce((t, p) => t + p.cost_usd, 0), open = inv - cost;
-  $("w-total").textContent = usd(s.equity);
+  const [wh, wc] = usd(s.equity).split(CUR.eur ? "," : ".");
+  $("w-total").innerHTML = `${esc(wh)}<span class="cents">${CUR.eur ? "," : "."}${esc(wc)}</span>`;
+  const r24 = ((s.equity_ranges || {})["24h"] || s.equity_history || []).filter(x => x[1] > 0);
+  const ref = r24.length ? r24[0][1] : s.start_balance, ch = s.equity - ref;
+  $("w-chg").textContent = sgn(ch) + usd(ch); $("w-chg").className = ch >= 0 ? "up" : "down";
+  $("w-chgl").textContent = r24.length && s.now - r24[0][0] < 23 * 3600 ? "seit Start" : "24h";
+  const pts = r24.slice(); if (pts.length) pts[pts.length - 1] = [s.now || pts[pts.length - 1][0], s.equity];
+  const svg = $("w-spark"), dot = $("w-dot");
+  if (pts.length >= 2) {
+    const t0 = pts[0][0], t1 = pts[pts.length - 1][0] || t0 + 1, vs = pts.map(x => x[1]);
+    const lo = Math.min(...vs), hi = Math.max(...vs), rg = hi - lo || 1;
+    const X = t => (t - t0) / (t1 - t0 || 1) * 400, Y = v => 84 - (v - lo) / rg * 78;
+    const col = ch >= 0 ? cssVar("--green") : cssVar("--red");
+    svg.innerHTML = `<polyline fill="none" stroke="${col}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="${pts.map(x => X(x[0]).toFixed(1) + "," + Y(x[1]).toFixed(1)).join(" ")}"/>`;
+    const last = pts[pts.length - 1];
+    dot.style.display = "block"; dot.className = ch >= 0 ? "" : "down";
+    dot.style.left = (X(last[0]) / 4) + "%"; dot.style.top = (Y(last[1]) / 90 * 100) + "%";
+  } else { svg.innerHTML = ""; dot.style.display = "none"; }
   $("w-cash").textContent = usd(s.cash);
   $("w-inv").textContent = usd(inv);
   $("w-open").textContent = sgn(open) + usd(open);
@@ -573,51 +592,55 @@ function renderWallet(s) {
     sp.className = p.pnl_pct >= 0 ? "up" : "down";
   }
 }
-const COIN = { sel: null, range: "live", chart: null, candles: null, entry: null, last: null };
+const COIN = { sel: null, range: "live", cards: {}, order: "" };
 function coinImg(p) {
   const ini = esc((p.symbol || "?").slice(0, 4).toUpperCase());
   return `<img src="https://dd.dexscreener.com/ds-data/tokens/${esc(p.chain || "solana")}/${esc(p.token)}.png" alt="" onerror="this.parentNode.textContent='${ini}'">`;
 }
-function renderCoin(s) {
-  const pos = s.positions || [];
-  let p = pos.find(x => x.token === COIN.sel);
-  if (!p && pos.length) { p = pos.slice().sort((a, b) => b.value_usd - a.value_usd)[0]; COIN.sel = p.token; }
-  const card = $("coin-card");
-  $("c-empty").style.display = p ? "none" : "";
-  for (const el of card.children) if (el.id !== "c-empty") el.style.display = p ? "" : "none";
-  if (!p) return;
-  COIN.last = p;
-  const ratio = p.entry_price > 0 ? (p.entry_mcap || 0) / p.entry_price : 0;  // Preis -> Marktwert
-  const price = p.entry_price * (1 + p.pnl_pct / 100), qty = price > 0 ? p.value_usd / price : 0;
-  if ($("c-img").dataset.t !== p.token) { $("c-img").dataset.t = p.token; $("c-img").innerHTML = coinImg(p); if (COIN.chart) COIN.chart.timeScale().fitContent(); }
-  $("c-name").textContent = p.symbol;
-  $("c-mc").textContent = mc(ratio ? price * ratio : p.last_mcap);  // gleicher Wert wie die letzte Kerze
-  $("c-val").textContent = usd(p.value_usd);
-  const pl = p.value_usd + (p.realized_usd || 0) - p.cost_usd;
-  $("c-pl").textContent = sgn(pl) + usd(pl); $("c-pl").className = "pl " + (pl >= 0 ? "up" : "down");
-  $("c-qty").textContent = `${fmtQty(qty)} ${p.symbol}`;
-  $("c-pp").textContent = (p.pnl_pct >= 0 ? "▲ " : "▼ ") + Math.abs(p.pnl_pct).toFixed(2) + "%"; $("c-pp").className = "pp " + (p.pnl_pct >= 0 ? "up" : "down");
-  $("c-inv").textContent = usd(p.cost_usd);
-  $("c-entry").textContent = mc(p.entry_mcap) + " MC";
-  $("c-held").textContent = `gehalten seit ${p.held_min < 60 ? Math.round(p.held_min) + " min" : (p.held_min / 60).toFixed(1) + " h"} · Hoch ${pct(p.peak_pct)}`;
-  $("c-link").href = p.url || "#";
-  if (!window.LightweightCharts) return;
-  if (!COIN.chart) {
-    const box = $("c-chart");
-    COIN.chart = LightweightCharts.createChart(box, {
-      height: 240, width: box.clientWidth || 320,
+function coinCard(p) {
+  const el = document.createElement("div");
+  el.className = "card coincard"; el.dataset.t = p.token;
+  el.innerHTML = `<div class="chead"><div class="wimg">${coinImg(p)}</div><h3></h3><div class="cmc"><b class="k-mc">–</b><span>Marktwert</span></div></div>
+    <div class="cchart"></div>
+    <div class="cbox"><div class="r1"><b class="k-val"></b><span class="pl k-pl"></span></div>
+      <div class="r2"><span class="k-qty"></span><span class="pp k-pp"></span></div>
+      <div class="r3"><span>Eingesetzt <b class="k-inv"></b></span><span>Ø Einstieg <b class="k-entry"></b></span></div></div>
+    <div class="cmeta"><span class="k-held"></span><span><a class="k-link" target="_blank" rel="noopener">DexScreener ↗</a></span></div>`;
+  const c = { el, chart: null };
+  if (window.LightweightCharts) {
+    const box = el.querySelector(".cchart");
+    c.chart = LightweightCharts.createChart(box, {
+      height: 220, width: box.clientWidth || 320,
       layout: { background: { type: "solid", color: "transparent" }, textColor: cssVar("--muted"), fontSize: 11 },
       grid: { vertLines: { visible: false }, horzLines: { color: cssVar("--line") } },
       rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, timeVisible: true, secondsVisible: true },
       localization: { priceFormatter: v => mc(v), timeFormatter: t => new Date(t * 1000).toLocaleTimeString("de-DE") },
       handleScroll: false, handleScale: false, crosshair: { mode: 0 },
     });
-    COIN.candles = COIN.chart.addCandlestickSeries({ upColor: "#22c55e", downColor: "#ef4444", borderVisible: false, wickUpColor: "#22c55e", wickDownColor: "#ef4444",
+    c.candles = c.chart.addCandlestickSeries({ upColor: "#22c55e", downColor: "#ef4444", borderVisible: false, wickUpColor: "#22c55e", wickDownColor: "#ef4444",
       priceFormat: { type: "custom", formatter: v => mc(v), minMove: 1 } });
-    COIN.entry = COIN.chart.addLineSeries({ color: "#9ca3af", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: true, title: "Ø Einstieg",
+    c.entry = c.chart.addLineSeries({ color: "#9ca3af", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: true, title: "Ø Einstieg",
       crosshairMarkerVisible: false, priceFormat: { type: "custom", formatter: v => mc(v), minMove: 1 } });
-    if (window.ResizeObserver) new ResizeObserver(() => COIN.chart.applyOptions({ width: box.clientWidth })).observe(box);
+    if (window.ResizeObserver) new ResizeObserver(() => { if (box.clientWidth) c.chart.applyOptions({ width: box.clientWidth }); }).observe(box);
   }
+  return c;
+}
+function fillCoin(c, p) {
+  const q = k => c.el.querySelector(".k-" + k);
+  const ratio = p.entry_price > 0 ? (p.entry_mcap || 0) / p.entry_price : 0;  // Preis -> Marktwert
+  const price = p.entry_price * (1 + p.pnl_pct / 100), qty = price > 0 ? p.value_usd / price : 0;
+  c.el.querySelector("h3").textContent = p.symbol;
+  q("mc").textContent = mc(ratio ? price * ratio : p.last_mcap);
+  q("val").textContent = usd(p.value_usd);
+  const pl = p.value_usd + (p.realized_usd || 0) - p.cost_usd;
+  q("pl").textContent = sgn(pl) + usd(pl); q("pl").className = "pl k-pl " + (pl >= 0 ? "up" : "down");
+  q("qty").textContent = `${fmtQty(qty)} ${p.symbol}`;
+  q("pp").textContent = (p.pnl_pct >= 0 ? "▲ " : "▼ ") + Math.abs(p.pnl_pct).toFixed(2) + "%"; q("pp").className = "pp k-pp " + (p.pnl_pct >= 0 ? "up" : "down");
+  q("inv").textContent = usd(p.cost_usd);
+  q("entry").textContent = mc(p.entry_mcap) + " MC";
+  q("held").textContent = `gehalten seit ${p.held_min < 60 ? Math.round(p.held_min) + " min" : (p.held_min / 60).toFixed(1) + " h"} · Hoch ${pct(p.peak_pct)}`;
+  q("link").href = p.url || "#";
+  if (!c.chart) return;
   let hist = (p.hist || []).filter(x => x[1] > 0);
   if (!hist.length || !ratio) return;
   const tEnd = hist[hist.length - 1][0];
@@ -626,10 +649,23 @@ function renderCoin(s) {
   if (cut.length >= 2) hist = cut;
   const b = COIN.range === "live" ? 1 : bucketOf(hist);
   const candles = buildCandles(hist.map(([t, v]) => [t, v * ratio]), b);
-  COIN.candles.setData(candles);
+  if (!candles.length) return;
+  c.candles.setData(candles);
   const em = p.entry_mcap || p.entry_price * ratio;
-  COIN.entry.setData([{ time: candles[0].time, value: em }, ...(candles.length > 1 ? [{ time: candles[candles.length - 1].time, value: em }] : [])]);
-  if (COIN.range === "live") COIN.chart.timeScale().fitContent();
+  c.entry.setData([{ time: candles[0].time, value: em }, ...(candles.length > 1 ? [{ time: candles[candles.length - 1].time, value: em }] : [])]);
+  if (COIN.range === "live" || c.fit !== COIN.range) { c.chart.timeScale().fitContent(); c.fit = COIN.range; }
+}
+function renderCoin(s) {
+  const pos = (s.positions || []).slice().sort((a, b) => b.value_usd - a.value_usd);
+  COIN.lastPos = pos;
+  $("c-count").textContent = pos.length ? `(${pos.length})` : "";
+  $("c-empty").style.display = pos.length ? "none" : "";
+  const box = $("coins"), live = new Set(pos.map(p => p.token));
+  for (const t in COIN.cards) if (!live.has(t)) { const c = COIN.cards[t]; if (c.chart) c.chart.remove(); c.el.remove(); delete COIN.cards[t]; }
+  for (const p of pos) if (!COIN.cards[p.token]) { COIN.cards[p.token] = coinCard(p); box.appendChild(COIN.cards[p.token].el); }
+  const order = pos.map(p => p.token).join(",");
+  if (order !== COIN.order) { COIN.order = order; for (const p of pos) box.appendChild(COIN.cards[p.token].el); }
+  for (const p of pos) { try { fillCoin(COIN.cards[p.token], p); } catch (e) { console.error(e); } }
 }
 function render(s) {
   try { renderWallet(s); } catch (e) { console.error(e); }
@@ -814,15 +850,15 @@ $("w-list").addEventListener("click", ev => {
   document.querySelectorAll(".wrow").forEach(r => r.classList.toggle("sel", r === row));
   const tab = document.querySelector('#tabs button[data-p="3"]');
   if (tab && getComputedStyle(document.getElementById("tabs")).display !== "none") tab.click();
-  lastStatic = 0; tick();
-  if (COIN.chart) setTimeout(() => COIN.chart.timeScale().fitContent(), 50);
+  const c = COIN.cards[COIN.sel];
+  if (c) setTimeout(() => c.el.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
 });
 $("c-ranges").addEventListener("click", ev => {
   const bt = ev.target.closest("button");
   if (!bt) return;
   COIN.range = bt.dataset.r;
   $("c-ranges").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === bt));
-  if (COIN.last && COIN.chart) { renderCoin({ positions: [COIN.last] }); COIN.chart.timeScale().fitContent(); }
+  if (COIN.lastPos) renderCoin({ positions: COIN.lastPos });
 });
 $("w-dust").onchange = () => { $("w-list").dataset.ids = ""; lastStatic = 0; tick(); };
 tick(); setInterval(tick, 1000);  // Sekundentakt (live), gespeicherter Stand nur alle 15 s
