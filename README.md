@@ -9,6 +9,13 @@ Ein 5-Agenten-Bot wie in den TikTok-Videos, aber **ehrlich**: Er nutzt echte Liv
 - **Marktwert unter 20k $** (272 Trades, −439 $) → normale Käufe erst ab 20k $.
 - Was funktioniert: Trailing-Stop (+97 $), Labor-Zeitlimit (+125 $), Break-even-Stop (+82 $). Trades mit 15–60 min Haltezeit: +193 $.
 
+## Runde mit 10.000 $ (ab 16.12.)
+- Einsatz: 8 % vom Kontostand je Trade (bis 2.000 $), aber höchstens 4 % der Pool-Liquidität, sonst frisst die Slippage den Gewinn.
+- Labor: bis zu 15 offene Positionen gleichzeitig.
+- **Automatischer Neustart:** Fällt der Kontostand unter 5.000 $, verkauft der Bot alles und beginnt wieder mit 10.000 $. Jede Quelle, die in der Runde mit mindestens 5 Coins Geld verloren hat, wird für 2 Runden gesperrt. Die Lehren stehen im Dashboard-Log.
+- **Fake-Treppen** (vibecat, VIBESCHOOL, Doggie): Die Liquidität war gesperrt. Eine Gruppe kauft den Kurs gleichmäßig hoch und verkauft dann alles auf einmal, danach liegen 99 % der Coins im Pool. Kein Stop kann so einen Absturz in einem Schritt abfangen. → Coins unter 3 Stunden werden bei +100 % komplett verkauft.
+- Von Anfang an gesperrt: DS-Profil (−24 $ und −56 $ in den letzten zwei Runden, kein einziger Gewinner) und FOMO.
+
 ## Gelernt aus der Runde 15.–16.12. (110 Trades, −293 $)
 - **Pump.fun-Kurve:** Die Labor-Regel hat auf Coins, die noch auf der Bonding-Kurve sind, −188 $ verloren (24 Coins). Der Kurs fällt dort in einem Ruck: Der Stop lag bei −25 %, verkauft wurde bei −54 bis −77 %. → Das Labor kauft nur noch Coins, die schon in einem echten Pool sind (PumpSwap usw.).
 - **Rug nach dem Hoch:** VIBESCHOOL und Doggie liefen erst auf +190 %. Den Rest als „Läufer“ liegen zu lassen hat ihn an den Rug verloren (−10 $ und −17 $). → Labor-Coins bekommen keinen Läufer und keine Nachkäufe mehr, der Trailing-Stop verkauft den ganzen Rest.

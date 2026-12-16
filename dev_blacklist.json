@@ -2250,5 +2250,13 @@
   "ts": 1797376442.1245675,
   "reason": "Stop-Loss -54.0%",
   "pnl_pct": -54.7
+ },
+ "4cYy1mPpRkLtDNcxGnJtVcQkW5koGNucRoxJF6MaggaW": {
+  "symbol": "vibecat",
+  "name": null,
+  "token": "754uBMH5ev16Bt2n6UWrUkvUsbirXYPAfm5xGfVWpump",
+  "chain": "solana",
+  "ts": 1797379058.9094543,
+  "reason": "von dir als Rug gemeldet"
  }
 }

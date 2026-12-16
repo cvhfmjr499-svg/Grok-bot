@@ -351,9 +351,15 @@ class Bot:
         self.closed = []          # abgeschlossene Trades
         self.equity_history = []  # [ts, equity], fein: letzte 2 h
         self.equity_long = []  # [ts, equity], alle 5 min, 60 Tage
+        self.learned = {}  # Lehren aus Neustarts: gesperrte Quellen, Runden
         self.chart_cache = {}  # Pool -> (Zeit, chart_stats)
         self.chart_exit = {}  # Token -> Verkaufsgrund aus dem Chart-Check gehaltener Coins
         self.load_state()
+        if not self.learned and cfg.get("auto_restart", {}).get("initial_blocked"):
+            # Lehren aus frueheren Runden (von Hand eingetragen) fuer den ersten Lauf uebernehmen
+            ib = cfg["auto_restart"]["initial_blocked"]
+            self.learned = {"blocked": {so: cfg["auto_restart"].get("block_rounds", 2) for so in ib}, "blocked_sources": sorted(ib)}
+            self.log("system", "Gesperrte Quellen aus frueheren Runden: " + ", ".join(ib), "warn")
         self.lab_load() if self.chain == "solana" else None
 
     # ---------- Persistenz ----------
@@ -382,6 +388,7 @@ class Bot:
             self.cooldown = s.get("cooldown", {})
             self.token_losses = s.get("token_losses", {})
             self.started_at = s.get("started_at", self.started_at)
+            self.learned = s.get("learned") or {}
             self.cfg["start_balance_usd"] = s.get("start_balance_usd", self.cfg["start_balance_usd"])
             self.log("system", f"Stand geladen: {len(self.positions)} offen, {len(self.closed)} Trades")
         except Exception as e:
@@ -397,6 +404,7 @@ class Bot:
                              and str(self.source.get(m, "")).startswith(("PP", "PF"))},
                 "token_losses": self.token_losses,
                 "started_at": self.started_at, "start_balance_usd": self.cfg["start_balance_usd"],
+                "learned": self.learned,
             }
         # mehrere Threads speichern -> eigene Zwischendatei je Thread und nacheinander ersetzen (sonst FileNotFoundError)
         with self.save_lock:
@@ -1054,6 +1062,9 @@ class Bot:
             # Aus Verlusten lernen: Quelle (FOMO, PF-Heiss, ...) mit schlechter Bilanz pausieren
             ls = s.get("learn_sources", {})
             src = self.source.get(token, "?")
+            if src in self.learned.get("blocked_sources", []) and not is_copy:
+                self.log("sniper", f"${sym} uebersprungen - Quelle {src} nach verlorener Runde gesperrt")
+                return
             if ls.get("enabled") and not is_copy:
                 # Lotterie-Quellen (Labor-Regel: wenige grosse Gewinner) mit eigenem, laengerem Fenster bewerten
                 ov = (ls.get("per_source") or {}).get(src, {})
@@ -1074,11 +1085,17 @@ class Bot:
                 self.log("sniper", f"${sym} uebersprungen - zu wenig Cash", "warn")
                 return
             liq = info["liq"]
+            if s.get("max_pct_of_liq"):
+                size = min(size, liq * s["max_pct_of_liq"] / 100)  # grosser Einsatz in kleinem Pool -> zu viel Slippage
+                if size < s["min_position_usd"]:
+                    return
             price = jp if jp and jp < dex_price * 1.3 else dex_price  # aktueller Preis, wenn plausibel
             fill = price * (1 + self.slippage_pct(size, liq) / 100)
             fee = size * s["fee_pct_per_side"] / 100 + s["network_fee_usd"]
             qty = (size - fee) / fill
             self.cash -= size
+            ftp = self.cfg["risk"].get("fresh_take_profit", {})
+            tp_pct = ftp.get("pct") if ftp.get("enabled") and info.get("age_min", 1e9) < ftp.get("max_age_min", 120) else None
             self.positions[token] = {
                 "token": token, "symbol": sym, "name": pair["baseToken"].get("name", sym),
                 "pair": pair.get("pairAddress"), "url": pair.get("url"), "dex": pair.get("dexId"),
@@ -1091,6 +1108,8 @@ class Bot:
                 "info": info, "source": self.source.get(token, "?"),
                 "launchpad": launchpad_of(token, pair.get("dexId")),
             }
+            if tp_pct:
+                self.positions[token]["tp_pct"] = tp_pct
             self.cooldown[token] = now() + s["cooldown_minutes_per_token"] * 60
         self.log("sniper", f"KAUF ${sym} fuer ${size:,.2f} bei MCap ${info.get('mcap', 0):,.0f} (Liq ${liq:,.0f})", "buy")
         self.save_state()
@@ -1264,6 +1283,9 @@ class Bot:
                                 reason = None
                             else:
                                 reason += f" (bestaetigt nach {confirm:.0f} s)"
+                    elif pos.get("tp_pct") and peak_pnl >= pos["tp_pct"]:
+                        # frische Coins (VIBESCHOOL, Doggie, vibecat): Fake-Treppe hoch, dann Abverkauf in einem Schritt -> bei +X % alles raus
+                        reason = f"Frisch-Take-Profit {pnl:+.1f}% (frische Coins werden oft auf einen Schlag abverkauft)"
                     elif r.get("take_profit_pct") and pnl >= r["take_profit_pct"]:
                         reason = f"Take-Profit {pnl:+.1f}%"
                     elif token in self.chart_exit:
@@ -1286,6 +1308,58 @@ class Bot:
                 if reason:
                     self.sell(token, reason)
         self.record_equity()
+        self.auto_restart_check()
+
+    def auto_restart_check(self):
+        """Faellt der Kontostand unter auto_restart.below_usd: alles verkaufen, aus der Runde lernen und mit dem
+        Startkapital neu beginnen. Gelernt wird pro Quelle: wer in der Runde Geld verloren hat, wird fuer die
+        naechsten Runden gesperrt (bis sie in einer Runde wieder entsperrt wird, weil nichts anderes mehr uebrig ist)."""
+        ar = self.cfg.get("auto_restart", {})
+        if not ar.get("enabled") or self.equity() >= ar.get("below_usd", 0):
+            return
+        eq_end = self.equity()
+        for token in list(self.positions):
+            self.sell(token, "Neustart: Kontostand unter der Grenze")
+        with self.lock:
+            coins = {}
+            for c in self.closed:
+                k = (c["token"], c.get("opened_at"))
+                coins.setdefault(k, [c.get("source", "?"), 0.0])[1] += c["pnl_usd"]
+            src = {}
+            for so, pnl in coins.values():
+                v = src.setdefault(so, [0, 0.0, 0])
+                v[0] += 1; v[1] += pnl; v[2] += pnl > 0
+            reasons = {}
+            for c in self.closed:
+                r = re.split(r"[ :(]", c.get("reason", "?"))[0]
+                reasons[r] = reasons.get(r, 0.0) + c["pnl_usd"]
+            # Sperre gilt fuer block_rounds Runden, danach bekommt die Quelle eine neue Chance (sonst koennte sie sich nie beweisen)
+            left = {so: k - 1 for so, k in (self.learned.get("blocked") or {}).items() if k > 1}
+            new_block = [so for so, (n, pnl, w) in src.items() if n >= ar.get("min_coins", 5) and pnl < 0
+                         and not so.startswith("Wallet ")]
+            for so in new_block:
+                left[so] = ar.get("block_rounds", 2)
+            keep = [so for so, (n, pnl, w) in src.items() if pnl > 0 and so in left]
+            for so in keep:
+                left.pop(so, None)
+            self.learned["blocked"] = left
+            blocked = set(left)
+            rnd = {"ended_at": now(), "started_at": self.started_at, "end_equity": round(eq_end, 2), "trades": len(self.closed),
+                   "sources": {so: [n, round(pnl, 2), w] for so, (n, pnl, w) in src.items()},
+                   "worst_exits": sorted(((r, round(v, 2)) for r, v in reasons.items()), key=lambda x: x[1])[:5],
+                   "blocked_after": sorted(blocked)}
+            self.learned.setdefault("rounds", []).append(rnd)
+            self.learned["blocked_sources"] = sorted(blocked)
+            self.cash = self.cfg["start_balance_usd"]
+            self.closed, self.positions = [], {}
+            self.equity_history, self.equity_long = [], []
+            self.started_at = now()
+            n = len(self.learned["rounds"])
+        self.log("system", f"NEUSTART Runde {n + 1}: Kontostand {eq_end:,.0f} $ unter {ar.get('below_usd'):,.0f} $ - "
+                           f"wieder {self.cash:,.0f} $. Gelernt: " + (", ".join(f"{so} ({src[so][1]:+.0f} $)" for so in new_block)
+                           + " gesperrt" if new_block else "keine Quelle eindeutig schlecht")
+                 + (f", wieder frei: {', '.join(keep)}" if keep else ""), "warn")
+        self.save_state()
 
     def pyramid_add(self, token, pos, pyr):
         """Nachkauf: bei jedem +step_pct ueber dem ersten Kaufpreis add_pct_of_first % des ersten Einsatzes nachkaufen.

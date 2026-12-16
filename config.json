@@ -3,7 +3,7 @@
   "start_kapital_eur": 0,
   "anzeige_waehrung": "USD",
   "usd_pro_eur": 1.115,
-  "start_balance_usd": 1000,
+  "start_balance_usd": 10000,
   "goal_multiple": 2.0,
   "scout_interval_s": 10,
   "risk_interval_s": 1,
@@ -65,8 +65,8 @@
     "rebuy_block_hours": 1
   },
   "sniper": {
-    "position_pct_of_equity": 6,
-    "max_position_usd": 500,
+    "position_pct_of_equity": 8,
+    "max_position_usd": 2000,
     "min_position_usd": 5,
     "max_open_positions": 0,
     "base_slippage_pct": 0.5,
@@ -105,7 +105,8 @@
         }
       }
     },
-    "copy_only": false
+    "copy_only": false,
+    "max_pct_of_liq": 4
   },
   "risk": {
     "stop_loss_pct": 15,
@@ -178,7 +179,13 @@
       "minutes": 0,
       "stop_loss_pct": 40
     },
-    "stop_confirm_s": 0
+    "stop_confirm_s": 0,
+    "fresh_take_profit": {
+      "enabled": true,
+      "pct": 100,
+      "max_age_min": 180,
+      "note": "Coins unter 3 h: bei +100 % alles verkaufen (Fake-Treppen wie VIBESCHOOL, Doggie, vibecat werden auf einen Schlag abverkauft)"
+    }
   },
   "fomo": {
     "enabled": false,
@@ -243,7 +250,7 @@
     "min_picks": 0,
     "min_pick_avg_ret": -100,
     "buy": true,
-    "max_open": 8,
+    "max_open": 15,
     "late_enabled": true,
     "late_horizon_h": 6,
     "late_up_pct": 50,
@@ -267,5 +274,16 @@
     "allow_bonding_curve": false,
     "rugcheck_before_buy": true,
     "no_runner": true
+  },
+  "auto_restart": {
+    "enabled": true,
+    "below_usd": 5000,
+    "min_coins": 5,
+    "note": "Unter 5.000 $: alles verkaufen, Quellen mit Verlust sperren, mit Startkapital neu beginnen",
+    "block_rounds": 2,
+    "initial_blocked": [
+      "DS-Profil",
+      "FOMO"
+    ]
   }
 }
