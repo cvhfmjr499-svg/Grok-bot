@@ -2330,5 +2330,14 @@
   "ts": 1797387296.5028803,
   "reason": "Stop-Loss eigener Kauf -97% (Grenze -50%)",
   "pnl_pct": -97.5
+ },
+ "4NRBAkigBsMVfjA1U2KWLeehyNj4rFDHR3ULiWEN4inB": {
+  "symbol": "MIMI",
+  "name": "MIMICOIN",
+  "token": "4G7X3VMUN6XTuQuTJkfB9CVMxZQncnoKDiU2Tsvqpump",
+  "chain": "solana",
+  "ts": 1797387810.9611554,
+  "reason": "Stop-Loss eigener Kauf -90% (Grenze -50%)",
+  "pnl_pct": -90.4
  }
 }
