@@ -2339,5 +2339,14 @@
   "ts": 1797387810.9611554,
   "reason": "Stop-Loss eigener Kauf -90% (Grenze -50%)",
   "pnl_pct": -90.4
+ },
+ "ApACCAcK3t5B797oEKQmJKBpi7frKfCebrEynWKvYPxG": {
+  "symbol": "TI",
+  "name": "Titanium Inu",
+  "token": "9wYFEa4zrXjgo6T4o7B8rumEC6td1U7FNdMgX7nWpump",
+  "chain": "solana",
+  "ts": 1797437644.2398174,
+  "reason": "Stop-Loss -43.9%",
+  "pnl_pct": -46.7
  }
 }
