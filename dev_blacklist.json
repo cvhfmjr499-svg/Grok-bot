@@ -2411,5 +2411,14 @@
   "ts": 1797464559.6507576,
   "reason": "Stop-Loss -43.1%",
   "pnl_pct": -45.4
+ },
+ "21t8ByC8QeH5RiFaTcEP7ZFmBeCesQNeUaD8sBVeCCCw": {
+  "symbol": "illegals",
+  "name": "illegals",
+  "token": "HzZtZX5U429GYQ9RbLX8K1n6LV9qFfeomKcXMxAPpump",
+  "chain": "solana",
+  "ts": 1797465248.9002967,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -71% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -28.7
  }
 }
