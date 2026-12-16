@@ -1050,7 +1050,7 @@ class Bot:
             if s.get("max_open_positions") and len(self.positions) >= s["max_open_positions"]:
                 self.log("sniper", f"${sym} uebersprungen - max. {s['max_open_positions']} Positionen offen", "warn")
                 return
-            is_copy = str(self.source.get(token, "")).startswith("Wallet ")
+            is_copy = str(self.source.get(token, "")).startswith("Wallet ") or self.source.get(token) == "Von Hand"
             if s.get("copy_only") and not is_copy:
                 return  # Copy-Modus: nur kaufen, wenn die beobachtete Wallet kauft
             if now() < self.cooldown.get(token, 0) and not is_copy:
@@ -1077,6 +1077,8 @@ class Bot:
                         self.log("sniper", f"${sym} uebersprungen - Quelle {src} pausiert (letzte {len(full)} Trades: {pnl:+.2f} $, {wins} Gewinner)", "warn")
                         return
             size = min(self.equity() * s["position_pct_of_equity"] / 100, s["max_position_usd"], self.cash - 1)
+            if info.get("size_usd"):
+                size = min(info["size_usd"], self.cash - 1)  # Kauf von Hand: fester Betrag
             dip = s.get("dip_buy", {})
             if dip.get("enabled") and dip.get("reserve_pct"):
                 # einen Teil des Geldes fuer Dip-Kaeufe offener Positionen frei halten
@@ -1085,7 +1087,7 @@ class Bot:
                 self.log("sniper", f"${sym} uebersprungen - zu wenig Cash", "warn")
                 return
             liq = info["liq"]
-            if s.get("max_pct_of_liq"):
+            if s.get("max_pct_of_liq") and not info.get("size_usd"):
                 size = min(size, liq * s["max_pct_of_liq"] / 100)  # grosser Einsatz in kleinem Pool -> zu viel Slippage
                 if size < s["min_position_usd"]:
                     return
@@ -2337,6 +2339,30 @@ class Bot:
         self.log("analyst", f"RUG GEMELDET {msg}", "warn")
         return True, msg
 
+    def manual_buy(self, token, usd, who="dir"):
+        """Kauf von Hand (Issue "KAUF <Adresse> <Dollar>"): fester Betrag, normale Ausstiegsregeln danach."""
+        token = (token or "").strip()
+        if not re.fullmatch(r"[1-9A-HJ-NP-Za-km-z]{32,44}", token):
+            return False, "Das ist keine gueltige Coin-Adresse."
+        p = self.fetch_pairs([token]).get(token)
+        if not p:
+            return False, "Coin auf DexScreener nicht gefunden."
+        sym = p["baseToken"].get("symbol", "?")
+        mcap = fnum(p.get("marketCap") or p.get("fdv"))
+        created = fnum(p.get("pairCreatedAt")) / 1000
+        info = {"liq": fnum((p.get("liquidity") or {}).get("usd")) or mcap * 0.8, "mcap": mcap,
+                "age_min": (now() - created) / 60 if created else 1e9, "ch_h1": 0, "size_usd": usd}
+        with self.lock:
+            self.source[token] = "Von Hand"
+            self.cooldown.pop(token, None)
+        self.log("sniper", f"KAUF VON HAND ({who}): ${sym} fuer {usd:,.0f} $", "buy")
+        self.buy(p, info)
+        with self.lock:
+            pos = self.positions.get(token)
+        if not pos:
+            return False, f"${sym}: Kauf nicht ausgefuehrt (siehe Log)."
+        return True, f"${sym} fuer {pos['cost_usd']:,.2f} $ gekauft bei {mcap:,.0f} $ Marktwert."
+
     def github_reports_loop(self):
         """Auf GitHub (Actions): Rug-Meldungen von der Handy-Seite kommen als Issue "RUG <Adresse>".
         Nur Meldungen des Repo-Besitzers zaehlen; danach antwortet der Bot im Issue und schliesst es."""
@@ -2355,12 +2381,19 @@ class Bot:
             try:
                 for issue in call(api + "?state=open&per_page=30"):
                     title = (issue.get("title") or "").strip()
-                    if issue.get("pull_request") or not title.upper().startswith("RUG"):
+                    kind = title.upper().split(" ")[0]
+                    if issue.get("pull_request") or kind not in ("RUG", "KAUF", "BUY"):
                         continue
                     if (issue.get("user") or {}).get("login", "").lower() != owner:
                         continue  # fremde Meldungen ignorieren (oeffentliches Repo)
-                    m = re.search(r"[1-9A-HJ-NP-Za-km-z]{32,44}|0x[0-9a-fA-F]{40}", title + " " + (issue.get("body") or ""))
-                    ok, msg = self.report_rug(m.group(0) if m else "", "dir (Handy)")
+                    text = title + " " + (issue.get("body") or "")
+                    m = re.search(r"[1-9A-HJ-NP-Za-km-z]{32,44}|0x[0-9a-fA-F]{40}", text)
+                    if kind == "RUG":
+                        ok, msg = self.report_rug(m.group(0) if m else "", "dir (Handy)")
+                    else:
+                        amt = re.search(r"(?<![1-9A-HJ-NP-Za-km-z])(\d+(?:[.,]\d+)?)\s*(?:\$|usd|dollar)?\s*$", title.strip(), re.I)
+                        usd = float(amt.group(1).replace(",", ".")) if amt else 500.0
+                        ok, msg = self.manual_buy(m.group(0) if m else "", usd)
                     call(f"{api}/{issue['number']}/comments", {"body": ("✅ " if ok else "⚠️ ") + msg}, "POST")
                     call(f"{api}/{issue['number']}", {"state": "closed"}, "PATCH")
             except Exception as e:
