@@ -184,7 +184,8 @@
       "enabled": true,
       "pct": 100,
       "max_age_min": 180,
-      "note": "Coins unter 3 h: bei +100 % alles verkaufen (Fake-Treppen wie VIBESCHOOL, Doggie, vibecat werden auf einen Schlag abverkauft)"
+      "note": "Coins unter 3 h: bei +100 % 75 % verkaufen, Rest mit Trailing-Stop (Fake-Treppen werden oft auf einen Schlag abverkauft)",
+      "sell_pct": 75
     }
   },
   "fomo": {

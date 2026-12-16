@@ -1285,9 +1285,15 @@ class Bot:
                                 reason = None
                             else:
                                 reason += f" (bestaetigt nach {confirm:.0f} s)"
-                    elif pos.get("tp_pct") and peak_pnl >= pos["tp_pct"]:
-                        # frische Coins (VIBESCHOOL, Doggie, vibecat): Fake-Treppe hoch, dann Abverkauf in einem Schritt -> bei +X % alles raus
-                        reason = f"Frisch-Take-Profit {pnl:+.1f}% (frische Coins werden oft auf einen Schlag abverkauft)"
+                    elif pos.get("tp_pct") and not pos.get("tp_done") and peak_pnl >= pos["tp_pct"]:
+                        # frische Coins (VIBESCHOOL, Doggie, vibecat): Fake-Treppe hoch, dann Abverkauf in einem Schritt ->
+                        # bei +X % den Grossteil sichern, Rest mit Trailing-Stop weiterlaufen lassen
+                        part = self.cfg["risk"].get("fresh_take_profit", {}).get("sell_pct", 75) / 100
+                        pnl_part = self.sell_part(token, pos, part, f"Frisch-Take-Profit: {part * 100:.0f}% verkauft bei {pnl:+.0f}% (Rest laeuft weiter)", "Frisch-TP")
+                        self.log("banker", f"FRISCH-TP ${pos['symbol']}: {part * 100:.0f}% verkauft bei {pnl:+.0f}% ({pnl_part:+,.2f} $), Rest laeuft mit Trailing-Stop", "win")
+                        pos["tp_done"] = True
+                        pos["no_runner"] = True  # Rest nicht mehr aufstocken
+                        reason = None
                     elif r.get("take_profit_pct") and pnl >= r["take_profit_pct"]:
                         reason = f"Take-Profit {pnl:+.1f}%"
                     elif token in self.chart_exit:
