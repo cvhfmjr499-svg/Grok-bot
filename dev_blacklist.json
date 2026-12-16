@@ -2285,5 +2285,14 @@
   "ts": 1797382119.350705,
   "reason": "Verkauf von Hand (dir)",
   "pnl_pct": -55.8
+ },
+ "22wNVmXHAgdM7Yt55aW5reMx7JMxV8y7JSfPJ1TLDQhf": {
+  "symbol": "OpenWorm",
+  "name": "OpenWorm",
+  "token": "7Z7zdoBTmsVcyuPhfQhzj3BPQ8QMPASVKheWR98Upump",
+  "chain": "solana",
+  "ts": 1797382554.3998184,
+  "reason": "Verkauf von Hand (dir)",
+  "pnl_pct": -51.7
  }
 }
