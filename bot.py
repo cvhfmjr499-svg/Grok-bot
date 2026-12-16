@@ -372,6 +372,8 @@ class Bot:
             with open(self.state_path, encoding="utf-8") as f:
                 s = json.load(f)
             self.cash = s["cash"]
+            self.wallet["vault"] = s.get("vault", 0.0)
+            self.wallet["vault_log"] = s.get("vault_log") or []
             self.positions = s["positions"]
             for pos in self.positions.values():
                 if not pos.get("ladder2"):  # alte Leiter ohne +20%-Stufe: erledigte Stufen eins weiter schieben
@@ -398,7 +400,7 @@ class Bot:
     def save_state(self):
         with self.lock:
             s = {
-                "cash": self.cash, "positions": self.positions, "closed": self.closed[-1000:],
+                "cash": self.cash, "vault": self.vault, "vault_log": self.wallet.get("vault_log", [])[-500:], "positions": self.positions, "closed": self.closed[-1000:],
                 "equity_history": self.equity_history[-4000:], "equity_long": self.equity_long, "cooldown": self.cooldown,
                 "wallet_trades": self.ww_trades[-200:], "wallet_last_sig": self.ww_last_sig,
                 "pf_track": {m: ts for m, ts in self.first_seen.items() if now() - ts <= 6 * 3600 and m not in self.pf_dead
@@ -424,7 +426,26 @@ class Bot:
 
     def equity(self):
         with self.lock:
-            return self.cash + sum(p["qty"] * p["last_price"] for bot in self.family for p in bot.positions.values())
+            return self.cash + self.vault + sum(p["qty"] * p["last_price"] for bot in self.family for p in bot.positions.values())
+
+    @property
+    def vault(self):
+        """Tresor: Gewinne aus Verkaeufen werden hier zur Seite gelegt und nie wieder zum Traden benutzt."""
+        return self.wallet.get("vault", 0.0)
+
+    def trade_equity(self):
+        """Geld, mit dem getradet wird (Kontostand ohne Tresor)."""
+        return self.equity() - self.vault
+
+    def stash(self, pnl, pos, token):
+        """Gewinn eines Verkaufs in den Tresor legen (mit gehaltenem self.lock aufrufen)."""
+        if pnl <= 0 or not self.cfg.get("vault", {}).get("enabled", True):
+            return
+        self.cash -= pnl
+        self.wallet["vault"] = self.vault + pnl
+        log = self.wallet.setdefault("vault_log", [])
+        log.append([now(), pos.get("symbol", "?"), round(pnl, 2), token, self.chain])
+        del log[:-500]
 
     def join_chain(self, sub):
         """Weitere Chain (z. B. Robinhood) in denselben Bot: gleiche Kasse, gleiches Lock, gleicher Stopp, eine Seite."""
@@ -1077,13 +1098,13 @@ class Bot:
                     if pnl < 0 and wins / len(full) < ov.get("min_win_rate", ls.get("min_win_rate", 0.4)):
                         self.log("sniper", f"${sym} uebersprungen - Quelle {src} pausiert (letzte {len(full)} Trades: {pnl:+.2f} $, {wins} Gewinner)", "warn")
                         return
-            size = min(self.equity() * s["position_pct_of_equity"] / 100, s["max_position_usd"], self.cash - 1)
+            size = min(self.trade_equity() * s["position_pct_of_equity"] / 100, s["max_position_usd"], self.cash - 1)
             if info.get("size_usd"):
                 size = min(info["size_usd"], self.cash - 1)  # Kauf von Hand: fester Betrag
             dip = s.get("dip_buy", {})
             if dip.get("enabled") and dip.get("reserve_pct"):
                 # einen Teil des Geldes fuer Dip-Kaeufe offener Positionen frei halten
-                size = min(size, self.cash - 1 - self.equity() * dip["reserve_pct"] / 100)
+                size = min(size, self.cash - 1 - self.trade_equity() * dip["reserve_pct"] / 100)
             if size < s["min_position_usd"]:
                 self.log("sniper", f"${sym} uebersprungen - zu wenig Cash", "warn")
                 return
@@ -1326,9 +1347,9 @@ class Bot:
         Startkapital neu beginnen. Gelernt wird pro Quelle: wer in der Runde Geld verloren hat, wird fuer die
         naechsten Runden gesperrt (bis sie in einer Runde wieder entsperrt wird, weil nichts anderes mehr uebrig ist)."""
         ar = self.cfg.get("auto_restart", {})
-        if not ar.get("enabled") or self.equity() >= ar.get("below_usd", 0):
-            return
-        eq_end = self.equity()
+        if not ar.get("enabled") or self.trade_equity() >= ar.get("below_usd", 0):
+            return  # Tresor zaehlt nicht: neu gestartet wird, wenn das Trading-Geld unter die Grenze faellt
+        eq_end = self.trade_equity()
         for token in list(self.positions):
             self.sell(token, "Neustart: Kontostand unter der Grenze")
         with self.lock:
@@ -1521,6 +1542,7 @@ class Bot:
         pos["realized_usd"] = pos.get("realized_usd", 0) + proceeds - cost
         pos.setdefault("events", []).append([now(), label, pos["last_price"]])
         pnl = proceeds - cost
+        self.stash(pnl, pos, token)
         self.closed.append({
             "symbol": pos["symbol"], "token": token, "url": pos.get("url"), "partial": True, "pair": pos.get("pair"),
             "opened_at": pos["opened_at"], "closed_at": now(), "cost_usd": cost, "proceeds_usd": proceeds,
@@ -1544,6 +1566,7 @@ class Bot:
             proceeds = max(proceeds, 0)
             self.cash += proceeds
             pnl = proceeds - pos["cost_usd"]
+            self.stash(pnl, pos, token)
             trade = {
                 "symbol": pos["symbol"], "token": token, "url": pos.get("url"),
                 "opened_at": pos["opened_at"], "closed_at": now(),
@@ -2525,6 +2548,7 @@ class Bot:
             return {
                 "mode": "PAPER", "now": now(), "started_at": self.started_at,
                 "start_balance": start, "equity": eq, "cash": self.cash,
+                "vault": self.vault, "vault_log": self.wallet.get("vault_log", [])[-300:],
                 "multiple": eq / start if start else 0, "goal": self.cfg["goal_multiple"],
                 "trades": len(full), "wins": len(wins), "losses": len(full) - len(wins),
                 "partials": len(self.closed) - len(full),

@@ -286,5 +286,9 @@
       "DS-Profil",
       "FOMO"
     ]
+  },
+  "vault": {
+    "enabled": true,
+    "note": "Gewinn jedes Verkaufs kommt in den Tresor und wird nie wieder zum Traden benutzt (16.12. auf Wunsch)."
   }
 }

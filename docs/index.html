@@ -107,10 +107,10 @@
   .toggle { font-size: 12px; color: var(--muted); font-weight: 500; display: flex; gap: 5px; align-items: center; cursor: pointer; }
   @media (max-width: 520px) { .equity { font-size: 40px; } .agent .nm { width: 96px; } .agent .what { display: none; } }
   /* Links alles andere, rechts die Positionen (eigene Scroll-Spalte). Schmal (Handy hochkant): wischen oder Tabs. */
-  .wrap { max-width: 1800px; }
-  .split { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, .8fr) minmax(0, .9fr); gap: 14px; align-items: start; }
+  .wrap { max-width: 2100px; }
+  .split { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, .8fr) minmax(0, .9fr) minmax(0, .7fr); gap: 14px; align-items: start; }
   .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-  .col.right, .col.wallet, .col.coin { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow-y: auto; border-radius: 20px; }
+  .col.right, .col.wallet, .col.coin, .col.vault { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow-y: auto; border-radius: 20px; }
   .wbal { font-size: 40px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1.1; }
   .wbal .cents { color: var(--muted); }
   .wchg { font-size: 15px; margin: 2px 0 6px; } .wchg span { color: var(--muted); }
@@ -180,6 +180,15 @@
   .cbox .r3 { border-top: 1px dashed var(--line); margin-top: 12px; padding-top: 12px; color: var(--muted); font-size: 14px; }
   .cbox .r3 b { color: var(--text); }
   .cmeta { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .vhead { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; font-weight: 700; }
+  .vhead .ico { width: 34px; height: 34px; border-radius: 50%; background: var(--green-bg); color: var(--green); display: flex; align-items: center; justify-content: center; font-size: 17px; }
+  .vtot { font-size: 38px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; margin: 8px 0 2px; transition: color .25s; }
+  .vtot .cents { color: var(--muted); }
+  .vsub { color: var(--muted); font-size: 13px; }
+  .vspark { height: 70px; margin: 12px 0 6px; } .vspark svg { width: 100%; height: 100%; display: block; }
+  .vrow { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .vrow:last-child { border-bottom: 0; }
+  .vrow .wimg { width: 36px; height: 36px; flex-basis: 36px; font-size: 11px; }
   .wtag { font-size: 10px; font-weight: 700; border: 1px solid var(--line); border-radius: 6px; padding: 0 5px; margin-left: 4px; color: var(--muted); vertical-align: middle; }
   .poslist { grid-template-columns: 1fr !important; }
   .tabs { display: none; }
@@ -190,7 +199,8 @@
     .split { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 16px; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; scroll-padding: 0 16px; }
     .split::-webkit-scrollbar { display: none; }
     .col { flex: 0 0 100%; scroll-snap-align: start; }
-    .col.right, .col.wallet, .col.coin { position: static; max-height: none; overflow: visible; }
+    .tabs button { padding: 9px 4px; font-size: 13px; }
+    .col.right, .col.wallet, .col.coin, .col.vault { position: static; max-height: none; overflow: visible; }
   }
   .pos .meta.chk { font-size: 11px; color: var(--green); }
   .chaintag { font-size: 10px; font-weight: 700; color: #fff; background: #00c805; border-radius: 6px; padding: 1px 6px; margin-left: 6px; vertical-align: middle; }
@@ -212,7 +222,7 @@
     <div class="pill"><span class="badge">PAPER</span><span class="live"><span class="dot" id="dot"></span><span id="livetxt">Live</span></span><span id="liveerr" class="liveerr"></span></div>
   </header>
 
-  <nav class="tabs" id="tabs"><button data-p="0" class="on">Übersicht</button><button data-p="1">Positionen <span id="tabcount"></span></button><button data-p="2">Wallet</button><button data-p="3">Coin</button></nav>
+  <nav class="tabs" id="tabs"><button data-p="0" class="on">Übersicht</button><button data-p="1">Positionen <span id="tabcount"></span></button><button data-p="2">Wallet</button><button data-p="3">Coin</button><button data-p="4">Tresor</button></nav>
   <div class="split" id="split">
     <div class="col left">
     <div class="card">
@@ -299,7 +309,7 @@
           <div class="wrng" id="w-rng"><button data-r="24h" class="on">24h</button><button data-r="7d">7d</button><button data-r="30d">30d</button></div></div>
         <div class="wchg"><b id="w-chg">+$0</b> <span id="w-chgl">24h</span></div>
         <div class="wspark" id="w-box"><div class="wtip" id="w-tip"></div><svg id="w-spark" viewBox="0 0 400 100" preserveAspectRatio="none"></svg><i id="w-dot"></i></div>
-        <div class="wsum"><span>Cash <b id="w-cash">$0</b></span><span>In Coins <b id="w-inv">$0</b></span><span>Offen <b id="w-open">+$0</b></span></div>
+        <div class="wsum"><span>Cash <b id="w-cash">$0</b></span><span>In Coins <b id="w-inv">$0</b></span><span>Offen <b id="w-open">+$0</b></span><span>Tresor <b id="w-vault" class="up">$0</b></span></div>
         <h2 style="margin-top:10px">Positionen <small id="w-count"></small> <label class="toggle"><input type="checkbox" id="w-dust" checked> Staub ausblenden</label></h2>
         <div id="w-list"></div>
       </div>
@@ -308,6 +318,17 @@
       <div class="card coinbar"><h2>Alle Coins <small id="c-count"></small></h2>
 </div>
       <div id="coins"><div class="card empty" id="c-empty">Keine offene Position.</div></div>
+    </div>
+    <div class="col vault">
+      <div class="card">
+        <div class="vhead"><div class="ico">🔒</div>Tresor · wird nicht zum Traden benutzt</div>
+        <div class="vtot" id="v-total">$0<span class="cents">.00</span></div>
+        <div class="vsub" id="v-sub">Noch kein Gewinn zur Seite gelegt.</div>
+        <div class="vspark"><svg id="v-spark" viewBox="0 0 400 70" preserveAspectRatio="none"></svg></div>
+        <div class="vsub">Bei jedem Verkauf mit Gewinn kommt der Gewinn hierher. Der Einsatz geht zurück ins Trading-Geld.</div>
+        <h2 style="margin-top:14px">Eingezahlt <small id="v-count"></small></h2>
+        <div id="v-list"></div>
+      </div>
     </div>
   </div>
   <div class="note">Paper-Trading mit Spielgeld auf echten DexScreener-Kursen. Slippage und Gebühren sind simuliert, echte Ergebnisse können schlechter ausfallen.</div>
@@ -781,7 +802,39 @@ function renderCoin(s) {
   if (order !== COIN.order) { COIN.order = order; for (const p of pos) box.appendChild(COIN.cards[p.token].el); }
   for (const p of pos) { try { fillCoin(COIN.cards[p.token], p); } catch (e) { console.error(e); } }
 }
+function renderVault(s) {
+  const v = s.vault || 0, log = (s.vault_log || []).slice();
+  const [wh, wc] = usd(v).split(CUR.eur ? "," : ".");
+  if (VAULT.prev != null && v > VAULT.prev + 0.004) flash($("v-total"), 1);
+  VAULT.prev = v;
+  $("v-total").innerHTML = `${esc(wh)}<span class="cents">${CUR.eur ? "," : "."}${esc(wc)}</span>`;
+  $("w-vault").textContent = usd(v);
+  const day = log.filter(x => s.now - x[0] <= 86400).reduce((t, x) => t + x[2], 0);
+  $("v-sub").innerHTML = log.length ? `<span class="up">+${usd(day)}</span> in 24h · ${log.length} Gewinn-Verkäufe` : "Noch kein Gewinn zur Seite gelegt.";
+  $("v-count").textContent = log.length ? `(${log.length})` : "";
+  const svg = $("v-spark");
+  if (log.length) {
+    let acc = 0; const pts = [[log[0][0] - 60, 0], ...log.map(x => [x[0], acc += x[2]]), [Math.max(s.now || 0, log[log.length - 1][0]), acc]];
+    const t0 = pts[0][0], t1 = pts[pts.length - 1][0] || t0 + 1, hi = acc || 1;
+    const X = t => (t - t0) / (t1 - t0 || 1) * 400, Y = y => 66 - y / hi * 60;
+    let d = ""; pts.forEach(([t, y], i) => { d += i ? ` H${X(t).toFixed(1)} V${Y(y).toFixed(1)}` : `M${X(t).toFixed(1)},${Y(y).toFixed(1)}`; });  // Treppe: jede Einzahlung ein Schritt
+    const col = cssVar("--green");
+    svg.innerHTML = `<defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".25"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+      <path d="${d} V70 H0 Z" fill="url(#vg)"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+  } else svg.innerHTML = "";
+  const rows = log.slice(-150).reverse(), key = rows.length + ":" + (rows[0] || [0])[0];
+  if ($("v-list").dataset.k === key) return;
+  $("v-list").dataset.k = key;
+  $("v-list").innerHTML = rows.length ? rows.map(([ts, sym, amt, tok, chain]) => {
+    const ini = esc(String(sym || "?").slice(0, 4).toUpperCase());
+    const d = new Date(ts * 1000), when = s.now - ts < 86400 ? d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr" : d.toLocaleDateString("de-DE", { day: "numeric", month: "short" }) + ", " + d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    return `<div class="vrow"><div class="wimg"><img src="https://dd.dexscreener.com/ds-data/tokens/${esc(chain || "solana")}/${esc(tok)}.png" alt="" onerror="this.parentNode.textContent='${ini}'"></div>
+      <div class="wmid"><b>${esc(sym)}</b><span>${when}</span></div><div class="wright"><b class="up">+${usd(amt)}</b></div></div>`;
+  }).join("") : `<div class="empty">Noch nichts im Tresor.</div>`;
+}
+const VAULT = { prev: null };
 function render(s) {
+  try { renderVault(s); } catch (e) { console.error(e); }
   try { renderWallet(s); } catch (e) { console.error(e); }
   try { renderCoin(s); } catch (e) { console.error(e); }
   const start = s.start_balance, eq = s.equity, diff = eq - start;
@@ -981,7 +1034,7 @@ $("w-dust").onchange = () => { $("w-list").dataset.ids = ""; lastStatic = 0; tic
 tick(); setInterval(tick, 1000);  // Sekundentakt (live), gespeicherter Stand nur alle 15 s
 </script>
 <script>
-// Tabs fuer das Handy: Uebersicht / Positionen / Wallet / Coin, auch per Wischen
+// Tabs fuer das Handy: Uebersicht / Positionen / Wallet / Coin / Tresor, auch per Wischen
 (function () {
   const split = document.getElementById("split"), btns = document.querySelectorAll("#tabs button");
   const mark = i => btns.forEach((b, j) => b.classList.toggle("on", i === j));
