@@ -515,6 +515,19 @@ function bucketOf(hist) {
   const span = hist.length > 1 ? hist[hist.length - 1][0] - hist[0][0] : 60;
   return [1, 5, 10, 15, 30, 60, 120, 300].find(b => span / b <= 150) || 600;
 }
+// Kurz-Ausreisser entfernen: springt der Kurs fuer < 25 s auf einen anderen Wert und genau zurueck (zwei Kursquellen),
+// ist das kein echter Handel -> diese Punkte weglassen, sonst entstehen lange rot/gruene Balken ohne Grund.
+function cleanHist(hist) {
+  const runs = [];
+  for (const x of hist) { const r = runs[runs.length - 1]; if (r && r.v === x[1]) r.pts.push(x); else runs.push({ v: x[1], pts: [x] }); }
+  const out = [];
+  runs.forEach((r, i) => {
+    const prev = runs[i - 1], next = runs[i + 1], dur = r.pts[r.pts.length - 1][0] - r.pts[0][0];
+    if (prev && next && prev.v === next.v && dur < 25) return;
+    out.push(...r.pts);
+  });
+  return out.length >= 2 ? out : hist;
+}
 function buildCandles(hist, b) {
   const out = [];
   for (const [ts, v] of hist) {
@@ -569,7 +582,7 @@ function renderPositions(s) {
     if (!c.chart) { c.el.querySelector(".lw").innerHTML = posChart(p); return; }
     const hist = p.hist || [];
     if (!hist.length) return;
-    const b = bucketOf(hist), candles = buildCandles(hist, b);
+    const hc = cleanHist(hist), b = bucketOf(hc), candles = buildCandles(hc, b);
     c.candles.setData(candles);
     const t0 = candles[0].time, t1 = candles[candles.length - 1].time, clamp = t => Math.min(Math.max(Math.floor(t / b) * b, t0), t1);
     const ent = new Map();
@@ -746,7 +759,7 @@ function coinCard(p) {
     c.line = c.chart.addAreaSeries({ lineColor: "#22c55e", topColor: "rgba(34,197,94,.25)", bottomColor: "rgba(34,197,94,0)", lineWidth: 2,
       priceLineVisible: true, priceLineStyle: 2, priceLineWidth: 1, visible: false, priceFormat: { type: "custom", formatter: v => mc(v), minMove: 1 } });
     c.entry = c.chart.addLineSeries({ color: "rgba(156,163,175,.8)", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: true, title: "Ø Einstieg",
-      crosshairMarkerVisible: false, priceFormat: { type: "custom", formatter: v => mc(v), minMove: 1 } });
+      crosshairMarkerVisible: false, autoscaleInfoProvider: () => null, priceFormat: { type: "custom", formatter: v => mc(v), minMove: 1 } });
     if (window.ResizeObserver) new ResizeObserver(() => { if (box.clientWidth) c.chart.applyOptions({ width: box.clientWidth }); }).observe(box);
   }
   return c;
@@ -769,7 +782,7 @@ function fillCoin(c, p) {
   q("entry").textContent = mc(p.entry_mcap) + " MC";
   q("held").textContent = `gehalten seit ${p.held_min < 60 ? Math.round(p.held_min) + " min" : (p.held_min / 60).toFixed(1) + " h"} · Hoch ${pct(p.peak_pct)}`;
   q("link").href = p.url || "#";
-  let hist = (p.hist || []).filter(x => x[1] > 0);
+  let hist = cleanHist((p.hist || []).filter(x => x[1] > 0));
   if (!hist.length) return;
   const tEnd = hist[hist.length - 1][0];
   const span = o.r === "live" ? 600 : o.r === "all" ? Infinity : +o.r;
@@ -778,7 +791,7 @@ function fillCoin(c, p) {
   const first = hist[0][1], chg = price - first, chp = first ? chg / first * 100 : 0;
   q("chg").innerHTML = `<span class="${chg >= 0 ? "up" : "down"}">${chg >= 0 ? "▲" : "▼"} ${Math.abs(chp).toFixed(2)}%</span> <span class="lbl">${{ live: "10 min", 3600: "1h", 14400: "4h", all: "seit Kauf" }[o.r] || ""}</span>`;
   if (!c.chart || !ratio) return;
-  const b = o.r === "live" ? 5 : bucketOf(hist);
+  const b = o.r === "live" ? 10 : bucketOf(hist);
   const candles = buildCandles(hist.map(([t, v]) => [t, v * ratio]), b);
   if (!candles.length) return;
   const up = chg >= 0, col = up ? "#22c55e" : "#ef4444";
@@ -794,7 +807,11 @@ function fillCoin(c, p) {
   const em = p.entry_mcap || p.entry_price * ratio;
   c.entry.setData([{ time: candles[0].time, value: em }, ...(candles.length > 1 ? [{ time: candles[candles.length - 1].time, value: em }] : [])]);
   const key = o.r + o.m;
-  if (o.r === "live" || c.fit !== key) { c.chart.timeScale().fitContent(); c.fit = key; }
+  if (o.r === "live" || c.fit !== key) {  // mind. 40 Kerzen breit: wenige Kerzen werden sonst riesig
+    const n = candles.length;
+    c.chart.timeScale().setVisibleLogicalRange({ from: Math.min(-0.5, n - 40), to: n + 1 });
+    c.fit = key;
+  }
 }
 function renderCoin(s) {
   const pos = (s.positions || []).slice().sort((a, b) => b.value_usd - a.value_usd);

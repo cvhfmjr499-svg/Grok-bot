@@ -1185,8 +1185,9 @@ class Bot:
                         dex_price = fnum(p.get("priceUsd"), pos["last_price"])
                         pos["dex_price"] = dex_price
                         jp = jup.get(token)
-                        # Jupiter nur nutzen, wenn er zum Pool passt (gleicher Coin, kein Ausreisser > 30 %)
-                        pos["last_price"] = jp if jp and 0.7 < jp / max(dex_price, 1e-30) < 1.3 else dex_price
+                        if now() - pos.get("jup_at", 0) >= 60:  # sonst setzt live_price_loop den Kurs: nur eine Quelle, kein Hin- und Herspringen
+                            # Jupiter nur nutzen, wenn er zum Pool passt (gleicher Coin, kein Ausreisser > 30 %)
+                            pos["last_price"] = jp if jp and 0.7 < jp / max(dex_price, 1e-30) < 1.3 else dex_price
                         pos["last_liq"] = fnum((p.get("liquidity") or {}).get("usd"), pos["last_liq"])
                         dep = pool_depth(p)
                         if dep > 0:
@@ -1243,7 +1244,8 @@ class Bot:
                             if (top and pos["last_price"] <= top * (1 - crash / 100)
                                     and pulled10 >= rw.get("panic_lp_pull_pct", 8)):
                                 self.rug_alarm.setdefault(token, f"Absturz {(pos['last_price'] / top - 1) * 100:.0f}% in 2 min (Rug-Kerze)")
-                        h.append([now(), pos["last_price"]])
+                        if not h or now() - h[-1][0] >= 1:
+                            h.append([now(), pos["last_price"]])
                         if len(h) > 3600:
                             old = h[:1800]
                             h[:1800] = old[::2]  # aeltere Haelfte ausduennen, juengste Stunde bleibt fein
@@ -2379,6 +2381,7 @@ class Bot:
                     if not 0.7 < px / max(ref, 1e-30) < 1.3:
                         continue  # passt nicht zum Pool (anderer Coin / Ausreisser)
                     pos["last_price"] = px
+                    pos["jup_at"] = t
                     pos["peak_price"] = max(pos["peak_price"], px)
                     h = pos.setdefault("hist", [])
                     if not h or t - h[-1][0] >= 1:
