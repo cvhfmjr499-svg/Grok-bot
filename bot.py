@@ -1247,6 +1247,19 @@ class Bot:
                         if len(h) > 3600:
                             old = h[:1800]
                             h[:1800] = old[::2]  # aeltere Haelfte ausduennen, juengste Stunde bleibt fein
+                    so = pos.get("scale_out")
+                    if so and now() >= so.get("next", 0) and pos["qty"] > 0:
+                        # Langsam verkaufen (Issue "LANGSAM <Adresse>"): gleich grosse Stuecke im festen Abstand
+                        left = max(so["steps"] - so.get("done", 0), 1)
+                        so["done"] = so.get("done", 0) + 1
+                        so["next"] = now() + so["every_s"]
+                        pnl = self.sell_part(token, pos, 1 / left, f"Langsam verkaufen {so['done']}/{so['steps']}", f"Stück {so['done']}")
+                        self.log("banker", f"LANGSAM ${pos['symbol']}: Stueck {so['done']}/{so['steps']} verkauft ({pnl:+,.2f} $)"
+                                 + ("" if left > 1 else " - Position komplett verkauft"), "win" if pnl >= 0 else "loss")
+                        if left <= 1:
+                            self.positions.pop(token, None)
+                            self.cooldown[token] = now() + 24 * 3600
+                            continue
                     if pos.get("hold") or (str(pos.get("source", "")).startswith("Wallet ") and self.cfg.get("watch_wallets", {}).get("mirror_exits")):
                         # Kauf von Hand: einfach halten, verkauft wird nur per Issue "VERKAUF <Adresse>"
                         self.rug_alarm.pop(token, None)
@@ -2457,6 +2470,21 @@ class Bot:
         last = next((c for c in reversed(self.closed) if c["token"] == token), None)
         return True, f"${pos['symbol']} verkauft" + (f": {last['pnl_usd']:+.2f} $ ({last['pnl_pct']:+.1f}%)" if last else "") + ", 24 h Kaufsperre."
 
+    def manual_scale_out(self, token, steps=10, minutes=10):
+        """Langsam verkaufen (Issue "LANGSAM <Adresse> [Stuecke] [Minuten]"): alle x Minuten ein gleich grosses Stueck."""
+        token = (token or "").strip()
+        steps, minutes = int(min(max(steps, 2), 50)), float(min(max(minutes, 1), 240))
+        with self.lock:
+            pos = self.positions.get(token)
+            if not pos:
+                return False, "Keine offene Position mit dieser Adresse."
+            pos["hold"] = True  # waehrenddessen keine automatischen Ausstiege
+            pos["scale_out"] = {"steps": steps, "every_s": minutes * 60, "done": 0, "next": now()}
+            sym = pos["symbol"]
+        self.log("banker", f"LANGSAM ${sym}: wird in {steps} Stuecken alle {minutes:g} min verkauft", "info")
+        return True, (f"${sym} wird jetzt langsam verkauft: {steps} gleich grosse Stuecke, alle {minutes:g} min eins "
+                      f"(fertig in ca. {(steps - 1) * minutes / 60:.1f} h). Das erste Stueck geht sofort raus.")
+
     def github_reports_loop(self):
         """Auf GitHub (Actions): Rug-Meldungen von der Handy-Seite kommen als Issue "RUG <Adresse>".
         Nur Meldungen des Repo-Besitzers zaehlen; danach antwortet der Bot im Issue und schliesst es."""
@@ -2476,7 +2504,7 @@ class Bot:
                 for issue in call(api + "?state=open&per_page=30"):
                     title = (issue.get("title") or "").strip()
                     kind = title.upper().split(" ")[0]
-                    if issue.get("pull_request") or kind not in ("RUG", "KAUF", "BUY", "VERKAUF", "SELL"):
+                    if issue.get("pull_request") or kind not in ("RUG", "KAUF", "BUY", "VERKAUF", "SELL", "LANGSAM"):
                         continue
                     if (issue.get("user") or {}).get("login", "").lower() != owner:
                         continue  # fremde Meldungen ignorieren (oeffentliches Repo)
@@ -2484,6 +2512,9 @@ class Bot:
                     m = re.search(r"[1-9A-HJ-NP-Za-km-z]{32,44}|0x[0-9a-fA-F]{40}", text)
                     if kind == "RUG":
                         ok, msg = self.report_rug(m.group(0) if m else "", "dir (Handy)")
+                    elif kind == "LANGSAM":
+                        nums = [float(x) for x in re.findall(r"(?<![1-9A-HJ-NP-Za-km-z])(\d+)(?![1-9A-HJ-NP-Za-km-z])", title)]
+                        ok, msg = self.manual_scale_out(m.group(0) if m else "", *(nums[:2] or [10, 10]))
                     elif kind in ("VERKAUF", "SELL"):
                         ok, msg = self.manual_sell(m.group(0) if m else "")
                     else:
@@ -2537,7 +2568,8 @@ class Bot:
                     "entry_mcap": p.get("entry_mcap") or (p.get("info") or {}).get("mcap"),
                     "last_mcap": p.get("last_mcap") or (p.get("entry_mcap") or (p.get("info") or {}).get("mcap") or 0) * p["last_price"] / p["entry_price"],
                     "entry_price": p["entry_price"], "adds": p.get("adds", 0) + p.get("dip_adds", 0), "dip_adds": p.get("dip_adds", 0), "partial_done": p.get("partial_done", False),
-                    "partial_level": p.get("partial_level", 1 if p.get("partial_done") else 0), "realized_usd": p.get("realized_usd", 0),
+                    "partial_level": p.get("partial_level", 1 if p.get("partial_done") else 0), "realized_usd": p.get("realized_usd", 0), "hold": bool(p.get("hold")),
+                    "scale": [p["scale_out"].get("done", 0), p["scale_out"]["steps"], p["scale_out"].get("next", 0)] if p.get("scale_out") else None,
                     "hist": downsample(p.get("hist") or [], 900),
                     "entry_hist": p.get("entry_hist") or [[p["opened_at"], p.get("first_entry_price") or p["entry_price"]]],
                     "events": p.get("events") or [[p["opened_at"], "Kauf", p.get("first_entry_price") or p["entry_price"]]],

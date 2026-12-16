@@ -189,6 +189,12 @@
   .vrow { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
   .vrow:last-child { border-bottom: 0; }
   .vrow .wimg { width: 36px; height: 36px; flex-basis: 36px; font-size: 11px; }
+  .fold > h2 { cursor: pointer; user-select: none; -webkit-user-select: none; align-items: center; justify-content: flex-start; gap: 6px; }
+  .fold > h2 > small, .fold > h2 > label { margin-left: auto; }
+  .fold > h2 .chev { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--line); align-items: center; justify-content: center; font-size: 11px; margin-left: 8px; transition: transform .2s; flex: 0 0 22px; color: var(--muted); }
+  .fold.closed > h2 .chev { transform: rotate(-90deg); }
+  .fold.closed > :not(h2) { display: none !important; }
+  .fold.closed > h2 { margin-bottom: 0; }
   .wtag { font-size: 10px; font-weight: 700; border: 1px solid var(--line); border-radius: 6px; padding: 0 5px; margin-left: 4px; color: var(--muted); vertical-align: middle; }
   .poslist { grid-template-columns: 1fr !important; }
   .tabs { display: none; }
@@ -523,7 +529,7 @@ function cardInfo(p) {
     <div class="meta"><span>Entry <b style="color:#f5b301">${fmtPrice(p.entry_price)}</b>${p.adds ? " (Ø nach " + p.adds + " Nachkauf" + (p.adds > 1 ? "en" : "") + (p.dip_adds ? ", davon " + p.dip_adds + " Dip" : "") + ")" : ""}</span><span>Hoch ${pct(p.peak_pct)} · ${ago(p.held_min)}</span></div>
     <div class="meta"><span>${usd(p.cost_usd)} → ${usd(p.value_usd)}</span><span>${p.partial_done ? p.partial_level + "× Gewinn gesichert (" + usd(p.realized_usd) + ")" : ""}</span></div>
     ${p.chart ? `<div class="meta chk"><span>Chart-Check ✓ ${p.chart.hours.toFixed(0)} h: Hoch ${pct(p.chart.from_ath_pct)} · schlimmste Kerze ${pct(p.chart.worst_candle_pct)} · Vol ${p.chart.vol_vs_max_pct.toFixed(0)}%</span></div>` : ""}
-    <div class="meta"><a class="tv" href="${esc(p.url)}" target="_blank" rel="noopener">Chart auf DexScreener ↗</a><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="rugbtn" data-token="${esc(p.token)}" data-sym="${esc(p.symbol)}">🚩 Rug melden</button>${window.GROKBOT_REPO ? `<button class="sellbtn" data-token="${esc(p.token)}" data-sym="${esc(p.symbol)}">💰 Verkaufen</button>` : ""}</span></div>`;
+    <div class="meta"><a class="tv" href="${esc(p.url)}" target="_blank" rel="noopener">Chart auf DexScreener ↗</a><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="rugbtn" data-token="${esc(p.token)}" data-sym="${esc(p.symbol)}">🚩 Rug melden</button>${window.GROKBOT_REPO ? `<button class="sellbtn slow" data-token="${esc(p.token)}" data-sym="${esc(p.symbol)}">🐢 Langsam</button><button class="sellbtn" data-token="${esc(p.token)}" data-sym="${esc(p.symbol)}">💰 Verkaufen</button>` : ""}</span></div>`;
 }
 function renderPositions(s) {
   const box = $("positions");
@@ -691,7 +697,7 @@ function renderWallet(s) {
     const row = list.querySelector(`.wrow[data-t="${CSS.escape(p.token)}"]`);
     if (!row) continue;
     const price = p.entry_price * (1 + p.pnl_pct / 100), qty = price > 0 ? p.value_usd / price : 0;
-    const tag = p.source === "Von Hand" || p.hold ? `<span class="wtag">gehalten</span>` : "";
+    const tag = p.scale ? `<span class="wtag">🐢 ${p.scale[0]}/${p.scale[1]} verkauft</span>` : p.source === "Von Hand" || p.hold ? `<span class="wtag">gehalten</span>` : "";
     row.querySelector(".wmid b").innerHTML = esc(p.symbol) + tag;
     row.querySelector(".wmid span").textContent = `${fmtQty(qty)} ${p.symbol} · Einsatz ${usd(p.cost_usd)}`;
     row.querySelector(".wright b").textContent = usd(p.value_usd);
@@ -956,7 +962,7 @@ let lastNow = 0, lastStatic = 0, liveBase = null, liveLookup = 0, liveOkAt = 0, 
 async function findLive(force) {
   // Adresse des laufenden Bots. Zuerst ueber raw.githubusercontent.com (kein Anfrage-Limit), dann GitHub Pages,
   // zuletzt die GitHub-API (nur 60 Anfragen/Stunde ohne Login). Hoechstens alle 30 s (beim ersten Laden sofort).
-  if (!window.GROKBOT_REPO || (!force && Date.now() - liveLookup < 30000)) return;
+  if (!window.GROKBOT_REPO || (!force && Date.now() - liveLookup < (liveBase && Date.now() - liveOkAt > 20000 ? 8000 : 30000))) return;
   liveLookup = Date.now();
   const t = Date.now();
   const urls = [`https://raw.githubusercontent.com/${window.GROKBOT_REPO}/main/docs/data/live.json?t=${t}`,
@@ -970,6 +976,7 @@ async function findLive(force) {
       if (j.url) {
         const nb = j.url.replace(/\/$/, "");
         if (nb !== liveBase && liveBase && Date.now() - liveOkAt < 20000) continue;  // alte Adresse geht noch -> behalten
+        if (nb === liveBase && liveBase && Date.now() - liveOkAt > 20000 && !u.includes("api.github.com")) continue;  // dieselbe tote Adresse (Zwischenspeicher) -> naechste Quelle fragen
         liveBase = nb; return;
       }
     } catch (e) {}
@@ -1034,6 +1041,29 @@ $("w-dust").onchange = () => { $("w-list").dataset.ids = ""; lastStatic = 0; tic
 tick(); setInterval(tick, 1000);  // Sekundentakt (live), gespeicherter Stand nur alle 15 s
 </script>
 <script>
+// Bereiche auf- und zuklappen wie in der Fotos-App: auf die Ueberschrift tippen. Wird pro Bereich gemerkt.
+(function () {
+  let st = {};
+  try { st = JSON.parse(localStorage.getItem("grok_fold") || "{}"); } catch (e) {}
+  document.querySelectorAll(".col.left > .card, .col.right > .card").forEach(card => {
+    const h = card.querySelector(":scope > h2");
+    if (!h) return;
+    const key = (h.firstChild && h.firstChild.textContent || h.textContent).trim();
+    card.classList.add("fold");
+    const chev = document.createElement("span"); chev.className = "chev"; chev.textContent = "▼";
+    h.appendChild(chev);
+    if (st[key]) card.classList.add("closed");
+    h.addEventListener("click", ev => {
+      if (ev.target.closest("label, input, a, button")) return;
+      card.classList.toggle("closed");
+      st[key] = card.classList.contains("closed");
+      try { localStorage.setItem("grok_fold", JSON.stringify(st)); } catch (e) {}
+      window.dispatchEvent(new Event("resize"));
+    });
+  });
+})();
+</script>
+<script>
 // Tabs fuer das Handy: Uebersicht / Positionen / Wallet / Coin / Tresor, auch per Wischen
 (function () {
   const split = document.getElementById("split"), btns = document.querySelectorAll("#tabs button");
@@ -1059,6 +1089,13 @@ tick(); setInterval(tick, 1000);  // Sekundentakt (live), gespeicherter Stand nu
   document.getElementById("positions").addEventListener("click", ev => {
     const btn = ev.target.closest(".sellbtn");
     if (!btn) return;
+    if (btn.classList.contains("slow")) {
+      const st = prompt(`$${btn.dataset.sym} langsam verkaufen.\n\nIn wie vielen Stücken? (alle 10 min eins)`, "10");
+      if (!st) return;
+      const n = Math.max(2, Math.min(50, Math.round(+st) || 10));
+      issue(`LANGSAM ${btn.dataset.token} ${n} 10`, `Langsam verkaufen über die Handy-Seite: $${btn.dataset.sym} in ${n} Stücken, alle 10 min eins.\n\nEinfach auf "Create" tippen. Der Bot fängt in ca. 10 Sekunden an und antwortet hier.`);
+      return;
+    }
     if (!confirm(`$${btn.dataset.sym} jetzt verkaufen?\n\nDanach 24 h keine neuen Käufe dieses Coins.`)) return;
     issue(`VERKAUF ${btn.dataset.token}`, `Verkauf von Hand über die Handy-Seite: $${btn.dataset.sym}.\n\nEinfach auf "Create" tippen. Der Bot verkauft in ca. 10 Sekunden und antwortet hier.`);
   });
