@@ -2420,5 +2420,14 @@
   "ts": 1797465248.9002967,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -71% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -28.7
+ },
+ "3kvALqbepRJN9J1CdPpjFubgdi4a3i2ZzBo7BXjS9wEy": {
+  "symbol": "Beginner",
+  "name": "Beginner Friendly Coin",
+  "token": "5C9HX4KyapFyGPaSvLhvwUbn5b1fGsj6K94kWCmWpump",
+  "chain": "solana",
+  "ts": 1797465370.8330941,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -62% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -31.3
  }
 }
