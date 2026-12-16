@@ -2375,5 +2375,14 @@
   "ts": 1797462038.8342905,
   "reason": "Soft-Rug-Alarm: Rug im Chart: Kerze mit -98% am 16.12. 23:00 (Rug-Gefahr)",
   "pnl_pct": -4.2
+ },
+ "BjS8Z5oNjkpugg7q2XobQq29R7RFy7RNFKQ1PyrpRdCL": {
+  "symbol": "CURLEW",
+  "name": "Eskimo Curlew",
+  "token": "Bn4jYwmMsryMAMW2ndMApwHBtSyk82CdcXb4Cy7apump",
+  "chain": "solana",
+  "ts": 1797462843.5176723,
+  "reason": "Liquiditaet abgezogen: Pool -49% seit Kauf (Rug-Gefahr)",
+  "pnl_pct": -94.8
  }
 }
