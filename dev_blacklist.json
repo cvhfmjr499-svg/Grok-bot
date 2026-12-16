@@ -2402,5 +2402,14 @@
   "ts": 1797464183.5118227,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -61% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -28.4
+ },
+ "2Zb59C7hrCEMd9pCLpCbWJ8nX7N7QCcBDdvgihRVVTP7": {
+  "symbol": "fuck",
+  "name": "fuck",
+  "token": "7jnp4RSToVQFkP9n4zTUMeRoQLA2h7yQfW89cHe3pump",
+  "chain": "solana",
+  "ts": 1797464559.6507576,
+  "reason": "Stop-Loss -43.1%",
+  "pnl_pct": -45.4
  }
 }
