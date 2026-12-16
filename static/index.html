@@ -195,6 +195,18 @@
   .fold.closed > h2 .chev { transform: rotate(-90deg); }
   .fold.closed > :not(h2) { display: none !important; }
   .fold.closed > h2 { margin-bottom: 0; }
+  .wtabs { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 4px; }
+  .wtabs > b { font-size: 19px; } .wtabs small { color: var(--muted); font-weight: 500; font-size: 13px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 700; padding: 5px 10px; border-radius: 9px; cursor: pointer; }
+  .seg button.on { background: var(--line); color: var(--text); }
+  .wdust { display: flex; justify-content: flex-end; margin: 2px 0 2px; }
+  .crow { display: flex; align-items: center; gap: 12px; padding: 10px 0; cursor: pointer; }
+  .crow + .cdet { display: none; } .crow.open + .cdet { display: block; }
+  .cdet { color: var(--muted); font-size: 12.5px; line-height: 1.45; padding: 0 0 10px 56px; margin-top: -4px; }
+  .cdet b { color: var(--text); font-weight: 600; } .cdet a { color: var(--text); }
+  .clist .crow .wright span { color: var(--muted); font-weight: 600; } .clist .crow .wright span i { font-style: normal; font-size: 10px; margin-right: 3px; }
+  .clist .more { display: block; width: 100%; margin-top: 6px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-weight: 700; font-size: 13px; padding: 9px; border-radius: 12px; cursor: pointer; }
   .wtag { font-size: 10px; font-weight: 700; border: 1px solid var(--line); border-radius: 6px; padding: 0 5px; margin-left: 4px; color: var(--muted); vertical-align: middle; }
   .poslist { grid-template-columns: 1fr !important; }
   .tabs { display: none; }
@@ -300,7 +312,7 @@
 
     <div class="card">
       <h2>Abgeschlossene Trades <small id="closedsub"></small></h2>
-      <div class="scroll" id="closed"></div>
+      <div class="clist" id="closed"></div>
     </div>
     </div>
     <div class="col right">
@@ -316,8 +328,10 @@
         <div class="wchg"><b id="w-chg">+$0</b> <span id="w-chgl">24h</span></div>
         <div class="wspark" id="w-box"><div class="wtip" id="w-tip"></div><svg id="w-spark" viewBox="0 0 400 100" preserveAspectRatio="none"></svg><i id="w-dot"></i></div>
         <div class="wsum"><span>Cash <b id="w-cash">$0</b></span><span>In Coins <b id="w-inv">$0</b></span><span>Offen <b id="w-open">+$0</b></span><span>Tresor <b id="w-vault" class="up">$0</b></span></div>
-        <h2 style="margin-top:10px">Positionen <small id="w-count"></small> <label class="toggle"><input type="checkbox" id="w-dust" checked> Staub ausblenden</label></h2>
+        <div class="wtabs"><b>Positionen <small id="w-count"></small></b><span class="seg" id="w-seg"><button data-v="open" class="on">Offen</button><button data-v="closed">Geschlossen</button></span></div>
+        <label class="toggle wdust" id="w-dustl"><input type="checkbox" id="w-dust" checked> Staub ausblenden</label>
         <div id="w-list"></div>
+        <div id="w-closed" class="clist" style="display:none"></div>
       </div>
     </div>
     <div class="col coin">
@@ -677,6 +691,40 @@ function drawWal() {
     if (window.LAST_STATE) renderWallet(window.LAST_STATE);
   });
 })();
+// Abgeschlossene Trades wie in der App: Bild, Name, Datum, Gewinn/Verlust. Antippen zeigt Einsatz, Erloes und Grund.
+function closedList(el, list, limit) {
+  const lim = +(el.dataset.lim || limit), shown = list.slice(0, lim);
+  const key = list.length + ":" + (list[0] ? list[0].closed_at : 0) + ":" + lim + ":" + (CUR.eur ? 1 : 0);
+  if (el.dataset.k === key) return;
+  const open = new Set([...el.querySelectorAll(".crow.open")].map(r => r.dataset.k));
+  el.dataset.k = key;
+  if (!shown.length) { el.innerHTML = `<div class="empty">Noch keine abgeschlossenen Trades.</div>`; return; }
+  el.innerHTML = shown.map(c => {
+    const ini = esc(String(c.symbol || "?").slice(0, 4).toUpperCase()), up = c.pnl_usd >= 0, k = esc(c.token + ":" + c.closed_at);
+    const d = new Date(c.closed_at * 1000);
+    const when = d.toLocaleDateString("de-DE", { day: "numeric", month: "short" }) + ", " + d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    const tag = c.partial ? `<span class="wtag">Teil</span>` : "";
+    const held = c.held_min == null ? "" : ` · gehalten ${c.held_min < 60 ? Math.round(c.held_min) + " min" : (c.held_min / 60).toFixed(1) + " h"}`;
+    const after = c.after ? ` · danach bis ${pct(c.after.max_pct)} / ${pct(c.after.min_pct)}` : "";
+    return `<div class="crow${open.has(k) ? " open" : ""}" data-k="${k}"><div class="wimg"><img src="https://dd.dexscreener.com/ds-data/tokens/${esc(c.chain || "solana")}/${esc(c.token)}.png" alt="" onerror="this.parentNode.textContent='${ini}'"></div>
+      <div class="wmid"><b>${esc(c.symbol)}${tag}</b><span>${when}</span></div>
+      <div class="wright"><b class="${up ? "up" : "down"}">${sgn(c.pnl_usd)}${usd(c.pnl_usd)}</b><span><i class="${up ? "up" : "down"}">${up ? "▲" : "▼"}</i>${Math.abs(c.pnl_pct).toFixed(2)}%</span></div></div>
+      <div class="cdet">Einsatz <b>${usd(c.cost_usd)}</b> → Erlös <b>${usd(c.proceeds_usd)}</b> · Kauf bei ${mc(c.entry_mcap || (c.entry || {}).mcap)}${c.exit_mcap ? " → " + mc(c.exit_mcap) : ""}${held}${after}<br>${esc(c.reason)} · <a href="${esc(c.url)}" target="_blank" rel="noopener">DexScreener ↗</a></div>`;
+  }).join("") + (list.length > lim ? `<button class="more">Mehr anzeigen (${list.length - lim})</button>` : "");
+}
+document.addEventListener("click", ev => {
+  const more = ev.target.closest(".clist .more");
+  if (more) { const el = more.closest(".clist"); el.dataset.lim = (+(el.dataset.lim || 30)) + 30; el.dataset.k = ""; if (window.LAST_STATE) render(window.LAST_STATE); return; }
+  const row = ev.target.closest(".clist .crow");
+  if (row && !ev.target.closest("a")) row.classList.toggle("open");
+});
+let WSEG = "open";
+document.getElementById("w-seg").addEventListener("click", ev => {
+  const bt = ev.target.closest("button"); if (!bt) return;
+  WSEG = bt.dataset.v;
+  document.querySelectorAll("#w-seg button").forEach(x => x.classList.toggle("on", x === bt));
+  if (window.LAST_STATE) renderWallet(window.LAST_STATE);
+});
 function renderWallet(s) {
   const pos = (s.positions || []).slice().sort((a, b) => b.value_usd - a.value_usd);
   const inv = pos.reduce((t, p) => t + p.value_usd, 0), cost = pos.reduce((t, p) => t + p.cost_usd, 0), open = inv - cost;
@@ -689,8 +737,12 @@ function renderWallet(s) {
   $("w-inv").textContent = usd(inv);
   $("w-open").textContent = sgn(open) + usd(open);
   $("w-open").className = open >= 0 ? "up" : "down";
+  const cl = s.closed || [], isOpen = WSEG === "open";
+  $("w-list").style.display = isOpen ? "" : "none"; $("w-dustl").style.display = isOpen ? "" : "none";
+  $("w-closed").style.display = isOpen ? "none" : "";
+  $("w-count").textContent = `(${isOpen ? pos.length : cl.length})`;
+  if (!isOpen) { closedList($("w-closed"), cl, 30); return; }
   const hide = $("w-dust").checked, shown = pos.filter(p => !hide || p.value_usd >= 1);
-  $("w-count").textContent = `(${pos.length})`;
   const list = $("w-list");
   if (!shown.length) { list.innerHTML = `<div class="empty">Keine offenen Positionen.</div>`; return; }
   const ids = shown.map(p => p.token).join(",");
@@ -964,10 +1016,7 @@ function render(s) {
   $("activity").innerHTML = acts.slice(0, 60).map(a => `<div class="act"><time>${t(a.ts)}</time><span class="a" style="color:${colors[a.agent] || "inherit"}">${esc(a.agent)}</span><span>${esc(a.msg)}</span></div>`).join("");
 
   $("closedsub").textContent = `realisiert ${sgn(s.realized_pnl)}${usd(s.realized_pnl)}`;
-  $("closed").innerHTML = s.closed.length ? `<div class="tbl"><table><tr><th>Zeit</th><th>Token</th><th>Kauf-MCap</th><th>Einsatz</th><th>Erlös</th><th>PnL</th><th>Danach</th><th>Grund</th></tr>` +
-    s.closed.map(c => `<tr><td>${t(c.closed_at)}</td><td><a href="${esc(c.url)}" target="_blank" rel="noopener">$${esc(c.symbol)}</a></td><td>${mc(c.entry_mcap || (c.entry || {}).mcap)}</td><td>${usd(c.cost_usd)}</td><td>${usd(c.proceeds_usd)}</td>
-      <td class="${c.pnl_usd >= 0 ? "up" : "down"}">${sgn(c.pnl_usd)}${usd(c.pnl_usd)} (${pct(c.pnl_pct)})</td><td title="Kurs nach dem Verkauf (Lern-Log, 6 h)">${c.after ? `<span class="${c.after.max_pct > 30 ? "down" : "up"}">bis ${pct(c.after.max_pct)}</span> / ${pct(c.after.min_pct)}` : "–"}</td><td>${esc(c.reason)}</td></tr>`).join("") + "</table></div>"
-    : `<div class="empty">Noch keine abgeschlossenen Trades.</div>`;
+  closedList($("closed"), s.closed || [], 15);
 }
 
 let lastNow = 0, lastStatic = 0, liveBase = null, liveLookup = 0, liveOkAt = 0, liveErr = "", busy = false;

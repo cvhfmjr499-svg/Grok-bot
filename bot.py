@@ -2590,7 +2590,7 @@ class Bot:
                 "realized_pnl": sum(t["pnl_usd"] for t in self.closed),
                 "stats": self.stats, "analyst_view": self.analyst_view, "errors": self.errors,
                 "positions": sorted(positions, key=lambda x: -x["pnl_pct"]),
-                "closed": self.closed[-30:][::-1],
+                "closed": self.closed[-150:][::-1],
                 "activity": list(self.activity)[:120],
                 "last_msg": self.last_msg,
                 "blacklist": {"count": len(self.blacklist),
