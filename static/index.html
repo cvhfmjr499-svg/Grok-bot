@@ -255,7 +255,7 @@
 
     <div class="card" id="buy-card" style="display:none">
       <h2>Kaufen von Hand</h2>
-      <div class="sub" style="margin:-6px 0 6px">Coin-Adresse einfügen und Betrag wählen, dann auf GitHub „Create“ tippen. Der Bot kauft in ca. 10 s und hält den Coin ohne Stop-Loss, bis du auf „Verkaufen“ tippst.</div>
+      <div class="sub" style="margin:-6px 0 6px">Coin-Adresse einfügen und Betrag wählen, dann auf GitHub „Create“ tippen. Der Bot kauft in ca. 10 s und hält den Coin ohne Stop-Loss. Ab +50 % verkauft er ihn langsam (alle 2,5 min ein Zehntel, nur im Plus), oder du tippst auf „Verkaufen“.</div>
       <div class="buyrow"><input id="buyaddr" placeholder="Coin-Adresse (Solana oder 0x…)" autocomplete="off" autocapitalize="off" spellcheck="false"><input id="buyamt" class="amt" type="number" min="5" step="50" value="500"><button class="buybtn" id="buybtn">Kaufen</button></div>
     </div>
 
@@ -323,10 +323,10 @@
     </div>
     <div class="col wallet">
       <div class="card">
-        <div class="wtop"><div class="wbal" id="w-total">$0<span class="cents">.00</span></div>
-          <div class="wrng" id="w-rng"><button data-r="24h" class="on">24h</button><button data-r="7d">7d</button><button data-r="30d">30d</button></div></div>
+        <div class="wtop"><div class="wbal" id="w-total">$0<span class="cents">.00</span></div></div>
         <div class="wchg"><b id="w-chg">+$0</b> <span id="w-chgl">24h</span></div>
-        <div class="wspark" id="w-box"><div class="wtip" id="w-tip"></div><svg id="w-spark" viewBox="0 0 400 100" preserveAspectRatio="none"></svg><i id="w-dot"></i></div>
+        <div class="eqchart" id="w-box"><svg class="spark" id="w-spark" viewBox="0 0 400 120" preserveAspectRatio="none"></svg><div class="eqtip" id="w-tip"></div><div class="eqdot" id="w-dot"></div></div>
+        <div class="ranges" id="w-rng"><button data-r="1h">1h</button><button data-r="24h" class="on">24h</button><button data-r="7d">7d</button><button data-r="30d">30d</button><button data-r="all">All</button></div>
         <div class="wsum"><span>Cash <b id="w-cash">$0</b></span><span>In Coins <b id="w-inv">$0</b></span><span>Offen <b id="w-open">+$0</b></span><span>Tresor <b id="w-vault" class="up">$0</b></span></div>
         <div class="wtabs"><b>Positionen <small id="w-count"></small></b><span class="seg" id="w-seg"><button data-v="open" class="on">Offen</button><button data-v="closed">Geschlossen</button></span></div>
         <label class="toggle wdust" id="w-dustl"><input type="checkbox" id="w-dust" checked> Staub ausblenden</label>
@@ -630,40 +630,49 @@ function fmtQty(q) {
 }
 // Kontostand wie in der App: Zeitraum oben rechts, Finger auf die Linie -> Wert und Aenderung zu diesem Zeitpunkt
 const WAL = { range: "24h", pts: [], scrub: null };
-try { WAL.range = localStorage.getItem("grok_wrange") || "24h"; if (!["24h","7d","30d"].includes(WAL.range)) WAL.range = "24h"; } catch (e) {}
+try { WAL.range = localStorage.getItem("grok_wrange") || "24h"; if (!["1h","24h","7d","30d","all"].includes(WAL.range)) WAL.range = "24h"; } catch (e) {}
 function walLabel(ts) {
   const d = new Date(ts * 1000);
   return WAL.range === "1h" || WAL.range === "24h" ? d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr"
     : d.toLocaleDateString("de-DE", { day: "numeric", month: "short" }) + ", " + d.getHours() + " Uhr";
 }
+// gleicher Chart wie in der Uebersicht: weiche Linie, gestrichelte Startlinie, Rest hinter dem Finger blass
 function drawWal() {
   const pts = WAL.pts, svg = $("w-spark"), dot = $("w-dot"), tip = $("w-tip");
   if (!pts.length) return;
   const ref = pts[0][1], k = WAL.scrub == null ? pts.length - 1 : Math.min(WAL.scrub, pts.length - 1);
-  const v = pts[k][1], ch = v - ref;
-  if (WAL.scrub == null && WAL.shown != null && Math.abs(v - WAL.shown) >= 0.005) flash($("w-total"), v - WAL.shown);
-  if (WAL.scrub == null) WAL.shown = v;
+  const t0 = pts[0][0], t1 = pts[pts.length - 1][0];
+  const P = displayPoints(pts), scrub = WAL.scrub != null;
+  let v = pts[k][1];
+  if (scrub && WAL.scrubT != null) { const sv = EQ.view; EQ.view = P; v = valueAt(WAL.scrubT); EQ.view = sv; }
+  const ch = v - ref;
+  if (!scrub && WAL.shown != null && Math.abs(v - WAL.shown) >= 0.005) flash($("w-total"), v - WAL.shown);
+  if (!scrub) WAL.shown = v;
   const [wh, wc] = usd(v).split(CUR.eur ? "," : ".");
   $("w-total").innerHTML = `${esc(wh)}<span class="cents">${CUR.eur ? "," : "."}${esc(wc)}</span>`;
-  $("w-chg").textContent = sgn(ch) + usd(ch); $("w-chg").className = ch >= 0 ? "up" : "down";
-  const young = pts.length > 1 && (pts[pts.length - 1][0] - pts[0][0]) < ({ "1h": 3300, "24h": 82800, "7d": 6.8 * 86400, "30d": 29 * 86400 }[WAL.range] || Infinity);
-  $("w-chgl").textContent = WAL.scrub != null ? walLabel(pts[k][0]) : young || WAL.range === "all" ? "seit Start" : WAL.range;
+  $("w-chg").textContent = sgn(ch) + usd(ch) + " (" + pct(ref ? ch / ref * 100 : 0) + ")"; $("w-chg").className = ch >= 0 ? "up" : "down";
+  const young = pts.length > 1 && (t1 - t0) < ({ "1h": 3300, "24h": 82800, "7d": 6.8 * 86400, "30d": 29 * 86400 }[WAL.range] || Infinity);
+  const tc = scrub && WAL.scrubT != null ? WAL.scrubT : pts[k][0];
+  $("w-chgl").textContent = scrub ? walLabel(tc) : young || WAL.range === "all" ? "seit Start" : WAL.range;
   if (pts.length < 2) { svg.innerHTML = ""; dot.style.display = "none"; tip.style.display = "none"; return; }
-  const t0 = pts[0][0], t1 = pts[pts.length - 1][0], vs = pts.map(x => x[1]);
-  const lo = Math.min(...vs), hi = Math.max(...vs), rg = hi - lo || 1;
-  const X = t => (t - t0) / (t1 - t0 || 1) * 400, Y = v => 94 - (v - lo) / rg * 86;
-  const col = ch >= 0 ? cssVar("--green") : cssVar("--red"), gid = ch >= 0 ? "wg-up" : "wg-dn";
-  const P = a => a.map(x => X(x[0]).toFixed(1) + "," + Y(x[1]).toFixed(1)).join(" ");
-  const head = pts.slice(0, k + 1), tail = pts.slice(k);
-  const xk = X(pts[k][0]), yk = Y(v);
-  svg.innerHTML = `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
-    <polygon fill="url(#${gid})" points="${X(t0).toFixed(1)},100 ${P(head)} ${xk.toFixed(1)},100"/>
-    ${tail.length > 1 ? `<polygon fill="url(#${gid})" opacity=".35" points="${xk.toFixed(1)},100 ${P(tail)} 400,100"/><polyline fill="none" stroke="${col}" stroke-opacity=".35" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="${P(tail)}"/>` : ""}
-    <polyline fill="none" stroke="${col}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="${P(head)}"/>
-    ${WAL.scrub != null ? `<line x1="${xk}" x2="${xk}" y1="0" y2="100" stroke="${cssVar("--muted")}" stroke-opacity=".5" stroke-width="1" vector-effect="non-scaling-stroke"/>` : ""}`;
-  dot.style.display = "block"; dot.className = ch >= 0 ? "" : "down";
-  dot.style.left = (xk / 4) + "%"; dot.style.top = yk + "%";
-  if (WAL.scrub != null) { tip.style.display = "block"; tip.textContent = walLabel(pts[k][0]); tip.style.left = Math.min(Math.max(xk / 4, 12), 88) + "%"; }
+  const ys = P.map(h => h[1]);
+  let lo = Math.min(...ys, ref), hi = Math.max(...ys, ref);
+  if (hi - lo < 0.5) { hi += 0.5; lo -= 0.5; }
+  const pad = (hi - lo) * 0.08; hi += pad; lo -= pad;
+  const X = t => ((t - t0) / Math.max(t1 - t0, 1)) * 400, Y = y => 116 - ((y - lo) / (hi - lo)) * 110;
+  const path = smoothPath(P.map(h => [X(h[0]), Y(h[1])])), id = "wclip";
+  const col = ch >= 0 ? "var(--green)" : "var(--red)", xc = X(tc);
+  svg.innerHTML = `<defs><clipPath id="${id}a"><rect x="0" y="0" width="${xc.toFixed(1)}" height="120"/></clipPath>
+      <clipPath id="${id}b"><rect x="${xc.toFixed(1)}" y="0" width="${(400 - xc + 1).toFixed(1)}" height="120"/></clipPath>
+      <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".22"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+    <line x1="0" x2="400" y1="${Y(ref).toFixed(1)}" y2="${Y(ref).toFixed(1)}" stroke="var(--muted)" stroke-dasharray="3 4" stroke-width="1" opacity=".45" vector-effect="non-scaling-stroke"/>
+    <path d="${path} L400,120 L0,120 Z" fill="url(#${id}g)" clip-path="url(#${id}a)"/>
+    <path d="${path}" fill="none" stroke="${col}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linecap="round" clip-path="url(#${id}a)"/>
+    <path d="${path}" fill="none" stroke="${col}" stroke-width="2.5" opacity=".28" vector-effect="non-scaling-stroke" clip-path="url(#${id}b)"/>
+    ${scrub ? `<line x1="${xc.toFixed(1)}" x2="${xc.toFixed(1)}" y1="0" y2="120" stroke="${col}" stroke-width="1" opacity=".55" vector-effect="non-scaling-stroke"/>` : ""}`;
+  const w = $("w-box").clientWidth;
+  dot.style.cssText = `display:block;position:absolute;width:12px;height:12px;border-radius:50%;background:${col};border:2px solid var(--card);transform:translate(-50%,-50%);pointer-events:none;left:${xc / 400 * w}px;top:${Y(v)}px`;
+  if (scrub) { tip.style.display = "block"; tip.textContent = walLabel(tc); tip.style.left = Math.min(Math.max(xc / 400 * w, 30), w - 30) + "px"; }
   else tip.style.display = "none";
 }
 (function () {
@@ -675,9 +684,9 @@ function drawWal() {
     let lo = 0, hi = n - 1;
     while (hi - lo > 1) { const m = (lo + hi) >> 1; if (WAL.pts[m][0] < t) lo = m; else hi = m; }
     const k = Math.abs(WAL.pts[lo][0] - t) < Math.abs(WAL.pts[hi][0] - t) ? lo : hi;
-    if (k !== WAL.scrub) { WAL.scrub = k; drawWal(); }
+    WAL.scrubT = t; WAL.scrub = k; drawWal();
   };
-  const end = () => { WAL.scrub = null; drawWal(); };
+  const end = () => { WAL.scrub = null; WAL.scrubT = null; drawWal(); };
   box.addEventListener("pointerdown", e => { box.setPointerCapture && box.setPointerCapture(e.pointerId); pick(e.clientX); });
   box.addEventListener("pointermove", e => { if (e.pointerType === "mouse" || e.buttons || e.pressure) pick(e.clientX); });
   box.addEventListener("pointerup", e => { if (e.pointerType !== "mouse") end(); });

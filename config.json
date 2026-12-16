@@ -278,16 +278,17 @@
   },
   "auto_restart": {
     "enabled": true,
-    "below_usd": 5000,
+    "below_usd": 1500,
     "min_coins": 5,
-    "note": "Unter 5.000 $: alles verkaufen, Quellen mit Verlust sperren, mit Startkapital neu beginnen",
+    "note": "Unter 1.500 $: alles verkaufen, Quellen mit Verlust sperren, mit Startkapital neu beginnen",
     "block_rounds": 2,
     "initial_blocked": [
       "DS-Profil",
       "FOMO"
     ]
   },
-  "vault": {
+  "manual_exit": {"enabled": true, "min_pnl_pct": 50, "steps": 10, "every_s": 150, "note": "Eigene Kaeufe: ab +50 % alle 2,5 min ein Stueck verkaufen, darunter nie (kein Stop-Loss)"},
+  "vault": {"back_to_cash_pct": 20, 
     "enabled": true,
     "note": "Gewinn jedes Verkaufs kommt in den Tresor und wird nie wieder zum Traden benutzt (16.12. auf Wunsch)."
   },

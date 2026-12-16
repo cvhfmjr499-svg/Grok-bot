@@ -453,10 +453,11 @@ class Bot:
         """Gewinn eines Verkaufs in den Tresor legen (mit gehaltenem self.lock aufrufen)."""
         if pnl <= 0 or not self.cfg.get("vault", {}).get("enabled", True):
             return
-        self.cash -= pnl
-        self.wallet["vault"] = self.vault + pnl
+        keep = pnl * (1 - self.cfg.get("vault", {}).get("back_to_cash_pct", 20) / 100)  # 20 % bleiben zum Traden im Cash
+        self.cash -= keep
+        self.wallet["vault"] = self.vault + keep
         log = self.wallet.setdefault("vault_log", [])
-        log.append([now(), pos.get("symbol", "?"), round(pnl, 2), token, self.chain])
+        log.append([now(), pos.get("symbol", "?"), round(keep, 2), token, self.chain])
         del log[:-500]
 
     def join_chain(self, sub):
@@ -1272,7 +1273,16 @@ class Bot:
                             old = h[:1800]
                             h[:1800] = old[::2]  # aeltere Haelfte ausduennen, juengste Stunde bleibt fein
                     so = pos.get("scale_out")
-                    if so and now() >= so.get("next", 0) and pos["qty"] > 0:
+                    mo = self.cfg.get("manual_exit", {})
+                    if pos.get("source") == "Von Hand" and mo.get("enabled", True) and (not so or so.get("min_pnl") is None):
+                        # eigene Kaeufe: automatisch langsam verkaufen, aber nur im Plus ab +min_pnl_pct (kein Stop-Loss)
+                        so = pos["scale_out"] = {"steps": (so or {}).get("steps", mo.get("steps", 10)), "done": (so or {}).get("done", 0),
+                                                 "every_s": mo.get("every_s", 150), "next": 0, "min_pnl": mo.get("min_pnl_pct", 50)}
+                        pos["hold"] = True
+                    if so and so.get("min_pnl") is not None and pos["entry_price"] and \
+                            (pos["last_price"] / pos["entry_price"] - 1) * 100 < so["min_pnl"]:
+                        pass  # noch nicht genug im Plus -> nichts verkaufen, warten
+                    elif so and now() >= so.get("next", 0) and pos["qty"] > 0:
                         # Langsam verkaufen (Issue "LANGSAM <Adresse>"): gleich grosse Stuecke im festen Abstand
                         left = max(so["steps"] - so.get("done", 0), 1)
                         so["done"] = so.get("done", 0) + 1
@@ -2616,7 +2626,7 @@ class Bot:
             return False, f"${sym}: Kauf nicht ausgefuehrt (siehe Log)."
         with self.lock:
             pos["hold"] = True  # von Hand gekauft -> halten, kein Stop-Loss/Take-Profit
-        return True, f"${sym} fuer {pos['cost_usd']:,.2f} $ gekauft bei {mcap:,.0f} $ Marktwert. Wird gehalten (kein Stop-Loss), Verkauf nur per Issue \"VERKAUF <Adresse>\"."
+        return True, f"${sym} fuer {pos['cost_usd']:,.2f} $ gekauft bei {mcap:,.0f} $ Marktwert. Wird gehalten (kein Stop-Loss). Ab +50 % wird alle 2,5 min ein Zehntel verkauft (nur im Plus), oder per Issue \"VERKAUF <Adresse>\"."
 
     def add_manual_chain(self, chain, start=True):
         """Weitere Chain nur fuer Kaeufe von Hand anlegen (gleiche Kasse). Wird gespeichert und beim Start wieder angelegt."""
