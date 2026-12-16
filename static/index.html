@@ -126,6 +126,9 @@
   .wspark i { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(34,197,94,.25); display: none; }
   .wspark i.down { background: var(--red); box-shadow: 0 0 0 4px rgba(239,68,68,.25); }
   .coincard { scroll-margin-top: 10px; }
+  .csort { display: flex; justify-content: flex-end; margin: 2px 0 4px; }
+  .csbtn { border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px 2px; }
+  .csbtn span { font-size: 12px; margin-left: 3px; }
   #coins > .card + .card { margin-top: 22px; }
   .cact { display: flex; gap: 8px; margin-top: 12px; }
   .cact .sellbtn { flex: 1; padding: 11px 10px; font-size: 14px; border-radius: 12px; }
@@ -259,7 +262,7 @@
 
     <div class="card" id="buy-card" style="display:none">
       <h2>Kaufen von Hand</h2>
-      <div class="sub" style="margin:-6px 0 6px">Coin-Adresse einfügen und Betrag wählen, dann auf GitHub „Create“ tippen. Der Bot kauft in ca. 10 s und hält den Coin ohne Stop-Loss. Ab +20 % verkauft er ihn Teil für Teil (alle 2,5 min 15–30 %, im Minus nie), oder du tippst auf „Verkaufen“.</div>
+      <div class="sub" style="margin:-6px 0 6px">Coin-Adresse einfügen und Betrag wählen, dann auf GitHub „Create“ tippen. Der Bot kauft in ca. 10 s und hält den Coin. Ab +20 % verkauft er ihn Teil für Teil (alle 7,5 min 15–30 %), fällt er unter −50 %, verkauft er alles, oder du tippst auf „Verkaufen“.</div>
       <div class="buyrow"><input id="buyaddr" placeholder="Coin-Adresse (Solana oder 0x…)" autocomplete="off" autocapitalize="off" spellcheck="false"><input id="buyamt" class="amt" type="number" min="5" step="50" value="500"><button class="buybtn" id="buybtn">Kaufen</button></div>
     </div>
 
@@ -705,14 +708,31 @@ function drawWal() {
   });
 })();
 // Abgeschlossene Trades wie in der App: Bild, Name, Datum, Gewinn/Verlust. Antippen zeigt Einsatz, Erloes und Grund.
-function closedList(el, list, limit) {
+// Sortierung wie in der App: "Neueste" oder "Top Trades" (ganze Trades zusammengefasst, groesster Gewinn oben)
+let CSORT = "recent";
+try { CSORT = localStorage.getItem("grok_csort") || "recent"; } catch (e) {}
+function topTrades(list) {
+  const g = new Map();
+  for (const c of list) {
+    const k = c.token + ":" + (c.opened_at || 0);
+    const t = g.get(k) || Object.assign({}, c, { cost_usd: 0, proceeds_usd: 0, pnl_usd: 0, partial: false, closed_at: 0, n: 0 });
+    t.cost_usd += c.cost_usd || 0; t.proceeds_usd += c.proceeds_usd || 0; t.pnl_usd += c.pnl_usd || 0; t.n++;
+    if (c.closed_at >= t.closed_at) { t.closed_at = c.closed_at; t.reason = c.reason; t.exit_mcap = c.exit_mcap; t.held_min = c.held_min; }
+    g.set(k, t);
+  }
+  return [...g.values()].map(t => Object.assign(t, { pnl_pct: t.cost_usd ? t.pnl_usd / t.cost_usd * 100 : 0, reason: t.n > 1 ? `${t.n} Verkäufe · zuletzt: ${t.reason}` : t.reason }))
+    .sort((a, b) => b.pnl_usd - a.pnl_usd);
+}
+function closedList(el, list0, limit) {
+  const list = CSORT === "top" ? topTrades(list0) : list0;
   const lim = +(el.dataset.lim || limit), shown = list.slice(0, lim);
-  const key = list.length + ":" + (list[0] ? list[0].closed_at : 0) + ":" + lim + ":" + (CUR.eur ? 1 : 0);
+  const key = CSORT + ":" + list0.length + ":" + (list0[0] ? list0[0].closed_at : 0) + ":" + lim + ":" + (CUR.eur ? 1 : 0);
   if (el.dataset.k === key) return;
   const open = new Set([...el.querySelectorAll(".crow.open")].map(r => r.dataset.k));
   el.dataset.k = key;
-  if (!shown.length) { el.innerHTML = `<div class="empty">Noch keine abgeschlossenen Trades.</div>`; return; }
-  el.innerHTML = shown.map(c => {
+  const bar = `<div class="csort"><button class="csbtn">${CSORT === "top" ? "Top Trades" : "Neueste"} <span>⇅</span></button></div>`;
+  if (!shown.length) { el.innerHTML = bar + `<div class="empty">Noch keine abgeschlossenen Trades.</div>`; return; }
+  el.innerHTML = bar + shown.map(c => {
     const ini = esc(String(c.symbol || "?").slice(0, 4).toUpperCase()), up = c.pnl_usd >= 0, k = esc(c.token + ":" + c.closed_at);
     const d = new Date(c.closed_at * 1000);
     const when = d.toLocaleDateString("de-DE", { day: "numeric", month: "short" }) + ", " + d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
@@ -726,6 +746,13 @@ function closedList(el, list, limit) {
   }).join("") + (list.length > lim ? `<button class="more">Mehr anzeigen (${list.length - lim})</button>` : "");
 }
 document.addEventListener("click", ev => {
+  if (ev.target.closest(".csbtn")) {
+    CSORT = CSORT === "top" ? "recent" : "top";
+    try { localStorage.setItem("grok_csort", CSORT); } catch (e) {}
+    document.querySelectorAll(".clist").forEach(el => { el.dataset.k = ""; el.dataset.lim = ""; });
+    if (window.LAST_STATE) render(window.LAST_STATE);
+    return;
+  }
   const more = ev.target.closest(".clist .more");
   if (more) { const el = more.closest(".clist"); el.dataset.lim = (+(el.dataset.lim || 30)) + 30; el.dataset.k = ""; if (window.LAST_STATE) render(window.LAST_STATE); return; }
   const row = ev.target.closest(".clist .crow");

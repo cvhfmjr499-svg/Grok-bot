@@ -1177,6 +1177,7 @@ class Bot:
 
     # ---------- Agent 4: Risk ----------
     def risk(self):
+        forced = []  # eigene Kaeufe unter dem Stop (-50 %): nach der Schleife verkaufen
         with self.lock:
             tokens = list(self.positions)
         if tokens:
@@ -1289,7 +1290,7 @@ class Bot:
                     so = pos.get("scale_out")
                     mo = {**self.cfg.get("manual_exit", {}), **(pos.get("exit_cfg") or {})}  # pro Coin anpassbar (z. B. Freefall langsamer)
                     if pos.get("source") == "Von Hand" and mo.get("enabled", True):
-                        # eigene Kaeufe: ab +min_pnl_pct Teil fuer Teil kleine Stuecke (5-15 %) verkaufen, im Minus nie (kein Stop-Loss)
+                        # eigene Kaeufe: ab +min_pnl_pct Teil fuer Teil Stuecke (15-30 %) verkaufen, unter -50 % alles
                         if so and so.get("manual"):
                             pass  # "Langsam" selbst angetippt -> so verkaufen, wie du es wolltest
                         elif not so or so.get("min_pnl") is None:
@@ -1328,9 +1329,17 @@ class Bot:
                             self.cooldown[token] = now() + 24 * 3600
                             continue
                     if pos.get("hold") or (str(pos.get("source", "")).startswith("Wallet ") and self.cfg.get("watch_wallets", {}).get("mirror_exits")):
-                        # Kauf von Hand: einfach halten, verkauft wird nur per Issue "VERKAUF <Adresse>"
+                        # Kauf von Hand: halten; nur wenn er tiefer als stop_loss_pct unter den Einstieg faellt (30 s lang), alles verkaufen
                         self.rug_alarm.pop(token, None)
                         self.chart_exit.pop(token, None)
+                        sl = mo.get("stop_loss_pct") if pos.get("source") == "Von Hand" and mo.get("enabled", True) else None
+                        g = (pos["last_price"] / pos["entry_price"] - 1) * 100 if pos.get("entry_price") else 0
+                        if sl and g <= -sl:
+                            since = pos.setdefault("below_stop_since", now())
+                            if now() - since >= mo.get("stop_confirm_s", 30):
+                                forced.append((token, f"Stop-Loss eigener Kauf {g:+.0f}% (Grenze -{sl:.0f}%)"))
+                        else:
+                            pos.pop("below_stop_since", None)
                         continue  # Copy-Position: nur verkaufen, wenn die beobachtete Wallet verkauft
                     pyr = self.cfg["sniper"].get("pyramid", {})
                     if p and pyr.get("enabled"):
@@ -1419,6 +1428,8 @@ class Bot:
                         reason = f"Haltezeit {held_min:.0f} min abgelaufen"
                 if reason:
                     self.sell(token, reason)
+        for token, why in forced:
+            self.sell(token, why)
         self.record_equity()
         self.auto_restart_check()
 
@@ -2666,7 +2677,7 @@ class Bot:
             return False, f"${sym}: Kauf nicht ausgefuehrt (siehe Log)."
         with self.lock:
             pos["hold"] = True  # von Hand gekauft -> halten, kein Stop-Loss/Take-Profit
-        return True, f"${sym} fuer {pos['cost_usd']:,.2f} $ gekauft bei {mcap:,.0f} $ Marktwert. Wird gehalten (kein Stop-Loss). Ab +20 % wird alle 2,5 min ein Stueck (15-30 %) verkauft, im Minus nie, oder per Issue \"VERKAUF <Adresse>\"."
+        return True, f"${sym} fuer {pos['cost_usd']:,.2f} $ gekauft bei {mcap:,.0f} $ Marktwert. Ab +20 % wird alle 7,5 min ein Stueck (15-30 %) verkauft, unter -50 % alles, oder per Issue \"VERKAUF <Adresse>\"."
 
     def add_manual_chain(self, chain, start=True):
         """Weitere Chain nur fuer Kaeufe von Hand anlegen (gleiche Kasse). Wird gespeichert und beim Start wieder angelegt."""
