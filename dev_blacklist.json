@@ -2366,5 +2366,14 @@
   "ts": 1797445079.7209623,
   "reason": "Stop-Loss eigener Kauf -55% (Grenze -50%)",
   "pnl_pct": -56.6
+ },
+ "8W7jPjFDDqwLHBReRfR51cG6bD1aAEvC8q8zpzjVTCrU": {
+  "symbol": "ONE",
+  "name": "One Trade",
+  "token": "2DopCeNkARfnNLwtYWZeiV2YnwLbgfGCfzrUsvTDpump",
+  "chain": "solana",
+  "ts": 1797462038.8342905,
+  "reason": "Soft-Rug-Alarm: Rug im Chart: Kerze mit -98% am 16.12. 23:00 (Rug-Gefahr)",
+  "pnl_pct": -4.2
  }
 }
