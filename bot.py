@@ -437,7 +437,7 @@ class Bot:
         c = self.cfg.get("jupiter", {})
         if self.chain != "solana" or not c.get("enabled", True) or not c.get("live_prices", True) or not tokens:
             return {}
-        if now() < self.jup_price_next:
+        if c.get("live_loop", True) or now() < self.jup_price_next:  # live_price_loop holt die Kurse schon jede Sekunde
             return self.jup_prices if now() - self.jup_prices_at < 10 else {}
         self.jup_price_next = now() + c.get("price_interval_s", 3)
         out = {}
@@ -1162,6 +1162,7 @@ class Bot:
                         continue
                     if p:
                         dex_price = fnum(p.get("priceUsd"), pos["last_price"])
+                        pos["dex_price"] = dex_price
                         jp = jup.get(token)
                         # Jupiter nur nutzen, wenn er zum Pool passt (gleicher Coin, kein Ausreisser > 30 %)
                         pos["last_price"] = jp if jp and 0.7 < jp / max(dex_price, 1e-30) < 1.3 else dex_price
@@ -1574,7 +1575,7 @@ class Bot:
         """Kontostand-Verlauf: fein (alle 10 s, letzte 2 h) und grob (alle 5 min, 60 Tage) fuer den 24h/7d/30d-Chart."""
         with self.lock:
             t, eq = now(), round(self.equity(), 2)
-            if not self.equity_history or t - self.equity_history[-1][0] >= 2:  # Chart im Sekundentakt
+            if not self.equity_history or t - self.equity_history[-1][0] >= 1:  # Chart im Sekundentakt
                 self.equity_history.append([t, eq])
                 while self.equity_history and t - self.equity_history[0][0] > 7200:
                     self.equity_history.pop(0)
@@ -2302,6 +2303,54 @@ class Bot:
                 self.log("fomo", f"Fehler: {e}", "error")
             self.stop_event.wait(c.get("poll_interval_s", 15))
 
+    def live_price_loop(self):
+        """Kurse offener Positionen jede Sekunde von Jupiter: Kontostand, Charts und Seite laufen live.
+        Kauf/Verkauf-Regeln prueft weiter risk(); hier wird nur der Kurs aktualisiert."""
+        c = self.cfg.get("jupiter", {})
+        if self.chain != "solana" or not c.get("enabled", True) or not c.get("live_prices", True) or not c.get("live_loop", True):
+            return
+        blocks = {}
+        while not self.stop_event.wait(c.get("live_loop_s", 1)):
+            with self.lock:
+                tokens = list(self.positions)
+            if not tokens:
+                continue
+            d = {}
+            try:
+                for i in range(0, len(tokens), 50):
+                    d.update(http_json("https://lite-api.jup.ag/price/v3?ids=" + ",".join(tokens[i:i + 50]), timeout=4) or {})
+            except urllib.error.HTTPError as e:
+                if e.code == 429:
+                    self.stop_event.wait(15)
+                continue
+            except Exception:
+                continue
+            t = now()
+            with self.lock:
+                out = {}
+                for m, v in d.items():
+                    if not isinstance(v, dict):
+                        continue
+                    px, blk = fnum(v.get("usdPrice")), int(fnum(v.get("blockId")))
+                    if px <= 0 or blk < blocks.get(m, 0):
+                        continue  # aeltere Antwort eines anderen Jupiter-Servers
+                    blocks[m] = blk
+                    out[m] = px
+                    pos = self.positions.get(m)
+                    if not pos:
+                        continue
+                    ref = pos.get("dex_price") or pos["last_price"]
+                    if not 0.7 < px / max(ref, 1e-30) < 1.3:
+                        continue  # passt nicht zum Pool (anderer Coin / Ausreisser)
+                    pos["last_price"] = px
+                    pos["peak_price"] = max(pos["peak_price"], px)
+                    h = pos.setdefault("hist", [])
+                    if not h or t - h[-1][0] >= 1:
+                        h.append([t, px])
+                self.jup_prices.update(out)
+                self.jup_prices_at = t
+            self.record_equity()
+
     def risk_loop(self):
         while not self.stop_event.is_set():
             try:
@@ -2316,7 +2365,7 @@ class Bot:
 
     def start(self):
         for fn in (self.scout_loop, self.risk_loop, self.fomo_loop, self.stream_loop, self.chart_watch_loop, self.hot_loop, self.after_exit_loop,
-                   self.wallet_watch_loop):
+                   self.wallet_watch_loop, self.live_price_loop):
             threading.Thread(target=fn, daemon=True).start()
         if os.environ.get("GITHUB_REPOSITORY") and os.environ.get("GITHUB_TOKEN") and self is self.family[0]:
             threading.Thread(target=self.github_reports_loop, daemon=True).start()

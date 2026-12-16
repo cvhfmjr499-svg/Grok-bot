@@ -39,7 +39,7 @@
   .eq-label { color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
   .mult { background: var(--green); color: #fff; font-weight: 800; padding: 6px 12px; border-radius: 14px; font-size: 17px; }
   .mult.neg { background: var(--red); }
-  .equity { font-size: 50px; font-weight: 800; letter-spacing: -.03em; margin: 2px 0; font-variant-numeric: tabular-nums; }
+  .equity { transition: color .25s; font-size: 50px; font-weight: 800; letter-spacing: -.03em; margin: 2px 0; font-variant-numeric: tabular-nums; }
   .equity .cents { color: var(--muted); font-size: 26px; }
   .pnlrow { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
   .up { color: var(--green); font-weight: 600; } .down { color: var(--red); font-weight: 600; }
@@ -788,6 +788,8 @@ function render(s) {
   CUR = { eur: s.config.anzeige_waehrung === "EUR", rate: s.config.usd_pro_eur || 1 };
   const [whole, cents] = CUR.eur ? usd(eq).replace(" €", "").split(",").map((x, i) => i ? x + " €" : x) : usd(eq).split(".");
   $("equity").innerHTML = `${whole}<span class="cents">${CUR.eur ? "," : "."}${cents}</span>`;
+  if (EQ.prev != null && Math.abs(eq - EQ.prev) >= 0.005 && EQ.scrubT == null) flash($("equity"), eq - EQ.prev);  // blinkt gruen/rot wie in der App
+  EQ.prev = eq;
   $("eqlabel").textContent = `Equity · started with ${usd(start, 0)}`;
   $("mult").textContent = s.multiple.toFixed(2) + "×";
   $("mult").className = "mult" + (diff < 0 ? " neg" : "");
