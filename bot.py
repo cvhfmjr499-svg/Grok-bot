@@ -1039,7 +1039,7 @@ class Bot:
         # DexScreener-Preise sind oft 30-60 s alt: zum aktuellen Preis kaufen und nicht in einen laufenden Absturz hinein
         dex_price = fnum(pair["priceUsd"])
         jp = self.live_price(token)
-        if jp and dex_price and jp < dex_price * (1 - s.get("max_live_price_drop_pct", 10) / 100):
+        if jp and dex_price and jp < dex_price * (1 - s.get("max_live_price_drop_pct", 10) / 100) and not info.get("size_usd"):
             self.log("sniper", f"${sym} uebersprungen - faellt gerade (aktuell {(jp / dex_price - 1) * 100:.0f}% unter DexScreener)", "warn")
             with self.lock:
                 self.next_check[token] = now() + 300
@@ -1224,7 +1224,8 @@ class Bot:
                         if len(h) > 3600:
                             old = h[:1800]
                             h[:1800] = old[::2]  # aeltere Haelfte ausduennen, juengste Stunde bleibt fein
-                    if str(pos.get("source", "")).startswith("Wallet ") and self.cfg.get("watch_wallets", {}).get("mirror_exits"):
+                    if pos.get("hold") or (str(pos.get("source", "")).startswith("Wallet ") and self.cfg.get("watch_wallets", {}).get("mirror_exits")):
+                        # Kauf von Hand: einfach halten, verkauft wird nur per Issue "VERKAUF <Adresse>"
                         self.rug_alarm.pop(token, None)
                         self.chart_exit.pop(token, None)
                         continue  # Copy-Position: nur verkaufen, wenn die beobachtete Wallet verkauft
@@ -2367,7 +2368,9 @@ class Bot:
             pos = self.positions.get(token)
         if not pos:
             return False, f"${sym}: Kauf nicht ausgefuehrt (siehe Log)."
-        return True, f"${sym} fuer {pos['cost_usd']:,.2f} $ gekauft bei {mcap:,.0f} $ Marktwert."
+        with self.lock:
+            pos["hold"] = True  # von Hand gekauft -> halten, kein Stop-Loss/Take-Profit
+        return True, f"${sym} fuer {pos['cost_usd']:,.2f} $ gekauft bei {mcap:,.0f} $ Marktwert. Wird gehalten (kein Stop-Loss), Verkauf nur per Issue \"VERKAUF <Adresse>\"."
 
     def manual_sell(self, token, who="dir"):
         """Verkauf von Hand (Issue "VERKAUF <Adresse>"): Position sofort verkaufen und 24 h nicht wieder kaufen."""

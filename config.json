@@ -181,10 +181,10 @@
     },
     "stop_confirm_s": 0,
     "fresh_take_profit": {
-      "enabled": true,
+      "enabled": false,
       "pct": 100,
       "max_age_min": 180,
-      "note": "Coins unter 3 h: bei +100 % 75 % verkaufen, Rest mit Trailing-Stop (Fake-Treppen werden oft auf einen Schlag abverkauft)",
+      "note": "Aus (16.12. auf Wunsch abgeschaltet).",
       "sell_pct": 75
     }
   },

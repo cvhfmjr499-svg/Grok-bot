@@ -10,10 +10,11 @@ Ein 5-Agenten-Bot wie in den TikTok-Videos, aber **ehrlich**: Er nutzt echte Liv
 - Was funktioniert: Trailing-Stop (+97 $), Labor-Zeitlimit (+125 $), Break-even-Stop (+82 $). Trades mit 15–60 min Haltezeit: +193 $.
 
 ## Runde mit 10.000 $ (ab 16.12.)
+- **Kauf von Hand:** Issue `KAUF <Adresse> <Dollar>`. Die Position wird gehalten, ohne Stop-Loss und Take-Profit. Verkauft wird nur per Issue `VERKAUF <Adresse>`.
 - Einsatz: 8 % vom Kontostand je Trade (bis 2.000 $), aber höchstens 4 % der Pool-Liquidität, sonst frisst die Slippage den Gewinn.
 - Labor: bis zu 15 offene Positionen gleichzeitig.
 - **Automatischer Neustart:** Fällt der Kontostand unter 5.000 $, verkauft der Bot alles und beginnt wieder mit 10.000 $. Jede Quelle, die in der Runde mit mindestens 5 Coins Geld verloren hat, wird für 2 Runden gesperrt. Die Lehren stehen im Dashboard-Log.
-- **Fake-Treppen** (vibecat, VIBESCHOOL, Doggie): Die Liquidität war gesperrt. Eine Gruppe kauft den Kurs gleichmäßig hoch und verkauft dann alles auf einmal, danach liegen 99 % der Coins im Pool. Kein Stop kann so einen Absturz in einem Schritt abfangen. → Coins unter 3 Stunden: bei +100 % werden 75 % verkauft, der Rest läuft mit Trailing-Stop weiter.
+- **Fake-Treppen** (vibecat, VIBESCHOOL, Doggie): Die Liquidität war gesperrt. Eine Gruppe kauft den Kurs gleichmäßig hoch und verkauft dann alles auf einmal, danach liegen 99 % der Coins im Pool. Kein Stop kann so einen Absturz in einem Schritt abfangen. (Eine Sonderregel „Frisch-Take-Profit“ wurde ausprobiert und auf Wunsch wieder abgeschaltet.)
 - Von Anfang an gesperrt: DS-Profil (−24 $ und −56 $ in den letzten zwei Runden, kein einziger Gewinner) und FOMO.
 
 ## Gelernt aus der Runde 15.–16.12. (110 Trades, −293 $)
