@@ -2384,5 +2384,14 @@
   "ts": 1797462843.5176723,
   "reason": "Liquiditaet abgezogen: Pool -49% seit Kauf (Rug-Gefahr)",
   "pnl_pct": -94.8
+ },
+ "DpqJCUJNPSQ9Rb3BUvF45LbKXPMySbzBzJ8cTfaxFNyU": {
+  "symbol": "WRONGMODE",
+  "name": "wrong mode",
+  "token": "4ePqy8RBKJN7dRsfF9CsNJ75oGjf63XGFgUxJCSQpump",
+  "chain": "solana",
+  "ts": 1797463299.110371,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -54% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -61.7
  }
 }
