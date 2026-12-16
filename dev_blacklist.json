@@ -2348,5 +2348,14 @@
   "ts": 1797437644.2398174,
   "reason": "Stop-Loss -43.9%",
   "pnl_pct": -46.7
+ },
+ "Abtym85iVFiamPbBPAM9xr9FCVLwxqTVwJzyFuHM9nKw": {
+  "symbol": "ULTIMA",
+  "name": "Ultima",
+  "token": "duqfKmP4vgnFBupCvC4igcVDqeXQBte9tGG3nfepump",
+  "chain": "solana",
+  "ts": 1797441577.4178314,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($8.0 pro Trade bei 7029 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": 2.9
  }
 }
