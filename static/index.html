@@ -255,7 +255,7 @@
 
     <div class="card" id="buy-card" style="display:none">
       <h2>Kaufen von Hand</h2>
-      <div class="sub" style="margin:-6px 0 6px">Coin-Adresse einfügen und Betrag wählen, dann auf GitHub „Create“ tippen. Der Bot kauft in ca. 10 s und hält den Coin ohne Stop-Loss. Ab +50 % verkauft er ihn langsam (alle 2,5 min ein Zehntel, nur im Plus), oder du tippst auf „Verkaufen“.</div>
+      <div class="sub" style="margin:-6px 0 6px">Coin-Adresse einfügen und Betrag wählen, dann auf GitHub „Create“ tippen. Der Bot kauft in ca. 10 s und hält den Coin ohne Stop-Loss. Ab +20 % verkauft er ihn Teil für Teil (alle 2,5 min 5–15 %, im Minus nie), oder du tippst auf „Verkaufen“.</div>
       <div class="buyrow"><input id="buyaddr" placeholder="Coin-Adresse (Solana oder 0x…)" autocomplete="off" autocapitalize="off" spellcheck="false"><input id="buyamt" class="amt" type="number" min="5" step="50" value="500"><button class="buybtn" id="buybtn">Kaufen</button></div>
     </div>
 
@@ -769,7 +769,7 @@ function renderWallet(s) {
     const row = list.querySelector(`.wrow[data-t="${CSS.escape(p.token)}"]`);
     if (!row) continue;
     const price = p.entry_price * (1 + p.pnl_pct / 100), qty = price > 0 ? p.value_usd / price : 0;
-    const tag = p.scale ? `<span class="wtag">🐢 ${p.scale[0]}/${p.scale[1]} verkauft</span>` : p.source === "Von Hand" || p.hold ? `<span class="wtag">gehalten</span>` : "";
+    const tag = p.sold_pct != null ? `<span class="wtag">${p.sold_pct ? "💰 " + p.sold_pct + "% verkauft" : "ab +20% Teilverkauf"}</span>` : p.scale ? `<span class="wtag">🐢 ${p.scale[0]}/${p.scale[1]} verkauft</span>` : p.source === "Von Hand" || p.hold ? `<span class="wtag">gehalten</span>` : "";
     row.querySelector(".wmid b").innerHTML = esc(p.symbol) + tag;
     row.querySelector(".wmid span").textContent = `${fmtQty(qty)} ${p.symbol} · Einsatz ${usd(p.cost_usd)}`;
     row.querySelector(".wright b").textContent = usd(p.value_usd);

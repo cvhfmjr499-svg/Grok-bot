@@ -1274,14 +1274,30 @@ class Bot:
                             h[:1800] = old[::2]  # aeltere Haelfte ausduennen, juengste Stunde bleibt fein
                     so = pos.get("scale_out")
                     mo = self.cfg.get("manual_exit", {})
-                    if pos.get("source") == "Von Hand" and mo.get("enabled", True) and (not so or so.get("min_pnl") is None):
-                        # eigene Kaeufe: automatisch langsam verkaufen, aber nur im Plus ab +min_pnl_pct (kein Stop-Loss)
-                        so = pos["scale_out"] = {"steps": (so or {}).get("steps", mo.get("steps", 10)), "done": (so or {}).get("done", 0),
-                                                 "every_s": mo.get("every_s", 150), "next": 0, "min_pnl": mo.get("min_pnl_pct", 50)}
+                    if pos.get("source") == "Von Hand" and mo.get("enabled", True):
+                        # eigene Kaeufe: ab +min_pnl_pct Teil fuer Teil kleine Stuecke (5-15 %) verkaufen, im Minus nie (kein Stop-Loss)
+                        if not so or so.get("min_pnl") is None:
+                            so = pos["scale_out"] = {"steps": (so or {}).get("steps", 10), "done": (so or {}).get("done", 0), "next": 0}
+                        so["min_pnl"], so["every_s"] = mo.get("min_pnl_pct", 20), mo.get("every_s", 150)
+                        so.setdefault("qty0", pos["qty"] / max(1 - so.get("done", 0) / max(so.get("steps", 10), 1), 0.1))
                         pos["hold"] = True
-                    if so and so.get("min_pnl") is not None and pos["entry_price"] and \
-                            (pos["last_price"] / pos["entry_price"] - 1) * 100 < so["min_pnl"]:
-                        pass  # noch nicht genug im Plus -> nichts verkaufen, warten
+                    if so and so.get("min_pnl") is not None:
+                        g = (pos["last_price"] / pos["entry_price"] - 1) * 100 if pos["entry_price"] else -100
+                        if g >= so["min_pnl"] - 1e-6 and now() >= so.get("next", 0) and pos["qty"] > 0:
+                            lo_, hi_ = mo.get("piece_min_pct", 5), mo.get("piece_max_pct", 15)
+                            f = min(max(lo_ + (g - so["min_pnl"]) * (hi_ - lo_) / max(mo.get("piece_max_at_pct", 100) - so["min_pnl"], 1), lo_), hi_) / 100
+                            want = so["qty0"] * f
+                            part = 1 if pos["qty"] - want < so["qty0"] * 0.03 else want / pos["qty"]
+                            so["done"] = so.get("done", 0) + 1
+                            so["next"] = now() + so["every_s"]
+                            pnl = self.sell_part(token, pos, part, f"Gewinn mitnehmen bei {g:+.0f}%: {part * 100 if part >= 1 else f * 100:.0f}% verkauft", f"Stück {so['done']}")
+                            so["sold_pct"] = round((1 - pos["qty"] / so["qty0"]) * 100) if part < 1 else 100
+                            self.log("banker", f"TEILVERKAUF ${pos['symbol']} bei {g:+.0f}%: {f * 100:.0f}% der Position ({pnl:+,.2f} $), "
+                                     f"insgesamt {so['sold_pct']}% verkauft" + (" - Position komplett verkauft" if part >= 1 else ""), "win" if pnl >= 0 else "loss")
+                            if part >= 1:
+                                self.positions.pop(token, None)
+                                self.cooldown[token] = now() + 24 * 3600
+                                continue
                     elif so and now() >= so.get("next", 0) and pos["qty"] > 0:
                         # Langsam verkaufen (Issue "LANGSAM <Adresse>"): gleich grosse Stuecke im festen Abstand
                         left = max(so["steps"] - so.get("done", 0), 1)
@@ -2626,7 +2642,7 @@ class Bot:
             return False, f"${sym}: Kauf nicht ausgefuehrt (siehe Log)."
         with self.lock:
             pos["hold"] = True  # von Hand gekauft -> halten, kein Stop-Loss/Take-Profit
-        return True, f"${sym} fuer {pos['cost_usd']:,.2f} $ gekauft bei {mcap:,.0f} $ Marktwert. Wird gehalten (kein Stop-Loss). Ab +50 % wird alle 2,5 min ein Zehntel verkauft (nur im Plus), oder per Issue \"VERKAUF <Adresse>\"."
+        return True, f"${sym} fuer {pos['cost_usd']:,.2f} $ gekauft bei {mcap:,.0f} $ Marktwert. Wird gehalten (kein Stop-Loss). Ab +20 % wird alle 2,5 min ein kleines Stueck (5-15 %) verkauft, im Minus nie, oder per Issue \"VERKAUF <Adresse>\"."
 
     def add_manual_chain(self, chain, start=True):
         """Weitere Chain nur fuer Kaeufe von Hand anlegen (gleiche Kasse). Wird gespeichert und beim Start wieder angelegt."""
@@ -2766,6 +2782,7 @@ class Bot:
                     "entry_price": p["entry_price"], "adds": p.get("adds", 0) + p.get("dip_adds", 0), "dip_adds": p.get("dip_adds", 0), "partial_done": p.get("partial_done", False),
                     "partial_level": p.get("partial_level", 1 if p.get("partial_done") else 0), "realized_usd": p.get("realized_usd", 0), "hold": bool(p.get("hold")),
                     "scale": [p["scale_out"].get("done", 0), p["scale_out"]["steps"], p["scale_out"].get("next", 0)] if p.get("scale_out") else None,
+                    "sold_pct": p["scale_out"].get("sold_pct", 0) if (p.get("scale_out") or {}).get("min_pnl") is not None else None,
                     "hist": downsample(p.get("hist") or [], 900),
                     "entry_hist": p.get("entry_hist") or [[p["opened_at"], p.get("first_entry_price") or p["entry_price"]]],
                     "events": p.get("events") or [[p["opened_at"], "Kauf", p.get("first_entry_price") or p["entry_price"]]],
