@@ -2852,6 +2852,8 @@ class Bot:
                     "mc_ratio": p.get("mc_ratio"),
                     "entry_price": p["entry_price"], "adds": p.get("adds", 0) + p.get("dip_adds", 0), "dip_adds": p.get("dip_adds", 0), "partial_done": p.get("partial_done", False),
                     "partial_level": p.get("partial_level", 1 if p.get("partial_done") else 0), "realized_usd": p.get("realized_usd", 0), "hold": bool(p.get("hold")),
+                    # insgesamt eingesetzt (wie in der App): noch drin + Einsatz der schon verkauften Stuecke
+                    "invested_usd": p["cost_usd"] + sum(c["cost_usd"] for c in self.closed[-400:] if c.get("partial") and c["token"] == p.get("token") and c.get("opened_at") == p["opened_at"]),
                     "scale": [p["scale_out"].get("done", 0), p["scale_out"]["steps"], p["scale_out"].get("next", 0)] if p.get("scale_out") else None,
                     "sold_pct": p["scale_out"].get("sold_pct", 0) if (p.get("scale_out") or {}).get("min_pnl") is not None else None,
                     "hist": downsample(p.get("hist") or [], 900),

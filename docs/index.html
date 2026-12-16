@@ -870,8 +870,10 @@ function fillCoin(c, p) {
   const pl = p.value_usd + (p.realized_usd || 0) - p.cost_usd;
   q("pl").textContent = sgn(pl) + usd(pl); q("pl").className = "pl k-pl " + (pl >= 0 ? "up" : "down");
   q("qty").textContent = `${fmtQty(qty)} ${p.symbol}`;
-  q("pp").textContent = (p.pnl_pct >= 0 ? "▲ " : "▼ ") + Math.abs(p.pnl_pct).toFixed(2) + "%"; q("pp").className = "pp k-pp " + (p.pnl_pct >= 0 ? "up" : "down");
-  q("inv").textContent = usd(p.cost_usd);
+  // wie in der App: Gewinn (inkl. schon verkaufter Stuecke) / insgesamt eingesetzt -> Summe und Prozent passen immer zusammen
+  const inv = p.invested_usd || p.cost_usd, plp = inv ? pl / inv * 100 : p.pnl_pct;
+  q("pp").textContent = (plp >= 0 ? "▲ " : "▼ ") + Math.abs(plp).toFixed(2) + "%"; q("pp").className = "pp k-pp " + (plp >= 0 ? "up" : "down");
+  q("inv").textContent = usd(inv);
   q("entry").textContent = mc(ratio ? p.entry_price * ratio : p.entry_mcap) + " MC";
   q("held").textContent = `gehalten seit ${p.held_min < 60 ? Math.round(p.held_min) + " min" : (p.held_min / 60).toFixed(1) + " h"} · Hoch ${pct(p.peak_pct)}`;
   q("link").href = p.url || "#";
