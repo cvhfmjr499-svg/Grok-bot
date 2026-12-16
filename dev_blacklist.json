@@ -2276,5 +2276,14 @@
   "ts": 1797381094.9425871,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -45% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -94.6
+ },
+ "GAcuNSoD7BHqLd8SnE1ALdXMiooUELV5igL51zQETx9h": {
+  "symbol": "Freefall",
+  "name": "Freefall",
+  "token": "4f7zwn4ddRc7ahPNk6q6N7kfb5em6Ltjq3A5RyibKoya",
+  "chain": "solana",
+  "ts": 1797382119.350705,
+  "reason": "Verkauf von Hand (dir)",
+  "pnl_pct": -55.8
  }
 }
