@@ -1287,7 +1287,7 @@ class Bot:
                             old = h[:1800]
                             h[:1800] = old[::2]  # aeltere Haelfte ausduennen, juengste Stunde bleibt fein
                     so = pos.get("scale_out")
-                    mo = self.cfg.get("manual_exit", {})
+                    mo = {**self.cfg.get("manual_exit", {}), **(pos.get("exit_cfg") or {})}  # pro Coin anpassbar (z. B. Freefall langsamer)
                     if pos.get("source") == "Von Hand" and mo.get("enabled", True):
                         # eigene Kaeufe: ab +min_pnl_pct Teil fuer Teil kleine Stuecke (5-15 %) verkaufen, im Minus nie (kein Stop-Loss)
                         if so and so.get("manual"):
