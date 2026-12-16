@@ -26,7 +26,7 @@
   .logo span::before { left: 8px; } .logo span::after { right: 8px; }
   h1 { margin: 0; font-size: 26px; letter-spacing: -.02em; }
   .sub { color: var(--muted); font-size: 13px; }
-  .pill { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .pill { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 8px; align-items: center; min-width: 0; }
   .badge { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 8px; background: var(--text); color: var(--bg); }
   .live { background: var(--card); padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; }
   .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: 6px; }
@@ -100,7 +100,10 @@
   .agent .what { min-width: 0; }
   .tbl { overflow-x: auto; }
   .live { white-space: nowrap; }
-  #livetxt { display: inline-block; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+  #livetxt { display: inline-block; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+  .liveerr { display: block; width: 100%; text-align: right; font-size: 11px; color: var(--muted); }
+  .liveerr:empty { display: none; }
+  html, body { overflow-x: hidden; }
   .toggle { font-size: 12px; color: var(--muted); font-weight: 500; display: flex; gap: 5px; align-items: center; cursor: pointer; }
   @media (max-width: 520px) { .equity { font-size: 40px; } .agent .nm { width: 96px; } .agent .what { display: none; } }
   /* Links alles andere, rechts die Positionen (eigene Scroll-Spalte). Schmal (Handy hochkant): wischen oder Tabs. */
@@ -153,7 +156,7 @@
   <header>
     <div class="logo"><span></span></div>
     <div><h1>Grok Bot</h1><div class="sub">Solana memes · 5-agent relay</div></div>
-    <div class="pill"><span class="badge">PAPER</span><span class="live"><span class="dot" id="dot"></span><span id="livetxt">Live</span></span></div>
+    <div class="pill"><span class="badge">PAPER</span><span class="live"><span class="dot" id="dot"></span><span id="livetxt">Live</span></span><span id="liveerr" class="liveerr"></span></div>
   </header>
 
   <nav class="tabs" id="tabs"><button data-p="0" class="on">Übersicht</button><button data-p="1">Positionen <span id="tabcount"></span></button><button data-p="2">Wallet</button></nav>
@@ -652,19 +655,31 @@ let lastNow = 0, lastStatic = 0, liveBase = null, liveLookup = 0, liveOkAt = 0, 
 // direkt ueber die GitHub-API gelesen, ohne auf Pages zu warten). Live wird jede Sekunde neu versucht, auch nach Fehlern;
 // der gespeicherte Stand springt nur ein, wenn live 20 s lang nichts kam.
 async function findLive(force) {
-  if (!window.GROKBOT_REPO || (!force && Date.now() - liveLookup < 60000)) return;
+  // Adresse des laufenden Bots. Zuerst ueber raw.githubusercontent.com (kein Anfrage-Limit), dann GitHub Pages,
+  // zuletzt die GitHub-API (nur 60 Anfragen/Stunde ohne Login). Hoechstens alle 30 s (beim ersten Laden sofort).
+  if (!window.GROKBOT_REPO || (!force && Date.now() - liveLookup < 30000)) return;
   liveLookup = Date.now();
-  try {
-    const r = await fetch(`https://api.github.com/repos/${window.GROKBOT_REPO}/contents/docs/data/live.json?ref=main`,
-      { headers: { Accept: "application/vnd.github.raw+json" }, cache: "no-store" });
-    const j = await r.json();
-    if (j.url) liveBase = j.url.replace(/\/$/, "");
-    else liveErr = "Bot ohne Live-Adresse";
-  } catch (e) { liveErr = "Adresse nicht lesbar"; }
+  const t = Date.now();
+  const urls = [`https://raw.githubusercontent.com/${window.GROKBOT_REPO}/main/docs/data/live.json?t=${t}`,
+                `data/live.json?t=${t}`,
+                `https://api.github.com/repos/${window.GROKBOT_REPO}/contents/docs/data/live.json?ref=main`];
+  for (const u of urls) {
+    try {
+      const r = await fetch(u, u.includes("api.github.com") ? { headers: { Accept: "application/vnd.github.raw+json" }, cache: "no-store" } : { cache: "no-store" });
+      if (!r.ok) continue;
+      const j = await r.json();
+      if (j.url) {
+        const nb = j.url.replace(/\/$/, "");
+        if (nb !== liveBase && liveBase && Date.now() - liveOkAt < 20000) continue;  // alte Adresse geht noch -> behalten
+        liveBase = nb; return;
+      }
+    } catch (e) {}
+  }
+  if (!liveBase) liveErr = "Adresse fehlt";
 }
 async function getState() {
   if (!window.GROKBOT_API) return [await (await fetch("/api/state", { cache: "no-store" })).json(), true];
-  if (!liveBase) await findLive(true);
+  if (!liveBase) await findLive(!liveLookup);  // nur beim allerersten Mal sofort, danach hoechstens alle 30 s
   if (liveBase) {
     try {
       const c = new AbortController(), to = setTimeout(() => c.abort(), 8000);
@@ -689,8 +704,9 @@ async function tick() {
     if (st) { lastNow = st.now; render(st); }
     const isLive = live && Date.now() - liveOkAt < 5000;
     $("dot").className = "dot" + (isLive || st || lastNow ? "" : " off");
-    $("livetxt").textContent = isLive ? "Live" : lastNow ? "Stand " + new Date(lastNow * 1000).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
-      + (window.GROKBOT_API && liveErr ? " · Live: " + liveErr : "") : "Offline";
+    $("livetxt").textContent = isLive ? "Live" : lastNow ? "Stand " + new Date(lastNow * 1000).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "Offline";
+    $("livetxt").title = isLive ? "" : (liveErr ? "Live: " + liveErr : "");
+    $("liveerr").textContent = !isLive && window.GROKBOT_API && liveErr ? "Live: " + liveErr : "";
   } catch (e) {
     $("dot").className = "dot off"; $("livetxt").textContent = "Offline";
   }
