@@ -1090,9 +1090,10 @@ class Bot:
                     self.next_check[token] = now() + 600
                 return
         with self.lock:
-            if token in self.positions:
+            add = token in self.positions  # Kauf von Hand auf einen offenen Coin: nachkaufen statt ignorieren
+            if add and not info.get("size_usd"):
                 return
-            if s.get("max_open_positions") and len(self.positions) >= s["max_open_positions"]:
+            if not add and s.get("max_open_positions") and len(self.positions) >= s["max_open_positions"]:
                 self.log("sniper", f"${sym} uebersprungen - max. {s['max_open_positions']} Positionen offen", "warn")
                 return
             is_copy = str(self.source.get(token, "")).startswith("Wallet ") or self.source.get(token) == "Von Hand"
@@ -1101,7 +1102,7 @@ class Bot:
             if now() < self.cooldown.get(token, 0) and not is_copy:
                 return
             # Nachahmer-Coins: gleicher Name wie eine schon offene Position -> nicht kaufen
-            if any(p["symbol"].lower() == sym.lower() for p in self.positions.values()):
+            if not add and any(p["symbol"].lower() == sym.lower() for p in self.positions.values()):
                 self.log("sniper", f"${sym} uebersprungen - Coin mit gleichem Namen schon offen (Nachahmer?)", "warn")
                 return
             # Aus Verlusten lernen: Quelle (FOMO, PF-Heiss, ...) mit schlechter Bilanz pausieren
@@ -1141,24 +1142,37 @@ class Bot:
             fee = size * s["fee_pct_per_side"] / 100 + s["network_fee_usd"]
             qty = (size - fee) / fill
             self.cash -= size
+            if add:
+                o = self.positions[token]
+                o["entry_price"] = (o["qty"] * o["entry_price"] + qty * fill) / (o["qty"] + qty)  # Durchschnittspreis
+                o["qty"] += qty
+                o["cost_usd"] += size
+                o["adds"] = o.get("adds", 0) + 1
+                o.setdefault("entry_hist", []).append([now(), fill])
+                o.setdefault("events", []).append([now(), "Nachkauf", fill])
+                so = o.get("scale_out")
+                if so and so.get("qty0"):
+                    so["qty0"] += qty
+                    so["sold_pct"] = round((1 - o["qty"] / so["qty0"]) * 100)
             ftp = self.cfg["risk"].get("fresh_take_profit", {})
             tp_pct = ftp.get("pct") if ftp.get("enabled") and info.get("age_min", 1e9) < ftp.get("max_age_min", 120) else None
-            self.positions[token] = {
-                "token": token, "symbol": sym, "name": pair["baseToken"].get("name", sym),
-                "pair": pair.get("pairAddress"), "url": pair.get("url"), "dex": pair.get("dexId"),
-                "opened_at": now(), "cost_usd": size, "qty": qty, "entry_price": fill,
-                "last_price": price, "peak_price": price, "entry_liq": liq, "last_liq": liq,
-                "entry_mcap": info.get("mcap"), "last_mcap": info.get("mcap"), "hist": [[now(), price]],
-                "entry_depth": pool_depth(pair) or None, "ladder2": True,
-                "first_entry_price": fill, "first_cost": size, "adds": 0,
-                "entry_hist": [[now(), fill]], "events": [[now(), "Kauf", fill]],
-                "info": info, "source": self.source.get(token, "?"),
-                "launchpad": launchpad_of(token, pair.get("dexId")),
-            }
-            if tp_pct:
-                self.positions[token]["tp_pct"] = tp_pct
+            if not add:
+                self.positions[token] = {
+                    "token": token, "symbol": sym, "name": pair["baseToken"].get("name", sym),
+                    "pair": pair.get("pairAddress"), "url": pair.get("url"), "dex": pair.get("dexId"),
+                    "opened_at": now(), "cost_usd": size, "qty": qty, "entry_price": fill,
+                    "last_price": price, "peak_price": price, "entry_liq": liq, "last_liq": liq,
+                    "entry_mcap": info.get("mcap"), "last_mcap": info.get("mcap"), "hist": [[now(), price]],
+                    "entry_depth": pool_depth(pair) or None, "ladder2": True,
+                    "first_entry_price": fill, "first_cost": size, "adds": 0,
+                    "entry_hist": [[now(), fill]], "events": [[now(), "Kauf", fill]],
+                    "info": info, "source": self.source.get(token, "?"),
+                    "launchpad": launchpad_of(token, pair.get("dexId")),
+                }
+                if tp_pct:
+                    self.positions[token]["tp_pct"] = tp_pct
             self.cooldown[token] = now() + s["cooldown_minutes_per_token"] * 60
-        self.log("sniper", f"KAUF ${sym} fuer ${size:,.2f} bei MCap ${info.get('mcap', 0):,.0f} (Liq ${liq:,.0f})", "buy")
+        self.log("sniper", f"{'NACHKAUF' if add else 'KAUF'} ${sym} fuer ${size:,.2f} bei MCap ${info.get('mcap', 0):,.0f} (Liq ${liq:,.0f})", "buy")
         self.save_state()
 
     # ---------- Agent 4: Risk ----------
@@ -1276,10 +1290,13 @@ class Bot:
                     mo = self.cfg.get("manual_exit", {})
                     if pos.get("source") == "Von Hand" and mo.get("enabled", True):
                         # eigene Kaeufe: ab +min_pnl_pct Teil fuer Teil kleine Stuecke (5-15 %) verkaufen, im Minus nie (kein Stop-Loss)
-                        if not so or so.get("min_pnl") is None:
+                        if so and so.get("manual"):
+                            pass  # "Langsam" selbst angetippt -> so verkaufen, wie du es wolltest
+                        elif not so or so.get("min_pnl") is None:
                             so = pos["scale_out"] = {"steps": (so or {}).get("steps", 10), "done": (so or {}).get("done", 0), "next": 0}
-                        so["min_pnl"], so["every_s"] = mo.get("min_pnl_pct", 20), mo.get("every_s", 150)
-                        so.setdefault("qty0", pos["qty"] / max(1 - so.get("done", 0) / max(so.get("steps", 10), 1), 0.1))
+                        if not so.get("manual"):
+                            so["min_pnl"], so["every_s"] = mo.get("min_pnl_pct", 20), mo.get("every_s", 150)
+                            so.setdefault("qty0", pos["qty"] / max(1 - so.get("done", 0) / max(so.get("steps", 10), 1), 0.1))
                         pos["hold"] = True
                     if so and so.get("min_pnl") is not None:
                         g = (pos["last_price"] / pos["entry_price"] - 1) * 100 if pos["entry_price"] else -100
@@ -2635,9 +2652,16 @@ class Bot:
             self.source[token] = "Von Hand"
             self.cooldown.pop(token, None)
         self.log("sniper", f"KAUF VON HAND ({who}): ${sym} fuer {usd:,.0f} $", "buy")
+        with self.lock:
+            c0 = (self.positions.get(token) or {}).get("cost_usd")
         self.buy(p, info)
         with self.lock:
             pos = self.positions.get(token)
+        if pos and c0 is not None:
+            if pos["cost_usd"] <= c0 + 0.01:
+                return False, f"${sym}: Nachkauf nicht ausgefuehrt (siehe Log)."
+            return True, (f"${sym} fuer {pos['cost_usd'] - c0:,.2f} $ nachgekauft bei {mcap:,.0f} $ Marktwert. "
+                          f"Jetzt {pos['cost_usd']:,.2f} $ drin, Durchschnitts-Einstieg neu berechnet.")
         if not pos:
             return False, f"${sym}: Kauf nicht ausgefuehrt (siehe Log)."
         with self.lock:
@@ -2690,7 +2714,7 @@ class Bot:
             if not pos:
                 return False, "Keine offene Position mit dieser Adresse."
             pos["hold"] = True  # waehrenddessen keine automatischen Ausstiege
-            pos["scale_out"] = {"steps": steps, "every_s": minutes * 60, "done": 0, "next": now()}
+            pos["scale_out"] = {"steps": steps, "every_s": minutes * 60, "done": 0, "next": now(), "manual": True}
             sym = pos["symbol"]
         self.log("banker", f"LANGSAM ${sym}: wird in {steps} Stuecken alle {minutes:g} min verkauft", "info")
         return True, (f"${sym} wird jetzt langsam verkauft: {steps} gleich grosse Stuecke, alle {minutes:g} min eins "

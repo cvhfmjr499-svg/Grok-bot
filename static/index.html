@@ -126,6 +126,10 @@
   .wspark i { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(34,197,94,.25); display: none; }
   .wspark i.down { background: var(--red); box-shadow: 0 0 0 4px rgba(239,68,68,.25); }
   .coincard { scroll-margin-top: 10px; }
+  #coins > .card + .card { margin-top: 22px; }
+  .cact { display: flex; gap: 8px; margin-top: 12px; }
+  .cact .sellbtn { flex: 1; padding: 11px 10px; font-size: 14px; border-radius: 12px; }
+  .cact .sellbtn.go { background: var(--red); border-color: var(--red); color: #fff; }
   .coinbar { padding-bottom: 4px; } .coinbar h2 { margin: 0; }
   .ctop { display: flex; align-items: center; gap: 10px; }
   .ctop .wimg { width: 36px; height: 36px; flex-basis: 36px; font-size: 11px; }
@@ -809,7 +813,8 @@ function coinCard(p) {
     <div class="cbox"><div class="r1"><b class="k-val"></b><span class="pl k-pl"></span></div>
       <div class="r2"><span class="k-qty"></span><span class="pp k-pp"></span></div>
       <div class="r3"><span>Eingesetzt <b class="k-inv"></b></span><span>Ø Einstieg <b class="k-entry"></b></span></div></div>
-    <div class="cmeta"><span class="k-held"></span></div>`;
+    <div class="cmeta"><span class="k-held"></span><span class="k-tag"></span></div>
+    ${window.GROKBOT_REPO ? `<div class="cact"><button class="sellbtn slow" data-token="${esc(p.token)}" data-sym="${esc(p.symbol)}">🐢 Langsam</button><button class="sellbtn go" data-token="${esc(p.token)}" data-sym="${esc(p.symbol)}">💰 Verkaufen</button></div>` : ""}`;
   const c = { el, chart: null };
   if (window.LightweightCharts) {
     const box = el.querySelector(".cchart");
@@ -841,6 +846,7 @@ function fillCoin(c, p) {
   q("entry").textContent = mc(p.entry_mcap) + " MC";
   q("held").textContent = `gehalten seit ${p.held_min < 60 ? Math.round(p.held_min) + " min" : (p.held_min / 60).toFixed(1) + " h"} · Hoch ${pct(p.peak_pct)}`;
   q("link").href = p.url || "#";
+  q("tag").textContent = p.sold_pct ? `💰 ${p.sold_pct}% verkauft` : p.sold_pct === 0 ? "ab +20% Teilverkauf" : "";
   let hist = cleanHist((p.hist || []).filter(x => x[1] > 0));
   if (!hist.length) return;
   const tEnd = hist[hist.length - 1][0];
@@ -1159,7 +1165,7 @@ tick(); setInterval(tick, 1000);  // Sekundentakt (live), gespeicherter Stand nu
     issue(`KAUF ${ca} ${amt}`, `Kauf von Hand über die Handy-Seite: ${amt} $ Spielgeld.\n\nEinfach auf "Create" tippen. Der Bot kauft in ca. 10 Sekunden und antwortet hier.`);
     document.getElementById("buyaddr").value = "";
   };
-  document.getElementById("positions").addEventListener("click", ev => {
+  const onSell = ev => {
     const btn = ev.target.closest(".sellbtn");
     if (!btn) return;
     if (btn.classList.contains("slow")) {
@@ -1171,7 +1177,9 @@ tick(); setInterval(tick, 1000);  // Sekundentakt (live), gespeicherter Stand nu
     }
     if (!confirm(`$${btn.dataset.sym} jetzt verkaufen?\n\nDanach 24 h keine neuen Käufe dieses Coins.`)) return;
     issue(`VERKAUF ${btn.dataset.token}`, `Verkauf von Hand über die Handy-Seite: $${btn.dataset.sym}.\n\nEinfach auf "Create" tippen. Der Bot verkauft in ca. 10 Sekunden und antwortet hier.`);
-  });
+  };
+  document.getElementById("positions").addEventListener("click", onSell);
+  document.getElementById("coins").addEventListener("click", onSell);  // Coin-Spalte: gleiche Knoepfe
 })();
 </script>
 <script>
