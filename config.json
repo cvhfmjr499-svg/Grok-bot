@@ -8,24 +8,24 @@
   "scout_interval_s": 10,
   "risk_interval_s": 1,
   "analyst": {
-    "min_liquidity_usd": 5000,
+    "min_liquidity_usd": 3000,
     "max_liquidity_usd": 2000000,
-    "min_age_minutes": 5,
-    "max_age_hours": 72,
-    "min_volume_h1_usd": 500,
-    "min_mcap_usd": 20000,
+    "min_age_minutes": 3,
+    "max_age_hours": 168,
+    "min_volume_h1_usd": 300,
+    "min_mcap_usd": 10000,
     "max_mcap_usd": 50000000.0,
     "min_buys_h1": 3,
     "min_buy_sell_ratio_h1": 1.0,
     "min_change_h1_pct": -10,
-    "max_change_m5_pct": 40,
-    "max_change_h1_pct": 150,
+    "max_change_m5_pct": 80,
+    "max_change_h1_pct": 400,
     "use_rugcheck": true,
     "max_rugcheck_score_normalised": 60,
     "reject_danger_risks": true,
     "min_lp_locked_pct": 50,
     "min_organic_score": 0,
-    "min_volume_h24_usd": 5000,
+    "min_volume_h24_usd": 2000,
     "max_top10_pct": 40,
     "max_losses_per_token": 2,
     "use_goplus": true,
@@ -62,7 +62,8 @@
       "min_volume_jump": 1.5,
       "min_higher_lows": 3
     },
-    "rebuy_block_hours": 1
+    "rebuy_block_hours": 1,
+    "note_loosened": "17.12.: auf Wunsch \"so viel wie moeglich traden\" - Grundfilter gelockert (Liq 3k, Alter 3 min-7 Tage, MCap ab 10k, Pump bis +80%/5m und +400%/1h)"
   },
   "sniper": {
     "position_pct_of_equity": 8,
@@ -287,8 +288,19 @@
       "FOMO"
     ]
   },
-  "manual_exit": {"enabled": true, "min_pnl_pct": 20, "piece_min_pct": 15, "piece_max_pct": 30, "piece_max_at_pct": 100, "every_s": 150, "stop_loss_pct": 50, "stop_confirm_s": 30, "note": "Eigene Kaeufe: ab +20 % alle 2,5 min (Freefall 7,5 min) ein Stueck verkaufen (15 % bei +20 %, bis 30 % ab +100 %), unter -50 % alles verkaufen"},
-  "vault": {"back_to_cash_pct": 20, 
+  "manual_exit": {
+    "enabled": true,
+    "min_pnl_pct": 20,
+    "piece_min_pct": 15,
+    "piece_max_pct": 30,
+    "piece_max_at_pct": 100,
+    "every_s": 150,
+    "stop_loss_pct": 50,
+    "stop_confirm_s": 30,
+    "note": "Eigene Kaeufe: ab +20 % alle 2,5 min (Freefall 7,5 min) ein Stueck verkaufen (15 % bei +20 %, bis 30 % ab +100 %), unter -50 % alles verkaufen"
+  },
+  "vault": {
+    "back_to_cash_pct": 20,
     "enabled": true,
     "note": "Gewinn jedes Verkaufs kommt in den Tresor und wird nie wieder zum Traden benutzt (16.12. auf Wunsch)."
   },
@@ -299,7 +311,8 @@
     "max_dev_pct": 3,
     "require_known": true,
     "sniper_slots": 10,
-    "max_pages": 10, "rugcheck_fallback": true,
+    "max_pages": 10,
+    "rugcheck_fallback": true,
     "max_wallets": 40,
     "rpc_delay_s": 0.15,
     "note": "16.12. auf Wunsch: nicht kaufen, wenn Sniper > 1 %, Bundler > 1 % oder Dev > 3 % halten (aktueller Bestand). Bundler = Kauf im Start-Block, Sniper = Kauf in den naechsten 10 Bloecken (~4 s). Kaeufe von Hand sind ausgenommen."
