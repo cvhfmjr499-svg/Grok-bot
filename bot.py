@@ -15,6 +15,7 @@ Start:  python3 bot.py            -> Dashboard auf http://localhost:8080
 import argparse
 from datetime import datetime
 import base64
+import gzip
 import json
 import os
 import re
@@ -2592,10 +2593,14 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
-    def send(self, code, body, ctype):
+    def send(self, code, body, ctype, gz=False):
         try:
             self.send_response(code)
             self.send_header("Content-Type", ctype)
+            if gz:
+                self.send_header("Content-Encoding", "gzip")
+                self.send_header("Vary", "Accept-Encoding")
+            self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("Access-Control-Allow-Origin", "*")  # Handy-Seite auf GitHub Pages liest den Live-Stand
             self.end_headers()
@@ -2605,7 +2610,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path.startswith("/api/state"):
-            self.send(200, json.dumps(self.bot.snapshot()).encode(), "application/json")
+            body = json.dumps(self.bot.snapshot(), separators=(",", ":")).encode()
+            if "gzip" in (self.headers.get("Accept-Encoding") or ""):
+                self.send(200, gzip.compress(body, 5), "application/json", gz=True)  # ~6x kleiner: Handy-Netz schafft den Sekundentakt
+            else:
+                self.send(200, body, "application/json")
         elif self.path in ("/", "/index.html"):
             with open(os.path.join(STATIC_DIR, "index.html"), "rb") as f:
                 self.send(200, f.read(), "text/html; charset=utf-8")
