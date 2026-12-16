@@ -100,13 +100,31 @@
   .agent .what { min-width: 0; }
   .tbl { overflow-x: auto; }
   .live { white-space: nowrap; }
+  #livetxt { display: inline-block; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
   .toggle { font-size: 12px; color: var(--muted); font-weight: 500; display: flex; gap: 5px; align-items: center; cursor: pointer; }
   @media (max-width: 520px) { .equity { font-size: 40px; } .agent .nm { width: 96px; } .agent .what { display: none; } }
   /* Links alles andere, rechts die Positionen (eigene Scroll-Spalte). Schmal (Handy hochkant): wischen oder Tabs. */
   .wrap { max-width: 1400px; }
-  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .split { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, .8fr); gap: 14px; align-items: start; }
   .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-  .col.right { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow-y: auto; border-radius: 20px; }
+  .col.right, .col.wallet { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow-y: auto; border-radius: 20px; }
+  .wtot { display: flex; align-items: center; gap: 12px; margin: 2px 0 10px; }
+  .wtot .ico { width: 44px; height: 44px; border-radius: 50%; background: var(--line); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; }
+  .wtot b { display: block; font-size: 24px; }
+  .wtot span { color: var(--muted); font-size: 13px; }
+  .wsum { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; padding: 8px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+  .wsum b { color: var(--text); }
+  .wrow { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: inherit; }
+  .wrow:last-child { border-bottom: 0; }
+  .wimg { width: 44px; height: 44px; border-radius: 50%; flex: 0 0 44px; background: var(--line); overflow: hidden; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; }
+  .wimg img { width: 100%; height: 100%; object-fit: cover; }
+  .wmid { flex: 1; min-width: 0; }
+  .wmid b { display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wmid span { color: var(--muted); font-size: 13px; }
+  .wright { text-align: right; white-space: nowrap; }
+  .wright b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
+  .wright span { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .wtag { font-size: 10px; font-weight: 700; border: 1px solid var(--line); border-radius: 6px; padding: 0 5px; margin-left: 4px; color: var(--muted); vertical-align: middle; }
   .poslist { grid-template-columns: 1fr !important; }
   .tabs { display: none; }
   @media (max-width: 760px) {
@@ -116,7 +134,7 @@
     .split { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 16px; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; scroll-padding: 0 16px; }
     .split::-webkit-scrollbar { display: none; }
     .col { flex: 0 0 100%; scroll-snap-align: start; }
-    .col.right { position: static; max-height: none; overflow: visible; }
+    .col.right, .col.wallet { position: static; max-height: none; overflow: visible; }
   }
   .pos .meta.chk { font-size: 11px; color: var(--green); }
   .chaintag { font-size: 10px; font-weight: 700; color: #fff; background: #00c805; border-radius: 6px; padding: 1px 6px; margin-left: 6px; vertical-align: middle; }
@@ -138,7 +156,7 @@
     <div class="pill"><span class="badge">PAPER</span><span class="live"><span class="dot" id="dot"></span><span id="livetxt">Live</span></span></div>
   </header>
 
-  <nav class="tabs" id="tabs"><button data-p="0" class="on">Übersicht</button><button data-p="1">Positionen <span id="tabcount"></span></button></nav>
+  <nav class="tabs" id="tabs"><button data-p="0" class="on">Übersicht</button><button data-p="1">Positionen <span id="tabcount"></span></button><button data-p="2">Wallet</button></nav>
   <div class="split" id="split">
     <div class="col left">
     <div class="card">
@@ -217,6 +235,14 @@
       <div class="card poscard">
         <h2>Offene Positionen <small id="opensub"></small></h2>
         <div id="positions"></div>
+      </div>
+    </div>
+    <div class="col wallet">
+      <div class="card">
+        <div class="wtot"><div class="ico">$</div><div><span>Kontostand</span><b id="w-total">$0</b></div></div>
+        <div class="wsum"><span>Cash <b id="w-cash">$0</b></span><span>In Coins <b id="w-inv">$0</b></span><span>Offen <b id="w-open">+$0</b></span></div>
+        <h2 style="margin-top:10px">Positionen <small id="w-count"></small> <label class="toggle"><input type="checkbox" id="w-dust" checked> Staub ausblenden</label></h2>
+        <div id="w-list"></div>
       </div>
     </div>
   </div>
@@ -468,7 +494,51 @@ function goal(mult, g) {
     steps.map(s => `<div class="mark ${mult >= s ? "done" : ""}" style="left:${pos(s)}%"><label>${s}×</label></div>`).join("");
 }
 
+function fmtQty(q) {
+  if (!isFinite(q) || q <= 0) return "0";
+  if (q >= 1e9) return (q / 1e9).toFixed(1) + "B";
+  if (q >= 1e6) return (q / 1e6).toFixed(1) + "M";
+  if (q >= 1e3) return (q / 1e3).toFixed(1) + "K";
+  return q >= 1 ? q.toFixed(2) : q.toPrecision(3);
+}
+function renderWallet(s) {
+  const pos = (s.positions || []).slice().sort((a, b) => b.value_usd - a.value_usd);
+  const inv = pos.reduce((t, p) => t + p.value_usd, 0), cost = pos.reduce((t, p) => t + p.cost_usd, 0), open = inv - cost;
+  $("w-total").textContent = usd(s.equity);
+  $("w-cash").textContent = usd(s.cash);
+  $("w-inv").textContent = usd(inv);
+  $("w-open").textContent = sgn(open) + usd(open);
+  $("w-open").className = open >= 0 ? "up" : "down";
+  const hide = $("w-dust").checked, shown = pos.filter(p => !hide || p.value_usd >= 1);
+  $("w-count").textContent = `(${pos.length})`;
+  const list = $("w-list");
+  if (!shown.length) { list.innerHTML = `<div class="empty">Keine offenen Positionen.</div>`; return; }
+  const ids = shown.map(p => p.token).join(",");
+  if (list.dataset.ids !== ids) {  // Zeilen nur neu bauen, wenn sich die Positionen aendern (Bilder flackern sonst)
+    list.dataset.ids = ids;
+    list.innerHTML = shown.map(p => {
+      const chain = p.chain || "solana", ini = esc((p.symbol || "?").slice(0, 4).toUpperCase());
+      const img = `https://dd.dexscreener.com/ds-data/tokens/${chain === "robinhood" ? "robinhood" : chain}/${esc(p.token)}.png`;
+      return `<a class="wrow" data-t="${esc(p.token)}" href="${esc(p.url || "#")}" target="_blank" rel="noopener">
+        <div class="wimg"><img src="${img}" alt="" onerror="this.parentNode.textContent='${ini}'"></div>
+        <div class="wmid"><b></b><span></span></div><div class="wright"><b></b><span></span></div></a>`;
+    }).join("");
+  }
+  for (const p of shown) {
+    const row = list.querySelector(`.wrow[data-t="${CSS.escape(p.token)}"]`);
+    if (!row) continue;
+    const price = p.entry_price * (1 + p.pnl_pct / 100), qty = price > 0 ? p.value_usd / price : 0;
+    const tag = p.source === "Von Hand" || p.hold ? `<span class="wtag">gehalten</span>` : "";
+    row.querySelector(".wmid b").innerHTML = esc(p.symbol) + tag;
+    row.querySelector(".wmid span").textContent = `${fmtQty(qty)} ${p.symbol} · Einsatz ${usd(p.cost_usd)}`;
+    row.querySelector(".wright b").textContent = usd(p.value_usd);
+    const sp = row.querySelector(".wright span");
+    sp.textContent = (p.pnl_pct >= 0 ? "▲ " : "▼ ") + Math.abs(p.pnl_pct).toFixed(2) + "%";
+    sp.className = p.pnl_pct >= 0 ? "up" : "down";
+  }
+}
 function render(s) {
+  try { renderWallet(s); } catch (e) { console.error(e); }
   const start = s.start_balance, eq = s.equity, diff = eq - start;
   CUR = { eur: s.config.anzeige_waehrung === "EUR", rate: s.config.usd_pro_eur || 1 };
   const [whole, cents] = CUR.eur ? usd(eq).replace(" €", "").split(",").map((x, i) => i ? x + " €" : x) : usd(eq).split(".");
@@ -629,10 +699,11 @@ async function tick() {
   busy = false;
 }
 $("hideRej").onchange = () => { lastStatic = 0; tick(); };
+$("w-dust").onchange = () => { $("w-list").dataset.ids = ""; lastStatic = 0; tick(); };
 tick(); setInterval(tick, 1000);  // Sekundentakt (live), gespeicherter Stand nur alle 15 s
 </script>
 <script>
-// Tabs fuer das Handy: Uebersicht (links) / Positionen (rechts), auch per Wischen
+// Tabs fuer das Handy: Uebersicht / Positionen / Wallet, auch per Wischen
 (function () {
   const split = document.getElementById("split"), btns = document.querySelectorAll("#tabs button");
   const mark = i => btns.forEach((b, j) => b.classList.toggle("on", i === j));
