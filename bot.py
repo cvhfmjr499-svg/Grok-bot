@@ -378,7 +378,7 @@ class Bot:
                     pos["partial_level"] = n + 1 if n >= 1 else 0
                     pos["ladder2"] = True
             self.closed = s["closed"]
-            self.equity_history = s.get("equity_history", [])[-2000:]
+            self.equity_history = s.get("equity_history", [])[-4000:]
             self.equity_long = s.get("equity_long") or downsample(self.equity_history, 200)
             self.ww_trades = s.get("wallet_trades") or []
             self.ww_last_sig = s.get("wallet_last_sig") or {}
@@ -398,7 +398,7 @@ class Bot:
         with self.lock:
             s = {
                 "cash": self.cash, "positions": self.positions, "closed": self.closed[-1000:],
-                "equity_history": self.equity_history[-2000:], "equity_long": self.equity_long, "cooldown": self.cooldown,
+                "equity_history": self.equity_history[-4000:], "equity_long": self.equity_long, "cooldown": self.cooldown,
                 "wallet_trades": self.ww_trades[-200:], "wallet_last_sig": self.ww_last_sig,
                 "pf_track": {m: ts for m, ts in self.first_seen.items() if now() - ts <= 6 * 3600 and m not in self.pf_dead
                              and str(self.source.get(m, "")).startswith(("PP", "PF"))},
@@ -1573,7 +1573,7 @@ class Bot:
         """Kontostand-Verlauf: fein (alle 10 s, letzte 2 h) und grob (alle 5 min, 60 Tage) fuer den 24h/7d/30d-Chart."""
         with self.lock:
             t, eq = now(), round(self.equity(), 2)
-            if not self.equity_history or t - self.equity_history[-1][0] >= 10:
+            if not self.equity_history or t - self.equity_history[-1][0] >= 2:  # Chart im Sekundentakt
                 self.equity_history.append([t, eq])
                 while self.equity_history and t - self.equity_history[0][0] > 7200:
                     self.equity_history.pop(0)
@@ -1592,7 +1592,7 @@ class Bot:
         out = {}
         for key, span in (("1h", 3600), ("24h", 86400), ("7d", 7 * 86400), ("30d", 30 * 86400), ("all", None)):
             pts = merged if span is None else [x for x in merged if x[0] >= cur[0] - span]
-            out[key] = downsample(pts, n)
+            out[key] = downsample(pts, 1800 if key == "1h" else n)  # 1h: alle 2 s ein Punkt
         return out
 
     # ---------- Schleifen ----------
