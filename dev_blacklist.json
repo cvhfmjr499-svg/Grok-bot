@@ -2447,5 +2447,14 @@
   "ts": 1797467840.0660193,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -67% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -45.4
+ },
+ "AEkyHErEYA3mPFVZA8YgubzYZwtnv537SJ3oDpUKgrBj": {
+  "symbol": "GIN",
+  "name": "Gincoin",
+  "token": "GR6EUWCbyLnM6XD66UcqgXavqTbKZNzXCyWzw5ACpump",
+  "chain": "solana",
+  "ts": 1797468476.7474704,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -36% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -20.2
  }
 }
