@@ -1063,11 +1063,17 @@ class Bot:
         """Aktueller Preis von Jupiter (Solana), ohne Drossel - fuer den Kauf. 0 = unbekannt."""
         if self.chain != "solana" or not self.cfg.get("jupiter", {}).get("live_prices", True):
             return 0.0
-        try:
-            d = http_json("https://lite-api.jup.ag/price/v3?ids=" + token, timeout=5) or {}
-            return fnum((d.get(token) or {}).get("usdPrice"))
-        except Exception:
-            return 0.0
+        for i in range(3):  # beim Kauf wichtig: sonst wird zum (evtl. alten) DexScreener-Kurs gekauft
+            try:
+                d = http_json("https://lite-api.jup.ag/price/v3?ids=" + token, timeout=5) or {}
+                px = fnum((d.get(token) or {}).get("usdPrice"))
+                if px > 0:
+                    return px
+            except Exception:
+                pass
+            if self.stop_event.wait(0.7):
+                break
+        return fnum(self.jup_prices.get(token))
 
     def buy(self, pair, info):
         s = self.cfg["sniper"]
@@ -1159,13 +1165,15 @@ class Bot:
                     so["sold_pct"] = round((1 - o["qty"] / so["qty0"]) * 100)
             ftp = self.cfg["risk"].get("fresh_take_profit", {})
             tp_pct = ftp.get("pct") if ftp.get("enabled") and info.get("age_min", 1e9) < ftp.get("max_age_min", 120) else None
+            emc = (info.get("mcap") or 0) * price / dex_price if dex_price else info.get("mcap")  # Marktwert zum echten Kaufkurs
             if not add:
                 self.positions[token] = {
                     "token": token, "symbol": sym, "name": pair["baseToken"].get("name", sym),
                     "pair": pair.get("pairAddress"), "url": pair.get("url"), "dex": pair.get("dexId"),
                     "opened_at": now(), "cost_usd": size, "qty": qty, "entry_price": fill,
                     "last_price": price, "peak_price": price, "entry_liq": liq, "last_liq": liq,
-                    "entry_mcap": info.get("mcap"), "last_mcap": info.get("mcap"), "hist": [[now(), price]],
+                    "entry_mcap": emc, "last_mcap": emc, "hist": [[now(), price]],
+                    "mc_ratio": (info.get("mcap") or 0) / dex_price if dex_price and info.get("mcap") else None,
                     "entry_depth": pool_depth(pair) or None, "ladder2": True,
                     "first_entry_price": fill, "first_cost": size, "adds": 0,
                     "entry_hist": [[now(), fill]], "events": [[now(), "Kauf", fill, size, qty]],
@@ -1175,7 +1183,7 @@ class Bot:
                 if tp_pct:
                     self.positions[token]["tp_pct"] = tp_pct
             self.cooldown[token] = now() + s["cooldown_minutes_per_token"] * 60
-        self.log("sniper", f"{'NACHKAUF' if add else 'KAUF'} ${sym} fuer ${size:,.2f} bei MCap ${info.get('mcap', 0):,.0f} (Liq ${liq:,.0f})", "buy")
+        self.log("sniper", f"{'NACHKAUF' if add else 'KAUF'} ${sym} fuer ${size:,.2f} bei MCap ${emc or 0:,.0f} (Liq ${liq:,.0f})", "buy")
         self.save_state()
 
     # ---------- Agent 4: Risk ----------
@@ -1223,7 +1231,9 @@ class Bot:
                     if not pos:
                         continue
                     if p:
-                        dex_price = fnum(p.get("priceUsd"), pos["last_price"])
+                        dex_price = raw_dex = fnum(p.get("priceUsd"), pos["last_price"])
+                        if now() - pos.get("jup_at", 0) < 15 and not 0.7 < dex_price / max(pos["last_price"], 1e-30) < 1.3:
+                            dex_price = pos["last_price"]  # DexScreener haengt fuer diesen Pool, Jupiter ist live
                         pos["dex_price"] = dex_price
                         jp = jup.get(token)
                         if now() - pos.get("jup_at", 0) >= 15:  # sonst setzt live_price_loop den Kurs: nur eine Quelle, kein Hin- und Herspringen
@@ -1235,9 +1245,10 @@ class Bot:
                             pos["last_depth"] = dep
                             pos.setdefault("entry_depth", dep)
                         pos["peak_price"] = max(pos["peak_price"], pos["last_price"])
-                        pos["last_mcap"] = fnum(p.get("marketCap") or p.get("fdv"), pos.get("last_mcap") or 0)
-                        if pos["last_mcap"] > 0 and dex_price > 0:
-                            pos["mc_ratio"] = pos["last_mcap"] / dex_price  # Preis -> Marktwert (Umlaufmenge), fuer Live-Marktwert jede Sekunde
+                        mc_ = fnum(p.get("marketCap") or p.get("fdv"))
+                        if mc_ > 0 and raw_dex > 0:
+                            pos["mc_ratio"] = mc_ / raw_dex  # Umlaufmenge (stimmt auch, wenn der DexScreener-Kurs alt ist)
+                        pos["last_mcap"] = pos["last_price"] * pos["mc_ratio"] if pos.get("mc_ratio") else (mc_ or pos.get("last_mcap") or 0)
                         m5 = (p.get("txns") or {}).get("m5") or {}
                         b5, s5 = fnum(m5.get("buys")), fnum(m5.get("sells"))
                         rw = r.get("rugwatch", {})
@@ -2619,7 +2630,12 @@ class Bot:
                         continue
                     ref = pos.get("dex_price") or pos["last_price"]
                     if not 0.7 < px / max(ref, 1e-30) < 1.3:
-                        continue  # passt nicht zum Pool (anderer Coin / Ausreisser)
+                        # weicht stark von DexScreener ab: kurzer Ausreisser -> ignorieren. Bleibt Jupiter (frischer Block)
+                        # 5 s lang dabei, haengt DexScreener (alter Pool-Kurs) -> Jupiter ist der echte Kurs
+                        if t - pos.setdefault("jup_off_since", t) < c.get("jup_trust_after_s", 5):
+                            continue
+                        pos["dex_price"] = px
+                    pos.pop("jup_off_since", None)
                     pos["last_price"] = px
                     pos["jup_at"] = t
                     pos["peak_price"] = max(pos["peak_price"], px)
@@ -2733,6 +2749,8 @@ class Bot:
         self.buy(p, info)
         with self.lock:
             pos = self.positions.get(token)
+            if pos and pos.get("mc_ratio"):
+                mcap = pos["last_price"] * pos["mc_ratio"]  # echter Marktwert (Jupiter-Kurs), nicht der evtl. alte DexScreener-Wert
         if pos and c0 is not None:
             if pos["cost_usd"] <= c0 + 0.01:
                 return False, f"${sym}: Nachkauf nicht ausgefuehrt (siehe Log)."

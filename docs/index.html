@@ -138,6 +138,7 @@
   #coins > .card + .card { margin-top: 22px; }
   .cact { display: flex; gap: 8px; margin-top: 12px; }
   .cact .sellbtn { flex: 1; padding: 11px 10px; font-size: 14px; border-radius: 12px; }
+  .cact .sellbtn.add { background: var(--green); border-color: var(--green); color: #fff; }
   .cact .sellbtn.go { background: var(--red); border-color: var(--red); color: #fff; }
   .coinbar { padding-bottom: 4px; } .coinbar h2 { margin: 0; }
   .ctop { display: flex; align-items: center; gap: 10px; }
@@ -853,7 +854,7 @@ function coinCard(p) {
       <div class="r3"><span>Eingesetzt <b class="k-inv"></b></span><span>Ø Einstieg <b class="k-entry"></b></span></div></div>
     <div class="cmeta"><span class="k-held"></span><span class="k-tag"></span></div>
     <div class="ctrades k-trades"></div>
-    ${window.GROKBOT_REPO ? `<div class="cact"><button class="sellbtn slow" data-token="${esc(p.token)}" data-sym="${esc(p.symbol)}">🐢 Langsam</button><button class="sellbtn go" data-token="${esc(p.token)}" data-sym="${esc(p.symbol)}">💰 Verkaufen</button></div>` : ""}`;
+    ${window.GROKBOT_REPO ? `<div class="cact"><button class="sellbtn add" data-token="${esc(p.token)}" data-sym="${esc(p.symbol)}">➕ Nachkaufen</button><button class="sellbtn slow" data-token="${esc(p.token)}" data-sym="${esc(p.symbol)}">🐢 Langsam</button><button class="sellbtn go" data-token="${esc(p.token)}" data-sym="${esc(p.symbol)}">💰 Verkaufen</button></div>` : ""}`;
   const c = { el, chart: null };
   if (window.LightweightCharts) {
     const box = el.querySelector(".cchart");
@@ -1271,6 +1272,14 @@ tick(); setInterval(tick, 1000);  // Sekundentakt (live), gespeicherter Stand nu
   const onSell = ev => {
     const btn = ev.target.closest(".sellbtn");
     if (!btn) return;
+    if (btn.classList.contains("add")) {
+      const amt = prompt(`$${btn.dataset.sym} nachkaufen.\n\nWie viel $?`, "500");
+      if (amt === null) return;
+      const n = Math.round(+String(amt).replace(/\s/g, "").replace(",", ".").replace(/k$/i, "e3") || 0);
+      if (n < 5) { alert("Mindestens 5 $."); return; }
+      issue(`KAUF ${btn.dataset.token} ${n}`, `Nachkauf von Hand über die Handy-Seite: $${btn.dataset.sym} für ${n} $ Spielgeld.\n\nEinfach auf "Create" tippen. Der Bot kauft in ca. 10 Sekunden nach und antwortet hier.`);
+      return;
+    }
     if (btn.classList.contains("slow")) {
       const st = prompt(`$${btn.dataset.sym} langsam verkaufen.\n\nIn wie vielen Stücken? (alle 10 min eins)`, "10");
       if (!st) return;
