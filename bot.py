@@ -1315,7 +1315,9 @@ class Bot:
                             so["min_pnl"], so["every_s"] = mo.get("min_pnl_pct", 20), mo.get("every_s", 150)
                             so.setdefault("qty0", pos["qty"] / max(1 - so.get("done", 0) / max(so.get("steps", 10), 1), 0.1))
                         pos["hold"] = True
-                    if so and so.get("min_pnl") is not None:
+                    if so and pos.get("source") == "Von Hand" and not mo.get("enabled", True) and not so.get("manual"):
+                        pass  # eigene Kaeufe: nie selbst verkaufen (nur Verkaufen-/Langsam-Knopf)
+                    elif so and so.get("min_pnl") is not None:
                         g = (pos["last_price"] / pos["entry_price"] - 1) * 100 if pos["entry_price"] else -100
                         if mo.get("mc_steps") and pos.get("entry_mcap") and pos.get("first_entry_price") and pos["qty"] > 0:
                             # Marktwert-Marken (z. B. Freefall 200k/300k/400k/500k): je Marke 35 % vom Gewinn verkaufen
