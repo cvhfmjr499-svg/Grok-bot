@@ -2501,5 +2501,14 @@
   "ts": 1797502656.1612136,
   "reason": "Verkauf von Hand (dir)",
   "pnl_pct": -99.0
+ },
+ "H2ZjeK4s2F2nsNLzHrMSQqD8CLbXNV4JBzdkp8WEim5T": {
+  "symbol": "CLANKER",
+  "name": "Clanker Terminal",
+  "token": "jnBQ9iMRbJDWWTTXQYGy6tsDMb3pqkrvtnC8xMjSRAY",
+  "chain": "solana",
+  "ts": 1797506834.2933664,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -15% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": 17.6
  }
 }
