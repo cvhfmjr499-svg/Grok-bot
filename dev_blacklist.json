@@ -2429,5 +2429,14 @@
   "ts": 1797465370.8330941,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -62% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -31.3
+ },
+ "9tZY14XPyULAv4mnsjffdXuZr69FLqwMCAb34v5m4kyz": {
+  "symbol": "VASYA",
+  "name": "The Faithful Penguin",
+  "token": "FggbkfxxsbWyuwsfkyZvxhrnyXHF58J8ixiYEtxhpump",
+  "chain": "solana",
+  "ts": 1797466228.0884578,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -38% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -40.8
  }
 }
