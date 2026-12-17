@@ -2573,5 +2573,14 @@
   "ts": 1797524543.0545728,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -34% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -92.8
+ },
+ "3G9bhARPok1jLsrfFdb5iSEgVEYf79b3NuhpcWqew1b8": {
+  "symbol": "SSP",
+  "name": "super solana speed",
+  "token": "EmgoJecEJppdF9o3zMtGBj6njUbLcsT5VeoRn22Mpump",
+  "chain": "solana",
+  "ts": 1797536328.4649487,
+  "reason": "Break-even-Stop (Hoch +26%, jetzt -96%)",
+  "pnl_pct": -96.4
  }
 }
