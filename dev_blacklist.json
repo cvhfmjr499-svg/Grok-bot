@@ -2537,5 +2537,14 @@
   "ts": 1797514897.8621151,
   "reason": "Verkauf von Hand (dir)",
   "pnl_pct": -43.9
+ },
+ "HckrEEyWFkg4sNQMn49cV7jjL4fWQorzV7xss1QexVYy": {
+  "symbol": "HandsOn",
+  "name": "HandsOn",
+  "token": "H5kV1L18LbAZM1PhkfGaviUS32DLYnKxchbc6dCZfHwY",
+  "chain": "solana",
+  "ts": 1797515030.644017,
+  "reason": "Verkauf von Hand (dir)",
+  "pnl_pct": -61.0
  }
 }
