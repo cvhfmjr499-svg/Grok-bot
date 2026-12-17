@@ -1122,16 +1122,48 @@ async function findLive(force) {
   }
   if (!liveBase) liveErr = "Adresse fehlt";
 }
+const FULL = { st: null, at: 0, base: null, noLite: false };
+// kleinen Live-Stand in den letzten grossen Stand einrechnen; false, wenn sich die Positionen geaendert haben
+function mergeLive(st, lt) {
+  const ps = st.positions || [], keys = Object.keys(lt.p || {});
+  if (keys.length !== ps.length || ps.some(p => !lt.p[p.token])) return false;
+  for (const p of ps) {
+    const [px, val, cost, real, entry, peak, mr] = lt.p[p.token];
+    Object.assign(p, { value_usd: val, cost_usd: cost, realized_usd: real, entry_price: entry,
+      pnl_pct: (px / entry - 1) * 100, peak_pct: (peak / entry - 1) * 100 });
+    if (mr) { p.mc_ratio = mr; p.last_mcap = px * mr; }
+    const h = p.hist || (p.hist = []);
+    if (!h.length || lt.now - h[h.length - 1][0] >= 1) h.push([lt.now, px]);
+    if (h.length > 1200) h.splice(0, h.length - 1200);
+  }
+  const d = lt.now - (st.now || lt.now);
+  Object.assign(st, { now: lt.now, equity: lt.equity, cash: lt.cash, vault: lt.vault });
+  if (st.start_balance) st.multiple = lt.equity / st.start_balance;
+  for (const p of ps) p.held_min = (p.held_min || 0) + d / 60;
+  return true;
+}
 async function getState() {
   if (!window.GROKBOT_API) return [await (await fetch("/api/state", { cache: "no-store" })).json(), true];
   if (!liveBase) await findLive(!liveLookup);  // nur beim allerersten Mal sofort, danach hoechstens alle 30 s
   if (liveBase) {
     try {
+      // jede Sekunde nur den kleinen Live-Stand (Preise, Kontostand), den grossen Stand alle 8 s oder wenn sich Positionen aendern
+      if (FULL.st && FULL.base === liveBase && !FULL.noLite && Date.now() - FULL.at < 8000) {
+        const c = new AbortController(), to = setTimeout(() => c.abort(), 5000);
+        const r = await fetch(liveBase + "/api/live", { cache: "no-store", signal: c.signal });
+        clearTimeout(to);
+        if (r.status === 404) FULL.noLite = true;  // aelterer Bot ohne /api/live
+        else if (r.ok) {
+          const lt = await r.json();
+          if (mergeLive(FULL.st, lt)) { liveOkAt = Date.now(); liveErr = ""; return [FULL.st, true]; }
+          FULL.at = 0;  // Kauf/Verkauf: gleich den grossen Stand holen
+        } else liveErr = "HTTP " + r.status;
+      }
       const c = new AbortController(), to = setTimeout(() => c.abort(), 8000);
       const r = await fetch(liveBase + "/api/state", { cache: "no-store", signal: c.signal });
       const st = r.ok ? await r.json() : null;
       clearTimeout(to);
-      if (st) { liveOkAt = Date.now(); liveErr = ""; return [st, true]; }
+      if (st) { liveOkAt = Date.now(); liveErr = ""; Object.assign(FULL, { st, at: Date.now(), base: liveBase }); return [st, true]; }
       liveErr = "HTTP " + r.status;
     } catch (e) { liveErr = e.name === "AbortError" ? "zu langsam" : "nicht erreichbar"; }
     if (Date.now() - liveOkAt > 20000) findLive(false);  // neuer Lauf -> neue Adresse (hoechstens 1x pro Minute)

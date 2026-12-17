@@ -1225,7 +1225,7 @@ class Bot:
                         dex_price = fnum(p.get("priceUsd"), pos["last_price"])
                         pos["dex_price"] = dex_price
                         jp = jup.get(token)
-                        if now() - pos.get("jup_at", 0) >= 60:  # sonst setzt live_price_loop den Kurs: nur eine Quelle, kein Hin- und Herspringen
+                        if now() - pos.get("jup_at", 0) >= 15:  # sonst setzt live_price_loop den Kurs: nur eine Quelle, kein Hin- und Herspringen
                             # Jupiter nur nutzen, wenn er zum Pool passt (gleicher Coin, kein Ausreisser > 30 %)
                             pos["last_price"] = jp if jp and 0.7 < jp / max(dex_price, 1e-30) < 1.3 else dex_price
                         pos["last_liq"] = fnum((p.get("liquidity") or {}).get("usd"), pos["last_liq"])
@@ -2574,11 +2574,19 @@ class Bot:
         if self.chain != "solana" or not c.get("enabled", True) or not c.get("live_prices", True) or not c.get("live_loop", True):
             return
         blocks = {}
+        slot, slot_at, dex_at = 0, 0, 0
+        rpc = self.cfg.get("holder_rules", {}).get("rpc_url") or self.cfg.get("fomo", {}).get("rpc_url", "https://api.mainnet-beta.solana.com")
         while not self.stop_event.wait(c.get("live_loop_s", 1)):
             with self.lock:
                 tokens = list(self.positions)
             if not tokens:
                 continue
+            if now() - slot_at >= 5:  # aktueller Block der Chain: daran sieht man, ob Jupiter einen alten Kurs liefert
+                slot_at = now()
+                try:
+                    slot = int((rpc_call(rpc, "getSlot", [], timeout=4) or {}).get("result") or slot)
+                except Exception:
+                    pass
             d = {}
             try:
                 for i in range(0, len(tokens), 50):
@@ -2590,12 +2598,16 @@ class Bot:
             except Exception:
                 continue
             t = now()
+            stale = set(tokens) - set(d)
             with self.lock:
                 out = {}
                 for m, v in d.items():
                     if not isinstance(v, dict):
                         continue
                     px, blk = fnum(v.get("usdPrice")), int(fnum(v.get("blockId")))
+                    if slot and blk and blk < slot - c.get("stale_slots", 150):
+                        stale.add(m)  # Jupiter haengt fuer diesen Coin (Kurs ueber ~1 min alt) -> DexScreener nehmen
+                        continue
                     if px <= 0 or blk < blocks.get(m, 0):
                         continue  # aeltere Antwort eines anderen Jupiter-Servers
                     blocks[m] = blk
@@ -2614,6 +2626,26 @@ class Bot:
                         h.append([t, px])
                 self.jup_prices.update(out)
                 self.jup_prices_at = t
+                pairs = {m: self.positions[m].get("pair") for m in stale if m in self.positions and self.positions[m].get("pair")}
+            if pairs and now() - dex_at >= c.get("dex_fallback_s", 2):
+                # Ersatz fuer haengende Jupiter-Kurse: Pool-Kurs von DexScreener alle 2 s (nur fuer diese Coins -> eine Quelle je Coin)
+                dex_at = now()
+                by_pair = self.fetch_by_pair(pairs.values())
+                with self.lock:
+                    for m, pa in pairs.items():
+                        pos, pd = self.positions.get(m), by_pair.get(pa)
+                        px = fnum((pd or {}).get("priceUsd"))
+                        if not pos or px <= 0:
+                            continue
+                        pos["last_price"] = pos["dex_price"] = px
+                        pos["dex_live_at"] = now()
+                        pos["peak_price"] = max(pos["peak_price"], px)
+                        mc_ = fnum(pd.get("marketCap") or pd.get("fdv"))
+                        if mc_ > 0:
+                            pos["last_mcap"], pos["mc_ratio"] = mc_, mc_ / px
+                        h = pos.setdefault("hist", [])
+                        if not h or now() - h[-1][0] >= 1:
+                            h.append([now(), px])
             self.record_equity()
 
     def risk_loop(self):
@@ -2863,6 +2895,17 @@ class Bot:
                             snap["stats"][k][kk] = snap["stats"][k].get(kk, 0) + vv
         return snap
 
+    def live_snapshot(self):
+        """Kleiner Live-Stand fuer den Sekundentakt der Handy-Seite (ein paar hundert Byte statt ~300 KB):
+        Kontostand und je Position Preis/Wert. Den Rest holt die Seite alle paar Sekunden ueber /api/state."""
+        with self.lock:
+            pos = {}
+            for b in self.family:
+                for t, p in b.positions.items():
+                    pos[t] = [p["last_price"], p["qty"] * p["last_price"], p["cost_usd"], p.get("realized_usd", 0),
+                              p["entry_price"], p["peak_price"], p.get("mc_ratio")]
+            return {"now": now(), "equity": self.equity(), "cash": self.cash, "vault": self.vault, "p": pos}
+
     def own_snapshot(self):
         with self.lock:
             eq = self.equity()
@@ -3033,7 +3076,9 @@ class Handler(BaseHTTPRequestHandler):
             pass  # Browser hat die Verbindung geschlossen (z. B. App-Wechsel auf dem iPhone)
 
     def do_GET(self):
-        if self.path.startswith("/api/state"):
+        if self.path.startswith("/api/live"):
+            self.send(200, json.dumps(self.bot.live_snapshot(), separators=(",", ":")).encode(), "application/json")
+        elif self.path.startswith("/api/state"):
             body = json.dumps(self.bot.snapshot(), separators=(",", ":")).encode()
             if "gzip" in (self.headers.get("Accept-Encoding") or ""):
                 self.send(200, gzip.compress(body, 5), "application/json", gz=True)  # ~6x kleiner: Handy-Netz schafft den Sekundentakt
