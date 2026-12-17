@@ -2519,5 +2519,23 @@
   "ts": 1797509251.8214097,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -58% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -96.8
+ },
+ "EXQCrLY4sot81PbVih6fvTWTuC4svRi1Rjppmq1DmrUP": {
+  "symbol": "NOAH",
+  "name": "TryNoah.ai",
+  "token": "5ncjxroYnJJ9DaXQA3gCNRCVDx6XgdioHb1BCXxrcMYt",
+  "chain": "solana",
+  "ts": 1797514879.3976066,
+  "reason": "Verkauf von Hand (dir)",
+  "pnl_pct": -48.8
+ },
+ "5pM8MbA63hT2Q2UQvx47kHYWfqkWRCZXCCZgXMKx8a1r": {
+  "symbol": "Anna",
+  "name": "Anna's Archive",
+  "token": "BAyzxtgJV82un3DLaWMUC9vwinpt5xofCbiEaij9pump",
+  "chain": "solana",
+  "ts": 1797514897.8621151,
+  "reason": "Verkauf von Hand (dir)",
+  "pnl_pct": -43.9
  }
 }
