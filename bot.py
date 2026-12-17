@@ -2760,7 +2760,7 @@ class Bot:
             return False, f"${sym}: Kauf nicht ausgefuehrt (siehe Log)."
         with self.lock:
             pos["hold"] = True  # von Hand gekauft -> halten, kein Stop-Loss/Take-Profit
-        return True, f"${sym} fuer {pos['cost_usd']:,.2f} $ gekauft bei {mcap:,.0f} $ Marktwert. Ab +20 % wird alle 2,5 min ein Stueck (15-30 %) verkauft, unter -50 % alles, oder per Issue \"VERKAUF <Adresse>\"."
+        return True, f"${sym} fuer {pos['cost_usd']:,.2f} $ gekauft bei {mcap:,.0f} $ Marktwert. " + ("Ab +20 % wird alle 2,5 min ein Stueck (15-30 %) verkauft, unter -50 % alles, oder per Issue \"VERKAUF <Adresse>\"." if self.cfg.get("manual_exit", {}).get("enabled", True) else "Der Bot verkauft ihn NICHT selbst - nur wenn du auf Verkaufen tippst.")
 
     def add_manual_chain(self, chain, start=True):
         """Weitere Chain nur fuer Kaeufe von Hand anlegen (gleiche Kasse). Wird gespeichert und beim Start wieder angelegt."""

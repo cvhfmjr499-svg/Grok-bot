@@ -290,7 +290,7 @@
     ]
   },
   "manual_exit": {
-    "enabled": true,
+    "enabled": false,
     "min_pnl_pct": 20,
     "piece_min_pct": 15,
     "piece_max_pct": 30,
@@ -298,7 +298,8 @@
     "every_s": 150,
     "stop_loss_pct": 50,
     "stop_confirm_s": 30,
-    "note": "Eigene Kaeufe: ab +20 % alle 2,5 min (Freefall 7,5 min) ein Stueck verkaufen (15 % bei +20 %, bis 30 % ab +100 %), unter -50 % alles verkaufen"
+    "note": "Eigene Kaeufe: ab +20 % alle 2,5 min (Freefall 7,5 min) ein Stueck verkaufen (15 % bei +20 %, bis 30 % ab +100 %), unter -50 % alles verkaufen",
+    "note_off": "17.12.: Eigene Kaeufe (jetzt und kuenftig) werden NIE automatisch verkaufen - kein Stop-Loss, keine Teilverkaeufe. Nur per Verkaufen-Knopf."
   },
   "vault": {
     "back_to_cash_pct": 20,
