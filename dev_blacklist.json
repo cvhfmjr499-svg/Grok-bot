@@ -2546,5 +2546,14 @@
   "ts": 1797515030.644017,
   "reason": "Verkauf von Hand (dir)",
   "pnl_pct": -61.0
+ },
+ "2JxPmU9UU5KhSQ7h5v8PfhgbxPQhHNyBqNrhPAjPiWCu": {
+  "symbol": "ALIVE",
+  "name": "Keep Humanity Alive",
+  "token": "E47WUYEmCGAhhoTSwvYDTEUv6KroekPNeZ4BFn3Rpump",
+  "chain": "solana",
+  "ts": 1797516327.9008794,
+  "reason": "Verkauf von Hand (dir)",
+  "pnl_pct": -85.9
  }
 }
