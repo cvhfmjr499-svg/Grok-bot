@@ -62,18 +62,18 @@
       "min_volume_jump": 1.5,
       "min_higher_lows": 3
     },
-    "rebuy_block_hours": 1,
+    "rebuy_block_hours": 0.25,
     "note_loosened": "17.12.: auf Wunsch \"so viel wie moeglich traden\" - Grundfilter gelockert (Liq 3k, Alter 3 min-7 Tage, MCap ab 10k, Pump bis +80%/5m und +400%/1h)"
   },
   "sniper": {
-    "position_pct_of_equity": 10,
-    "max_position_usd": 10000,
+    "position_pct_of_equity": 15,
+    "max_position_usd": 25000,
     "min_position_usd": 5,
     "max_open_positions": 0,
     "base_slippage_pct": 0.5,
     "fee_pct_per_side": 0.3,
     "network_fee_usd": 0.05,
-    "cooldown_minutes_per_token": 15,
+    "cooldown_minutes_per_token": 5,
     "pyramid": {
       "enabled": true,
       "step_pct": 25,
@@ -108,7 +108,7 @@
     },
     "copy_only": false,
     "max_pct_of_liq": 5,
-    "note_size": "17.12.: mehr Einsatz - bis 10000 $ je Coin (10 % vom Kapital), max 5 % der Pool-Liquiditaet (sonst frisst Slippage den Gewinn)"
+    "note_size": "17.12. morgens: viel mehr Einsatz - bis 25000 $ je Coin (15 % vom Kapital), weiter max 5 % der Pool-Liquiditaet; oefter traden (Wiederkauf nach 15 min, 40 Frisch-Coins gleichzeitig)"
   },
   "risk": {
     "stop_loss_pct": 15,
@@ -253,7 +253,7 @@
     "min_picks": 0,
     "min_pick_avg_ret": -100,
     "buy": true,
-    "max_open": 15,
+    "max_open": 40,
     "late_enabled": true,
     "late_horizon_h": 6,
     "late_up_pct": 50,

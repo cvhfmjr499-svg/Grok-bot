@@ -13,7 +13,7 @@ permissions:
   issues: write  # Rug-Meldungen von der Handy-Seite (Issue "RUG <Adresse>") lesen, beantworten, schliessen
 
 concurrency:
-  group: grok-bot-v1-run58
+  group: grok-bot-v1-run59
   cancel-in-progress: false
 
 jobs:
