@@ -2492,5 +2492,14 @@
   "ts": 1797473111.0588572,
   "reason": "Stop-Loss -60.9%",
   "pnl_pct": -63.6
+ },
+ "0x74c260808f157adbc8cd940a95b216502041efc3": {
+  "symbol": "C",
+  "name": "C",
+  "token": "0x56de715ea2c89975cEE4fC7105df008Fe38d6E01",
+  "chain": "base",
+  "ts": 1797502656.1612136,
+  "reason": "Verkauf von Hand (dir)",
+  "pnl_pct": -99.0
  }
 }
