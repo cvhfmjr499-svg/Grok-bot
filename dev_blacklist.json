@@ -2564,5 +2564,14 @@
   "ts": 1797518951.471372,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -96% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -95.2
+ },
+ "EM6ULFozXTXUW7MQcX7WWhfyMjjDaUBDQrCrgtXQrWRL": {
+  "symbol": "FAMILY",
+  "name": "Family Guy",
+  "token": "8Lc5aGV89pCqJNb5vEW5Jp4Kp7ogctUpnHUzQB2hpump",
+  "chain": "solana",
+  "ts": 1797524543.0545728,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -34% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -92.8
  }
 }
