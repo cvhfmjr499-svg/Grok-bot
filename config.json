@@ -308,15 +308,21 @@
   },
   "holder_rules": {
     "enabled": true,
-    "max_sniper_pct": 1,
-    "max_bundler_pct": 1,
-    "max_dev_pct": 3,
-    "require_known": true,
+    "max_sniper_pct": 3,
+    "max_bundler_pct": 3,
+    "max_dev_pct": 5,
+    "require_known": false,
     "sniper_slots": 10,
     "max_pages": 10,
     "rugcheck_fallback": true,
     "max_wallets": 40,
     "rpc_delay_s": 0.15,
-    "note": "16.12. auf Wunsch: nicht kaufen, wenn Sniper > 1 %, Bundler > 1 % oder Dev > 3 % halten (aktueller Bestand). Bundler = Kauf im Start-Block, Sniper = Kauf in den naechsten 10 Bloecken (~4 s). Kaeufe von Hand sind ausgenommen."
+    "note": "16.12. auf Wunsch: nicht kaufen, wenn Sniper > 1 %, Bundler > 1 % oder Dev > 3 % halten (aktueller Bestand). Bundler = Kauf im Start-Block, Sniper = Kauf in den naechsten 10 Bloecken (~4 s). Kaeufe von Hand sind ausgenommen.",
+    "exceptions": {
+      "min_mcap_usd": 250000,
+      "min_liq_usd": 50000,
+      "min_age_h": 6
+    },
+    "note_exceptions": "17.12. auf Wunsch Ausnahmen: Sniper/Bundler bis 3 %, Dev bis 5 %; Check nicht moeglich -> trotzdem kaufen; etablierte Coins (ab 250k Marktwert ODER 50k Liquiditaet ODER 6 h alt) -> nur Dev wird geprueft"
   }
 }

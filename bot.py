@@ -1089,7 +1089,7 @@ class Bot:
             return
         src0 = str(self.source.get(token, ""))
         if not info.get("size_usd") and src0 != "Von Hand" and not src0.startswith("Wallet "):
-            why = self.holder_risk(token)  # Sniper/Bundler/Dev-Anteil (ausserhalb des Locks: RugCheck kann dauern)
+            why = self.holder_risk(token, info)  # Sniper/Bundler/Dev-Anteil (ausserhalb des Locks: RugCheck kann dauern)
             if why:
                 self.log("analyst", f"${sym} nicht gekauft - {why}", "warn")
                 with self.lock:
@@ -1938,11 +1938,16 @@ class Bot:
             self.early[mint] = (now(), res)
         return res
 
-    def holder_risk(self, token):
-        """Regel (16.12.): nicht kaufen, wenn Sniper > 1 %, Bundler > 1 % oder der Dev > 3 % halten. -> Grund oder None"""
+    def holder_risk(self, token, info=None):
+        """Regel (16.12.): nicht kaufen, wenn Sniper/Bundler/Dev zu viel halten. -> Grund oder None
+        Ausnahmen (17.12.): etablierte Coins (Marktwert/Liquiditaet/Alter hoch) -> Sniper/Bundler egal, nur Dev zaehlt."""
         hr = self.cfg.get("holder_rules", {})
         if not hr.get("enabled", True) or self.chain != "solana":
             return None
+        ex, info = hr.get("exceptions", {}), info or {}
+        if ex and (fnum(info.get("mcap")) >= ex.get("min_mcap_usd", 1e18) or fnum(info.get("liq")) >= ex.get("min_liq_usd", 1e18)
+                   or fnum(info.get("age_min")) / 60 >= ex.get("min_age_h", 1e18)) and fnum(info.get("age_min")) < 1e8:
+            return self.dev_risk(token, hr)
         dev, e = None, self.early_rpc(token)
         if e:
             if e["bund"] > hr.get("max_bundler_pct", 1):
@@ -1965,6 +1970,14 @@ class Bot:
             return None
         if not e and hr.get("require_known"):
             return "Sniper/Bundler-Check nicht moeglich"
+        return None
+
+    def dev_risk(self, token, hr):
+        """Nur Dev-Anteil pruefen (RugCheck creatorBalance) - fuer etablierte Coins."""
+        rc = self.rugcheck(token) or {}
+        sup, cb = fnum((rc.get("token") or {}).get("supply")), rc.get("creatorBalance")
+        if sup > 0 and cb is not None and fnum(cb) / sup * 100 > hr.get("max_dev_pct", 3):
+            return f"Dev haelt {fnum(cb) / sup * 100:.1f}% (max {hr.get('max_dev_pct', 3)}%)"
         return None
 
     def wallet_watch_loop(self):
