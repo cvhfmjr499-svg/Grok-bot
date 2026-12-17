@@ -2582,5 +2582,14 @@
   "ts": 1797536328.4649487,
   "reason": "Break-even-Stop (Hoch +26%, jetzt -96%)",
   "pnl_pct": -96.4
+ },
+ "9BcMmPYVPwNijyHyUki6fPXYtJPbDJHn7gpKubAmYPCm": {
+  "symbol": "X",
+  "name": "X COIN",
+  "token": "5xhaxJwNZw2sqbgtvCc3SF7E9u69FrzcEp2qCTDmpump",
+  "chain": "solana",
+  "ts": 1797543762.502919,
+  "reason": "Stop-Loss -37.7%",
+  "pnl_pct": -42.4
  }
 }
