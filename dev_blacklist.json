@@ -2483,5 +2483,14 @@
   "ts": 1797471703.3827934,
   "reason": "Stop-Loss eigener Kauf -55% (Grenze -50%)",
   "pnl_pct": -80.5
+ },
+ "3mZ2FZPNXDbe1UM7iAi14JJ4a5gp597fyxJ9My3fmzwU": {
+  "symbol": "m/451",
+  "name": "mythos(jailbreak:451)deployed",
+  "token": "Bpch1GJHGnGesoDgy1FWk8GhqpgdinDz4pu1xwJ7pump",
+  "chain": "solana",
+  "ts": 1797473111.0588572,
+  "reason": "Stop-Loss -60.9%",
+  "pnl_pct": -63.6
  }
 }
