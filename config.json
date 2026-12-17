@@ -66,8 +66,8 @@
     "note_loosened": "17.12.: auf Wunsch \"so viel wie moeglich traden\" - Grundfilter gelockert (Liq 3k, Alter 3 min-7 Tage, MCap ab 10k, Pump bis +80%/5m und +400%/1h)"
   },
   "sniper": {
-    "position_pct_of_equity": 8,
-    "max_position_usd": 5000,
+    "position_pct_of_equity": 10,
+    "max_position_usd": 10000,
     "min_position_usd": 5,
     "max_open_positions": 0,
     "base_slippage_pct": 0.5,
@@ -108,7 +108,7 @@
     },
     "copy_only": false,
     "max_pct_of_liq": 5,
-    "note_size": "Groesserer Einsatz nach Einzahlung von 100k: bis 5000 $ je Coin (8 % vom Kapital), max 5 % der Pool-Liquiditaet"
+    "note_size": "17.12.: mehr Einsatz - bis 10000 $ je Coin (10 % vom Kapital), max 5 % der Pool-Liquiditaet (sonst frisst Slippage den Gewinn)"
   },
   "risk": {
     "stop_loss_pct": 15,
