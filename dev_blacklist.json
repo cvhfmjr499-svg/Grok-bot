@@ -2465,5 +2465,14 @@
   "ts": 1797471370.5036826,
   "reason": "Stop-Loss eigener Kauf -63% (Grenze -50%)",
   "pnl_pct": -79.5
+ },
+ "0xe2ce6ab80874fa9fa2aae65d277dd6b8e65c9de0": {
+  "symbol": "小微",
+  "name": "问小微",
+  "token": "0xeCA1e022911EdA3153aBF1E195c57fc4eAb57777",
+  "chain": "bsc",
+  "ts": 1797471406.8855472,
+  "reason": "Stop-Loss eigener Kauf -50% (Grenze -50%)",
+  "pnl_pct": -76.0
  }
 }
