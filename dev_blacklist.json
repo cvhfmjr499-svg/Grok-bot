@@ -2510,5 +2510,14 @@
   "ts": 1797506834.2933664,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -15% in 90 min) (Rug-Gefahr)",
   "pnl_pct": 17.6
+ },
+ "HyJgbuEqDZxMG1ukaXsKVSddXRSPhHMYH5LyThCMTPsp": {
+  "symbol": "PYRE",
+  "name": "PYRE",
+  "token": "pyreSUEUVX7nnkGz36w8ZXtUarJqQvhhdcL8ovfUPN7",
+  "chain": "solana",
+  "ts": 1797509251.8214097,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -58% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -96.8
  }
 }
