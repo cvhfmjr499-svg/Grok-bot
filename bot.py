@@ -383,6 +383,7 @@ class Bot:
             self.cash = s["cash"]
             self.wallet["vault"] = s.get("vault", 0.0)
             self.wallet["vault_log"] = s.get("vault_log") or []
+            self.wallet["deposits"] = s.get("deposits") or self.wallet.get("deposits") or []
             self.positions = s["positions"]
             for pos in self.positions.values():
                 if not pos.get("ladder2"):  # alte Leiter ohne +20%-Stufe: erledigte Stufen eins weiter schieben
@@ -411,7 +412,7 @@ class Bot:
     def save_state(self):
         with self.lock:
             s = {
-                "cash": self.cash, "vault": self.vault, "vault_log": self.wallet.get("vault_log", [])[-500:], "positions": self.positions, "closed": self.closed[-1000:],
+                "cash": self.cash, "vault": self.vault, "vault_log": self.wallet.get("vault_log", [])[-500:], "deposits": self.wallet.get("deposits", []), "positions": self.positions, "closed": self.closed[-1000:],
                 "equity_history": self.equity_history[-4000:], "equity_long": self.equity_long, "cooldown": self.cooldown,
                 "wallet_trades": self.ww_trades[-200:], "wallet_last_sig": self.ww_last_sig,
                 "pf_track": {m: ts for m, ts in self.first_seen.items() if now() - ts <= 6 * 3600 and m not in self.pf_dead
@@ -1493,6 +1494,7 @@ class Bot:
             self.learned.setdefault("rounds", []).append(rnd)
             self.learned["blocked_sources"] = sorted(blocked)
             self.cash = self.cfg["start_balance_usd"]
+            self.wallet["deposits"] = []  # neue Runde: Startkapital wieder nur der Grundbetrag
             self.closed, self.positions = [], {}
             self.equity_history, self.equity_long = [], []
             self.started_at = now()
@@ -2845,14 +2847,17 @@ class Bot:
                 for issue in call(api + "?state=open&per_page=30"):
                     title = (issue.get("title") or "").strip()
                     kind = title.upper().split(" ")[0]
-                    if issue.get("pull_request") or kind not in ("RUG", "KAUF", "BUY", "VERKAUF", "SELL", "LANGSAM"):
+                    if issue.get("pull_request") or kind not in ("RUG", "KAUF", "BUY", "VERKAUF", "SELL", "LANGSAM", "EINZAHLEN", "DEPOSIT"):
                         continue
                     if (issue.get("user") or {}).get("login", "").lower() != owner:
                         continue  # fremde Meldungen ignorieren (oeffentliches Repo)
                     text = title + " " + (issue.get("body") or "")
                     m = re.search(r"0x[0-9a-fA-F]{40}|[1-9A-HJ-NP-Za-km-z]{32,44}", text)
                     rest = title.replace(m.group(0), " ") if m else title  # Zahlen (Betrag, Stuecke) ohne die Adresse lesen
-                    if kind == "RUG":
+                    if kind in ("EINZAHLEN", "DEPOSIT"):
+                        amt = re.search(r"(\d+(?:[.,]\d+)?)\s*(k)?", title[len(kind):].replace(".", "").replace(",", "."), re.I)
+                        ok, msg = self.deposit(float(amt.group(1)) * (1000 if amt.group(2) else 1) if amt else 0)
+                    elif kind == "RUG":
                         ok, msg = self.report_rug(m.group(0) if m else "", "dir (Handy)")
                     elif kind == "LANGSAM":
                         nums = [float(x) for x in re.findall(r"\b(\d+)\b", rest)]
@@ -2895,6 +2900,21 @@ class Bot:
                             snap["stats"][k][kk] = snap["stats"][k].get(kk, 0) + vv
         return snap
 
+    def deposit(self, usd, who="dir"):
+        """Einzahlung (Issue "EINZAHLEN <Dollar>"): Spielgeld ins Cash, offene Positionen bleiben, Startkapital waechst mit."""
+        if not 1 <= usd <= 10_000_000:
+            return False, "Betrag ungueltig (1 bis 10 Mio $)."
+        with self.lock:
+            self.cash += usd
+            self.wallet.setdefault("deposits", []).append([now(), round(usd, 2)])
+            cash = self.cash
+        self.log("system", f"EINZAHLUNG ({who}): +{usd:,.2f} $ - Cash jetzt {cash:,.2f} $, Positionen bleiben", "info")
+        self.save_state()
+        return True, f"{usd:,.2f} $ eingezahlt. Cash jetzt {cash:,.2f} $, alle Positionen bleiben offen."
+
+    def deposits_total(self):
+        return sum(d[1] for d in self.wallet.get("deposits", []))
+
     def live_snapshot(self):
         """Kleiner Live-Stand fuer den Sekundentakt der Handy-Seite (ein paar hundert Byte statt ~300 KB):
         Kontostand und je Position Preis/Wert. Den Rest holt die Seite alle paar Sekunden ueber /api/state."""
@@ -2909,7 +2929,7 @@ class Bot:
     def own_snapshot(self):
         with self.lock:
             eq = self.equity()
-            start = self.cfg["start_balance_usd"]
+            start = self.cfg["start_balance_usd"] + self.deposits_total()  # Einzahlungen zaehlen zum eingesetzten Geld
             full = [t for t in self.closed if not t.get("partial")]
             wins = [t for t in full if t["pnl_usd"] >= 0]
             positions = []
@@ -2938,7 +2958,7 @@ class Bot:
             ranges = self.equity_ranges()
             return {
                 "mode": "PAPER", "now": now(), "started_at": self.started_at,
-                "start_balance": start, "equity": eq, "cash": self.cash,
+                "start_balance": start, "equity": eq, "cash": self.cash, "deposits": self.deposits_total(),
                 "vault": self.vault, "vault_log": self.wallet.get("vault_log", [])[-300:],
                 "multiple": eq / start if start else 0, "goal": self.cfg["goal_multiple"],
                 "trades": len(full), "wins": len(wins), "losses": len(full) - len(wins),
