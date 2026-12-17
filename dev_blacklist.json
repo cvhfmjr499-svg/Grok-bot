@@ -2555,5 +2555,14 @@
   "ts": 1797516327.9008794,
   "reason": "Verkauf von Hand (dir)",
   "pnl_pct": -85.9
+ },
+ "0x6beA8471d47d9e644D1fe2Ab2d04DdB4d53A78e5": {
+  "symbol": "VELOUR",
+  "name": "Velour",
+  "token": "0x3201Da2924030729A85e94c5ACa2965089fcCB48",
+  "chain": "robinhood",
+  "ts": 1797518951.471372,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -96% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -95.2
  }
 }
