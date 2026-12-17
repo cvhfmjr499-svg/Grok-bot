@@ -2438,5 +2438,14 @@
   "ts": 1797466228.0884578,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -38% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -40.8
+ },
+ "8YQvHsbgt7exEDCsFaYzCnovr567YNUuED9M513Cegsg": {
+  "symbol": "trump",
+  "name": "Trumpcoin",
+  "token": "EFjy1esZwDq47s6rHkgYdWNJYfnyammUs2RzcGsXpump",
+  "chain": "solana",
+  "ts": 1797467840.0660193,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -67% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -45.4
  }
 }
