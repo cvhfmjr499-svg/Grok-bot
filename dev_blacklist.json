@@ -2609,5 +2609,14 @@
   "ts": 1797617071.999443,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -75% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -97.9
+ },
+ "HV4AKciP1MzLRybo5tW4Ax2nhvQrszcC4xeWHv2xSFLA": {
+  "symbol": "MQM",
+  "name": "Magic Quantum Machine",
+  "token": "HS8yeyDrF95LdXhBnN4dqdvnutD6LhWAkDfZM7Sqpump",
+  "chain": "solana",
+  "ts": 1797620338.510734,
+  "reason": "Break-even-Stop (Hoch +55%, jetzt -97%)",
+  "pnl_pct": -97.1
  }
 }
