@@ -2624,8 +2624,8 @@
   "name": "Donut",
   "token": "234HhbFmnw3dU5qNeJSgntRHwRupzzi6NVw3Nr4Npump",
   "chain": "solana",
-  "ts": 1797622042.6352794,
-  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -68% in 90 min) (Rug-Gefahr)",
-  "pnl_pct": -97.1
+  "ts": 1797622720.9289389,
+  "reason": "Soft-Rug-Alarm: Insider halten jetzt 23% (Rug-Gefahr)",
+  "pnl_pct": -96.8
  }
 }
