@@ -2618,5 +2618,14 @@
   "ts": 1797620338.510734,
   "reason": "Break-even-Stop (Hoch +55%, jetzt -97%)",
   "pnl_pct": -97.1
+ },
+ "2VdTd6zzwBFe9P3Ua4BhGubKguZwirVK6ZGcmPfaz6aA": {
+  "symbol": "DONUT",
+  "name": "Donut",
+  "token": "234HhbFmnw3dU5qNeJSgntRHwRupzzi6NVw3Nr4Npump",
+  "chain": "solana",
+  "ts": 1797622042.6352794,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -68% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -97.1
  }
 }
