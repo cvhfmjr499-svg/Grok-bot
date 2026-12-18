@@ -2591,5 +2591,14 @@
   "ts": 1797543762.502919,
   "reason": "Stop-Loss -37.7%",
   "pnl_pct": -42.4
+ },
+ "2j6cGtyWW6YH7zecYrsfCBb6G9hwkAPrwuhgZaPWCJ42": {
+  "symbol": "404",
+  "name": "404 Protocol",
+  "token": "7YjM5AEDTirPupecSY83aABPom3tZFUo7RhtSnyrmAwx",
+  "chain": "solana",
+  "ts": 1797586315.4375916,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Insider verkaufen (3.1% -> 0.0%) (Rug-Gefahr)",
+  "pnl_pct": -5.3
  }
 }
