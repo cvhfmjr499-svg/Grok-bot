@@ -2600,5 +2600,14 @@
   "ts": 1797586315.4375916,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Insider verkaufen (3.1% -> 0.0%) (Rug-Gefahr)",
   "pnl_pct": -5.3
+ },
+ "2yoR2R61RpqRxHpH2zSdDfbgpTaq6uSv7kAnJdWoDtbS": {
+  "symbol": "DANIEL",
+  "name": "The Pump Guy",
+  "token": "FcALLuWeGc6ts7ipGZzXCaD2jZs3yBp59vUGhowtpump",
+  "chain": "solana",
+  "ts": 1797617071.999443,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -75% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -97.9
  }
 }
