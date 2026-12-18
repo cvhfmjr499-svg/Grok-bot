@@ -2636,5 +2636,14 @@
   "ts": 1797625606.004363,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -67% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -96.8
+ },
+ "E7Kh5Lf798vRyHFhKhFREpj4QuCUPwmeBAQewtaq3tkW": {
+  "symbol": "50",
+  "name": "$50 and a dream",
+  "token": "CpirxvJz4NsLQ5pLCwt5G71EZSPfWaiBisiRaWUwpump",
+  "chain": "solana",
+  "ts": 1797626236.4625278,
+  "reason": "Soft-Rug-Alarm: Insider halten jetzt 40% (Rug-Gefahr)",
+  "pnl_pct": -97.7
  }
 }
