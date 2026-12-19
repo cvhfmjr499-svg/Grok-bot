@@ -2672,5 +2672,14 @@
   "ts": 1797718248.4352105,
   "reason": "Copy-Verkauf: redemptionarccc hat verkauft",
   "pnl_pct": -65.7
+ },
+ "2gYPpN9VXMv5eneiVHyDpWAWfvMmzBPRGKTw33jKnXk2": {
+  "symbol": "aaaaa",
+  "name": "aaaaa",
+  "token": "6ngVKsHUFacPpcx6hugxj492KeXJ3J1riCemDbpnidsC",
+  "chain": "solana",
+  "ts": 1797723783.2955074,
+  "reason": "Stop-Loss -97.9%",
+  "pnl_pct": -97.9
  }
 }
