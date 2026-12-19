@@ -2654,5 +2654,14 @@
   "ts": 1797685589.5165389,
   "reason": "Copy-Verkauf: redemptionarccc hat verkauft",
   "pnl_pct": -50.2
+ },
+ "HjpNADcNoUCV9u9mZYsw25chL9Dq2BTpFRrnsTxZHmFt": {
+  "symbol": "red",
+  "name": "red",
+  "token": "HrNYkppJHKPBMe4ntPCndFuHsvLhgbdKHJq9vQ2cV2SG",
+  "chain": "solana",
+  "ts": 1797701468.6042485,
+  "reason": "Soft-Rug-Alarm: 58 Verkaeufe vs. 3 Kaeufe in 5 min und Liquiditaet abgezogen (-76%) (Rug-Gefahr)",
+  "pnl_pct": -97.9
  }
 }
