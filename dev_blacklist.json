@@ -2663,5 +2663,14 @@
   "ts": 1797701468.6042485,
   "reason": "Soft-Rug-Alarm: 58 Verkaeufe vs. 3 Kaeufe in 5 min und Liquiditaet abgezogen (-76%) (Rug-Gefahr)",
   "pnl_pct": -97.9
+ },
+ "9enNaYYTiFJ2hGu2HCDi2mWx7xjCMjKsVWfnZEGLJwsb": {
+  "symbol": "Hatchroom",
+  "name": "Hatchroom",
+  "token": "F4qNi7GcPvzkccyYkCajqdE94A82npNhqequtqsQpump",
+  "chain": "solana",
+  "ts": 1797718248.4352105,
+  "reason": "Copy-Verkauf: redemptionarccc hat verkauft",
+  "pnl_pct": -65.7
  }
 }
