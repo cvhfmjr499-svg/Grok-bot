@@ -2699,5 +2699,14 @@
   "ts": 1797735808.8468425,
   "reason": "Break-even-Stop (Hoch +50%, jetzt -59%)",
   "pnl_pct": -61.7
+ },
+ "5Q9DxU3yVHE8yiuBquWBBousvF68zDmsVvnzBkYeeCEt": {
+  "symbol": "SHADE",
+  "name": "Shade",
+  "token": "12bTtDLSegj1rw2oxXWYm63Rxw5QxkVSXDHCEvRShaDe",
+  "chain": "solana",
+  "ts": 1797776940.6511946,
+  "reason": "Copy-Verkauf: redemptionarccc hat verkauft",
+  "pnl_pct": -45.0
  }
 }
