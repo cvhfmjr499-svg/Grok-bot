@@ -2681,5 +2681,14 @@
   "ts": 1797723783.2955074,
   "reason": "Stop-Loss -97.9%",
   "pnl_pct": -97.9
+ },
+ "BnaCsnB4efA3rGQJQFB2QVDDcsqZJdaYHs1tgQLqaSKo": {
+  "symbol": "BLOOMER",
+  "name": "Bloomer",
+  "token": "DYi56d19tsp6vtcagpLnmAfcweuxeY25J4e52Ecrpump",
+  "chain": "solana",
+  "ts": 1797729737.021359,
+  "reason": "Stop-Loss -96.3%",
+  "pnl_pct": -96.4
  }
 }
