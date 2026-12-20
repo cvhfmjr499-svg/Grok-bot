@@ -2690,5 +2690,14 @@
   "ts": 1797729737.021359,
   "reason": "Stop-Loss -96.3%",
   "pnl_pct": -96.4
+ },
+ "BeyJuk9dX6FisPCyniDaKxDtHqtpRc2Mn5ZYaaxY5gir": {
+  "symbol": "BAZZUKO",
+  "name": "BAZZUKO",
+  "token": "BmfUz5iEts2mag91UfaG6zGH3KWMW6cPwzhPqtMhpump",
+  "chain": "solana",
+  "ts": 1797735808.8468425,
+  "reason": "Break-even-Stop (Hoch +50%, jetzt -59%)",
+  "pnl_pct": -61.7
  }
 }
