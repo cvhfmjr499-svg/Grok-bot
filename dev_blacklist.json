@@ -2708,5 +2708,14 @@
   "ts": 1797776940.6511946,
   "reason": "Copy-Verkauf: redemptionarccc hat verkauft",
   "pnl_pct": -45.0
+ },
+ "HKK9L1iZepTZZQaXfvZoEPpJC2SeHpJWNAnTKfFGG9Hn": {
+  "symbol": "SATOSHI",
+  "name": "Satoshi Coin",
+  "token": "EKP4oAHEYxEV3AZzbotquBC5sySa8eFNtEopAV1ipump",
+  "chain": "solana",
+  "ts": 1797791529.6774244,
+  "reason": "Stop-Loss -94.4%",
+  "pnl_pct": -94.5
  }
 }
