@@ -2717,5 +2717,14 @@
   "ts": 1797791529.6774244,
   "reason": "Stop-Loss -94.4%",
   "pnl_pct": -94.5
+ },
+ "EF7XPd4H6aQhAyGVTcjK9UGmDEvgsXSGyz3fvCjXuJxm": {
+  "symbol": "P27",
+  "name": "PROJECT 2027",
+  "token": "FqMvLEgsfrorTsjYa73AZG3nQBBjyPfsnWyBG4npump",
+  "chain": "solana",
+  "ts": 1797815387.3109412,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -31% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -100.0
  }
 }
