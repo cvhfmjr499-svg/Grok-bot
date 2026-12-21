@@ -2726,5 +2726,14 @@
   "ts": 1797815387.3109412,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -31% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -100.0
+ },
+ "GxHjCNf6EjjGWZr7UXvWfezUqVePhDrNbwDANAPgXuZE": {
+  "symbol": "SOLANA",
+  "name": "USS SOLANA⁠",
+  "token": "66bG4sW4njm5X7r1n8pHZD6uLs2dCBBTQNA3He5Fpump",
+  "chain": "solana",
+  "ts": 1797817051.7181034,
+  "reason": "Break-even-Stop (Hoch +28%, jetzt -97%)",
+  "pnl_pct": -96.8
  }
 }
