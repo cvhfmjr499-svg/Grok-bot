@@ -2744,5 +2744,14 @@
   "ts": 1797965867.2249415,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -65% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -96.5
+ },
+ "HMk3GeVBNbQQDHFdvPBthgFi2o4LVcjVTqfY2s62X7Ch": {
+  "symbol": "ELON-SAN",
+  "name": "elon-san",
+  "token": "FAH5EYdTkJjTyHsSBZbe3UD2fYSWq6hC67Pjdaqzpump",
+  "chain": "solana",
+  "ts": 1797967062.0874774,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -70% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -97.9
  }
 }
