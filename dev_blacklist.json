@@ -2735,5 +2735,14 @@
   "ts": 1797817051.7181034,
   "reason": "Break-even-Stop (Hoch +28%, jetzt -97%)",
   "pnl_pct": -96.8
+ },
+ "DHdMSgV7T4okcjjMdByBrLKi69usw1qkCi7xUZk4z5pg": {
+  "symbol": "Claude",
+  "name": "Nietzschean Claude",
+  "token": "GBE86LckYz9QM6sCvfCdUUFgpWzK7xro9xi3wXmPpump",
+  "chain": "solana",
+  "ts": 1797965867.2249415,
+  "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -65% in 90 min) (Rug-Gefahr)",
+  "pnl_pct": -96.5
  }
 }
