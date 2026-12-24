@@ -2753,5 +2753,14 @@
   "ts": 1797967062.0874774,
   "reason": "Soft-Rug-Alarm: Slow-Rug: Liquiditaet abgezogen (Pool -70% in 90 min) (Rug-Gefahr)",
   "pnl_pct": -97.9
+ },
+ "ZXezTa6K1KEtbZwodqu6ScPWraVVdu1Y1AjotR5se5p": {
+  "symbol": "QBTC",
+  "name": "Quantum Proof Bitcoin",
+  "token": "FNgFwfkiJ53UNgoMrQWvPnKP3cjHUbpuKVDCh7V1pump",
+  "chain": "solana",
+  "ts": 1798089504.1899414,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($6.8 pro Trade bei 6038 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": -0.9
  }
 }
