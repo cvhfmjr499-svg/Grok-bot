@@ -2762,5 +2762,14 @@
   "ts": 1798089504.1899414,
   "reason": "Soft-Rug-Alarm: Fake-Handel ($6.8 pro Trade bei 6038 Trades/1h) (Rug-Gefahr)",
   "pnl_pct": -0.9
+ },
+ "Gj53hPxv6A4f9mvx4hTpYdxko7VNov5gytkKwpSALTnS": {
+  "symbol": "USFF",
+  "name": "United States Federal Fund",
+  "token": "47MpD2CfEZEmJESzkrAmtGi74ieuWC96o1hRRbTDpump",
+  "chain": "solana",
+  "ts": 1798414481.8720407,
+  "reason": "Soft-Rug-Alarm: Fake-Handel ($7.7 pro Trade bei 3972 Trades/1h) (Rug-Gefahr)",
+  "pnl_pct": 2.8
  }
 }
